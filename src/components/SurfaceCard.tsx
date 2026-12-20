@@ -1,10 +1,3 @@
-/**
- * Purpose: Unified card surface with consistent padding and shadow. / 目的: 余白と影を統一したカード面。
- * Responsibilities: render themed surface container. / 役割: テーマ適用のカード容器表示。
- * Inputs: children, variant, padding, style overrides. / 入力: 子要素、バリアント、パディング、上書きスタイル。
- * Outputs: card wrapper view. / 出力: カードのラッパー。
- * Dependencies: theme tokens. / 依存: テーマトークン。
- */
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -25,7 +18,7 @@ export default function SurfaceCard({
   children,
   variant = 'default',
   padding = 'lg',
-  elevated = true,
+  elevated = false,
   style,
 }: SurfaceCardProps) {
   const styles = useThemedStyles((theme, cardShadow) => {
@@ -59,7 +52,7 @@ export default function SurfaceCard({
     <View
       style={[
         styles.base,
-        elevated && styles.elevated,
+        elevated && variant === 'default' && styles.elevated,
         variant === 'muted' && styles.muted,
         variant === 'outlined' && styles.outlined,
         style,

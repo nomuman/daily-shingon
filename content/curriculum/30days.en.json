@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "locale": "en-US",
   "program": "30days",
-  "generatedAt": "2025-12-26",
+  "generatedAt": "2026-12-20",
   "sourceIndex": {
     "SRC_KOYASAN_PAMPHLET": "https://www.koyasan.or.jp/wp-content/themes/koyasan-child/pdf/kokusaikyoku_english_panfu.pdf",
     "SRC_CHISAN_AJIKAN": "https://chisan.or.jp/en/learn%E3%83%BBexperience/ajikan-meditation/",
@@ -13,483 +13,750 @@
     {
       "id": "day001",
       "day": 1,
-      "title": "Entrance: build a daily form for these 30 days",
-      "learn": "This app is for building a daily loop before collecting more knowledge. In the morning, align body, speech, and mind briefly. At night, align and close. If you break, coming back is enough.",
-      "example": "Today, don't aim for perfection. Create just one aligned moment.",
+      "title": "Choose one thing to try",
+      "learn": "Body is how you act, speech is what you say, and mind is where you direct your attention. Which one would you like to practice today?",
+      "example": "As you put on your shoes, turn to the person seeing you off and say goodbye.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "In the morning, straighten your back and bow once (10 seconds)" },
-        { "key": "speech", "text": "In the morning, say a short vow once (silently is OK)" },
-        { "key": "mind", "text": "In the morning, return to your breath for 1 minute" }
+        {
+          "key": "body",
+          "text": "Line up your shoes at the door."
+        },
+        {
+          "key": "speech",
+          "text": "Look up and greet someone."
+        },
+        {
+          "key": "mind",
+          "text": "Think of someone you’ll see today."
+        }
       ],
-      "nightQuestion": "Which was most disturbed today: body, speech, or mind?",
+      "nightQuestion": "When did you remember your choice?",
       "tags": ["week1", "start", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day002",
       "day": 2,
-      "title": "Body: posture is the shortest alignment",
-      "learn": "The entry point to aligning the body is posture and movement. Simply straightening your back calms a hurried mind. First, increase the number of times you notice and return.",
-      "example": "If your posture collapses the moment you see a notification, that is your practice spot.",
+      "title": "How you sit",
+      "learn": "When you sit down, notice your back, shoulders and feet. Try adjusting one thing to see how it feels.",
+      "example": "You catch yourself leaning toward the screen and pull your chair closer to the desk.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Before replying, straighten your back once" },
-        { "key": "speech", "text": "Before speaking, close your mouth and take one breath" },
-        { "key": "mind", "text": "When you notice haste, lower your gaze and take one breath" }
+        {
+          "key": "body",
+          "text": "Move your chair to a comfortable spot."
+        },
+        {
+          "key": "speech",
+          "text": "Lift your head before saying hello."
+        },
+        {
+          "key": "mind",
+          "text": "Notice where your feet touch the ground."
+        }
       ],
-      "nightQuestion": "When your posture collapsed, was your mind also rushing?",
+      "nightQuestion": "What were you doing when your posture changed?",
       "tags": ["week1", "body", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day003",
       "day": 3,
-      "title": "Speech: words are easily thrown off by momentum",
-      "learn": "Speech is most easily disturbed when momentum builds. Keep it short and careful. Rather than fixing words after, align by taking one breath before you speak.",
-      "example": "Strong words often come with speed.",
+      "title": "A pause before you reply",
+      "learn": "Listen for the last few words of a request. They might change your answer.",
+      "example": "You hear “by tomorrow” and almost say no. Then you realize all they need is a date.",
       "recommendedActionKey": "speech",
       "actionOptions": [
-        { "key": "speech", "text": "Take one breath before speaking" },
-        { "key": "body", "text": "If you speak too fast, relax your shoulders once" },
-        { "key": "mind", "text": "If you get irritated, label it in your mind: \"now hot\"" }
+        {
+          "key": "speech",
+          "text": "Take a breath before answering."
+        },
+        {
+          "key": "body",
+          "text": "Put down what you’re holding."
+        },
+        {
+          "key": "mind",
+          "text": "Recall the exact request."
+        }
       ],
-      "nightQuestion": "Was there a moment you almost said an extra word today?",
+      "nightQuestion": "What did you learn by hearing the whole sentence?",
       "tags": ["week1", "speech", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day004",
       "day": 4,
-      "title": "Mind: scattering is natural, returning is practice",
-      "learn": "The mind naturally scatters. What matters is not never scattering, but how many times you notice and return. Alignment begins the moment you return.",
-      "example": "Even if you scatter 10 times in one minute, returning 10 times is a successful practice.",
+      "title": "When your mind wanders",
+      "learn": "You may remember an errand in the middle of another task. When you notice, bring your attention back to the object in your hands.",
+      "example": "While making tea, you start planning tomorrow. You look down at the steam rising from the cup.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Return to the breath for 1 minute (scattering is OK)" },
-        { "key": "body", "text": "Lower your gaze and tuck your chin (10 seconds)" },
-        { "key": "speech", "text": "Say \"calm down\" once in your mind" }
+        {
+          "key": "mind",
+          "text": "Listen for one nearby sound."
+        },
+        {
+          "key": "body",
+          "text": "Set an object down slowly."
+        },
+        {
+          "key": "speech",
+          "text": "Name what you’re doing."
+        }
       ],
-      "nightQuestion": "Could you count the times you returned rather than the times you scattered?",
+      "nightQuestion": "What drew your attention back?",
       "tags": ["week1", "mind", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day005",
       "day": 5,
-      "title": "Three Mysteries: it is enough to align briefly",
-      "learn": "The Three Mysteries are explained as aligning body, speech, and mind together. At first, prioritize alignment over length. Even 10 seconds each creates an axis for the day.",
-      "example": "On difficult days, body alone is OK. Align again tomorrow.",
+      "title": "Body, speech and mind in a greeting",
+      "learn": "Consider the Three Mysteries of Shingon Buddhism through an everyday greeting. Notice how you turn, what you say and whom you’re thinking of.",
+      "example": "You turn toward a friend, remember their help yesterday and thank them.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Body -> Speech -> Mind, 10 seconds each (30 seconds total)" },
-        { "key": "speech", "text": "Say a short vow once, slowly" },
-        { "key": "mind", "text": "Return to the breath just 3 times" }
+        {
+          "key": "body",
+          "text": "Turn to face the person you’re greeting."
+        },
+        {
+          "key": "speech",
+          "text": "Thank someone for yesterday’s help."
+        },
+        {
+          "key": "mind",
+          "text": "Recall something someone did for you."
+        }
       ],
-      "nightQuestion": "Which of body, speech, or mind helped you most today?",
+      "nightQuestion": "What was on your mind as you greeted them?",
       "tags": ["week1", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day006",
       "day": 6,
-      "title": "Alignment begins the moment you notice",
-      "learn": "Instead of trying to make disturbance zero, notice sooner. When you notice, insert just one alignment (posture, one breath, or stopping words). That is enough.",
-      "example": "The moment you notice is the shortest entrance to practice.",
+      "title": "Recognize a rush",
+      "learn": "You might walk faster or speak louder when you’re in a hurry. Look for a habit that tells you you’re rushing.",
+      "example": "A plate clatters as you put it away. You set down the next one with both hands.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Bow once at the moment of disturbance (silently if needed)" },
-        { "key": "speech", "text": "If strong words are about to come out, be silent once" },
-        { "key": "mind", "text": "Notice and take one breath: I am disturbed" }
+        {
+          "key": "body",
+          "text": "Put a dish down quietly."
+        },
+        {
+          "key": "speech",
+          "text": "Slow down one sentence."
+        },
+        {
+          "key": "mind",
+          "text": "Ask yourself what feels urgent."
+        }
       ],
-      "nightQuestion": "Was there a moment you noticed disturbance early?",
+      "nightQuestion": "Did a sound or movement tell you that you were rushing?",
       "tags": ["week1", "reset"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day007",
       "day": 7,
-      "title": "Week review: don't blame imbalance; cultivate it",
-      "learn": "Look at imbalance in body, speech, and mind over the week. Imbalance is not a flaw but a marker of what to cultivate. Next week, care for just one weak area.",
-      "example": "Don't try to fix imbalance. Just one step more careful.",
+      "title": "Read your first week",
+      "learn": "Choose a day in History. Recall what you chose that morning and whether you’d like to try it again.",
+      "example": "The moment you remember best is coming home and lining up your shoes.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Pick one weak area and set it as tomorrow's vow" },
-        { "key": "body", "text": "Decide: in the morning, I will align my posture" },
-        { "key": "speech", "text": "Decide: today I will keep words shorter" }
+        {
+          "key": "mind",
+          "text": "Pick one scene you can still picture."
+        },
+        {
+          "key": "body",
+          "text": "Repeat one action from this week."
+        },
+        {
+          "key": "speech",
+          "text": "Pass on a kind phrase you heard this week."
+        }
       ],
-      "nightQuestion": "Next week, which of body, speech, or mind will you treat one step more carefully?",
+      "nightQuestion": "What would you like to try again next week?",
       "tags": ["week1", "review"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day008",
       "day": 8,
-      "title": "Night form: align and close (entry)",
-      "learn": "At night, align and close. In this app, close briefly in the order repentance -> vow -> dedication. Today, repentance alone is enough.",
-      "example": "When night is aligned, the next morning feels lighter.",
+      "title": "Open your evening entry",
+      "learn": "The evening screen asks you to reflect on a regret, make a vow and dedicate the good you’ve done. Start with one scene from today.",
+      "example": "At dinner, you kept checking the time while someone was talking.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "At night, choose one repentance (body/speech/mind)" },
-        { "key": "speech", "text": "Say \"I am sorry\" once in your mind" },
-        { "key": "body", "text": "Release your shoulders before sleep (10 seconds)" }
+        {
+          "key": "mind",
+          "text": "Recall a moment at dinner."
+        },
+        {
+          "key": "speech",
+          "text": "Describe one event in a sentence."
+        },
+        {
+          "key": "body",
+          "text": "Look up from the clock or screen."
+        }
       ],
-      "nightQuestion": "Which was most disturbed today: body, speech, or mind?",
+      "nightQuestion": "Which part of your day do you remember most clearly?",
       "tags": ["week2", "night"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day009",
       "day": 9,
-      "title": "Repentance: not to blame, but to align",
-      "learn": "Repentance isn't to blame yourself; it's an entry point to notice disturbance and align. The phrase \"I am sorry\" is sometimes introduced as a heart of reflection.",
-      "example": "If you enter a blame loop, return to something small.",
+      "title": "A sentence you’d like to change",
+      "learn": "For the evening reflection on regret, think of one sentence you said today. How would you put it if you had another chance?",
+      "example": "“Why isn’t it done yet?” might have been “How much longer do you think it’ll take?”",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Say \"I am sorry\" in your mind once, then take one breath" },
-        { "key": "speech", "text": "If you went too far, rephrase briefly once" },
-        { "key": "body", "text": "Tuck your chin and lower your gaze (10 seconds)" }
+        {
+          "key": "mind",
+          "text": "Recall what you wanted to find out."
+        },
+        {
+          "key": "speech",
+          "text": "Turn an impatient remark into a question."
+        },
+        {
+          "key": "body",
+          "text": "Pause what you’re doing before speaking."
+        }
       ],
-      "nightQuestion": "Did blame appear? If so, could you return briefly?",
+      "nightQuestion": "How would you phrase it now?",
       "tags": ["week2", "sange"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day010",
       "day": 10,
-      "title": "Vow: decide just one thing for tomorrow",
-      "learn": "A vow is deciding just one alignment for tomorrow. Do not make it big. Keep it short and concrete. The smaller it is, the longer it lasts.",
-      "example": "One minute every day beats thirty minutes every day.",
+      "title": "Make a vow for tomorrow",
+      "learn": "If your wish is to be more considerate, give it a time and place. What will you do when that moment comes?",
+      "example": "Before ending tomorrow’s first call, repeat the details you agreed on.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Tomorrow, straighten your back once before replying" },
-        { "key": "speech", "text": "Tomorrow, take one breath before speaking" },
-        { "key": "mind", "text": "Tomorrow, return to the breath for 1 minute" }
+        {
+          "key": "body",
+          "text": "Lay out what you’ll need in the morning."
+        },
+        {
+          "key": "speech",
+          "text": "Repeat the time of an appointment aloud."
+        },
+        {
+          "key": "mind",
+          "text": "Picture the first task of your day."
+        }
       ],
-      "nightQuestion": "Is tomorrow's vow too heavy? Is it just one thing?",
+      "nightQuestion": "When might you remember tonight’s vow?",
       "tags": ["week2", "hatsugan"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day011",
       "day": 11,
-      "title": "Dedication: do not close only for yourself",
-      "learn": "Dedication is a form of closing that doesn't end with yourself, but remembers someone. It does not need to be big. One person is enough.",
-      "example": "Simply thinking of someone can soften your words.",
+      "title": "Someone to remember",
+      "learn": "Recall one kind thing you did. In the dedication part of the evening entry, wish for that good to bring someone ease.",
+      "example": "As you wipe a shared table, think of the next person who will sit there.",
       "recommendedActionKey": "speech",
       "actionOptions": [
-        { "key": "speech", "text": "Dedicate: think of family and say \"may you sleep well\" once" },
-        { "key": "mind", "text": "Dedicate: think of your team and take one breath" },
-        { "key": "body", "text": "Dedicate: bow once and close (10 seconds)" }
+        {
+          "key": "speech",
+          "text": "Silently wish someone well."
+        },
+        {
+          "key": "mind",
+          "text": "Picture the next person to use the space."
+        },
+        {
+          "key": "body",
+          "text": "Tidy one shared space."
+        }
       ],
-      "nightQuestion": "Who do you want to dedicate to today? (self, family, team, everyone)",
+      "nightQuestion": "Whom would you like to dedicate today’s action to?",
       "tags": ["week2", "eko"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day012",
       "day": 12,
-      "title": "Speech: cultivate the power to stop",
-      "learn": "Speech is easily disturbed by speed. Stopping is a strong practice. The more times you can stop, the more your words align.",
-      "example": "Stopping isn't losing; it's choosing alignment.",
+      "title": "Before you press send",
+      "learn": "Reread a message you wrote in a hurry. Can the reader tell what you’re asking them to do?",
+      "example": "“As soon as possible” is hard to plan around. You add the date you need it by.",
       "recommendedActionKey": "speech",
       "actionOptions": [
-        { "key": "speech", "text": "If you notice fast speech, stop once" },
-        { "key": "mind", "text": "After stopping, take one breath" },
-        { "key": "body", "text": "After stopping, drop your shoulders (10 seconds)" }
+        {
+          "key": "speech",
+          "text": "Add a date to a request."
+        },
+        {
+          "key": "mind",
+          "text": "Read the message from the recipient’s point of view."
+        },
+        {
+          "key": "body",
+          "text": "Lift your finger from the send button."
+        }
       ],
-      "nightQuestion": "How many times did you stop? Even zero is OK if you noticed.",
+      "nightQuestion": "Which words did you change after rereading?",
       "tags": ["week2", "speech"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day013",
       "day": 13,
-      "title": "Mind: know the signs of haste",
-      "learn": "Mental disturbance increases with haste. If you can notice the signs (fast speech, raised gaze, lifted shoulders), you can insert alignment.",
-      "example": "Noticing the signs means you have a signal to return.",
+      "title": "While you wait",
+      "learn": "Notice what you do while waiting in line. Perhaps you check the time or hold your shoulders up.",
+      "example": "Each time the line moves, you close the gap. This time you leave a little space.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "When you notice haste, take one breath" },
-        { "key": "body", "text": "Lower your shoulders (10 seconds)" },
-        { "key": "speech", "text": "Say \"it's OK\" once in your mind" }
+        {
+          "key": "mind",
+          "text": "Name the feeling that comes up while you wait."
+        },
+        {
+          "key": "body",
+          "text": "Leave some room for the person ahead."
+        },
+        {
+          "key": "speech",
+          "text": "Greet the person at the counter."
+        }
       ],
-      "nightQuestion": "What was your sign of haste? (body, words, mind)",
+      "nightQuestion": "What occupied your thoughts in line?",
       "tags": ["week2", "mind"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day014",
       "day": 14,
-      "title": "Week review: a day you returned matters most",
-      "learn": "Continuity is about returning, not streaks. Even if you miss days, returning is practice. Even doing only the night form is enough.",
-      "example": "Starting again is the most precious act.",
+      "title": "Returning after a break",
+      "learn": "If you see a gap in History, look at the next day you made an entry. What brought you back?",
+      "example": "Taking off your glasses before bed reminded you to open the journal.",
       "recommendedActionKey": "mind",
       "actionOptions": [
         {
           "key": "mind",
-          "text": "Do the night form (repentance -> vow -> dedication) in 45 seconds"
+          "text": "Recall what reminded you to open the app."
         },
-        { "key": "body", "text": "On hard days, just bow once" },
-        { "key": "speech", "text": "On hard days, say \"see you tomorrow\" once" }
+        {
+          "key": "body",
+          "text": "Put one thing away before bed."
+        },
+        {
+          "key": "speech",
+          "text": "Describe something that happened today."
+        }
       ],
-      "nightQuestion": "What one phrase helped you return?",
+      "nightQuestion": "What might remind you next time?",
       "tags": ["week2", "review", "reset"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day015",
       "day": 15,
-      "title": "From learning to action: don't stop at knowledge",
-      "learn": "Translate learning into today's action. When it lands in action, understanding stays in the body.",
-      "example": "If more learning makes you scatter, make the action smaller.",
+      "title": "Put a word into practice",
+      "learn": "Choose a word from a lesson. Think of one action that would express it during an ordinary task.",
+      "example": "The word “care” reminds you to remove your bookmarks before returning a borrowed book.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Choose one action for today and do it" },
-        { "key": "speech", "text": "Say \"today, only this\" and keep it short" },
-        { "key": "mind", "text": "If you hesitate, take one breath before choosing" }
+        {
+          "key": "body",
+          "text": "Check a borrowed item before returning it."
+        },
+        {
+          "key": "speech",
+          "text": "Thank the person who lent it to you."
+        },
+        {
+          "key": "mind",
+          "text": "Pick a word to carry through the day."
+        }
       ],
-      "nightQuestion": "Did it land in action? What changed when it did?",
+      "nightQuestion": "What did that word look like in action?",
       "tags": ["week3", "learn"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day016",
       "day": 16,
-      "title": "Body: environment is part of the body",
-      "learn": "Body is not only posture but also your workspace. Tidying your desk for one minute makes the mind scatter less.",
-      "example": "A cluttered desk often equals a cluttered mind.",
+      "title": "Where you begin work",
+      "learn": "Notice how you handle the objects around you. What do you reach for first when you sit down to work?",
+      "example": "Every morning you move the same pile of mail. Today you find a spot for the envelopes.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Before work, tidy your desk for 1 minute" },
-        { "key": "mind", "text": "Count three breaths while tidying" },
-        { "key": "speech", "text": "Say \"I will align now\" once" }
+        {
+          "key": "body",
+          "text": "Return one object to its place."
+        },
+        {
+          "key": "mind",
+          "text": "Think of the first thing you’ll need."
+        },
+        {
+          "key": "speech",
+          "text": "Ask before borrowing a tool."
+        }
       ],
-      "nightQuestion": "How did your focus change before and after tidying?",
+      "nightQuestion": "What made it easier to get started?",
       "tags": ["week3", "body"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day017",
       "day": 17,
-      "title": "Speech: short, clean, only what is needed",
-      "learn": "Speech practice can be done by reducing words. Fewer words reduce disturbance.",
-      "example": "When you want to add one more line in a meeting, that is the practice spot.",
+      "title": "Make a short request",
+      "learn": "When you have a lot to explain, consider what the other person needs to know first.",
+      "example": "Before writing a long message, you ask, “Could we talk for ten minutes tomorrow?”",
       "recommendedActionKey": "speech",
       "actionOptions": [
-        { "key": "speech", "text": "Reduce one word in conversation" },
-        { "key": "mind", "text": "Take one breath before reducing" },
-        { "key": "body", "text": "Before speaking, straighten your back (10 seconds)" }
+        {
+          "key": "speech",
+          "text": "Make a request in one sentence."
+        },
+        {
+          "key": "mind",
+          "text": "Consider what the listener needs to know."
+        },
+        {
+          "key": "body",
+          "text": "Check whether the other person looks available."
+        }
       ],
-      "nightQuestion": "What happened when you reduced words?",
+      "nightQuestion": "What did you say first?",
       "tags": ["week3", "speech"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day018",
       "day": 18,
-      "title": "Mind: don't push away, watch",
-      "learn": "When aligning mind, don't push away thoughts. Notice and return. Simply labeling it as thought creates distance.",
-      "example": "If pushing away makes it stronger, watching is quicker.",
+      "title": "Name the thought",
+      "learn": "When you catch yourself thinking about something else, try giving the thought a short name. Then return to what you were doing.",
+      "example": "While reading, you start thinking about a meeting. You name it “tomorrow’s plans” and find your place on the page.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "When a thought appears, label it in your mind: thought" },
-        { "key": "body", "text": "After labeling, drop your shoulders (10 seconds)" },
-        { "key": "speech", "text": "After labeling, say \"good\" once" }
+        {
+          "key": "mind",
+          "text": "Notice when your attention shifts."
+        },
+        {
+          "key": "body",
+          "text": "Trace a line of text with your finger."
+        },
+        {
+          "key": "speech",
+          "text": "Put the thought into a few words."
+        }
       ],
-      "nightQuestion": "Did labeling create a little distance?",
+      "nightQuestion": "Which thought caught your attention?",
       "tags": ["week3", "mind"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day019",
       "day": 19,
-      "title": "Three Mysteries: if simultaneous is hard, use order",
-      "learn": "The Three Mysteries are explained as done together, but beginners can use order. If you cycle body -> speech -> mind briefly, the sense of alignment grows.",
-      "example": "If you freeze trying to do all at once, order wins.",
+      "title": "Listening with body, speech and mind",
+      "learn": "Turn toward the speaker, listen to their words and consider what they want you to hear. Choose one of these to pay attention to today.",
+      "example": "A friend mentions a busy week. You turn to them, ask what was hardest and wait for the answer.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Body -> Speech -> Mind, 30 seconds each (90 seconds total)" },
-        { "key": "speech", "text": "Do only the speech part carefully (10 seconds)" },
-        { "key": "mind", "text": "Do only the mind part for 1 minute" }
+        {
+          "key": "body",
+          "text": "Turn toward the speaker."
+        },
+        {
+          "key": "speech",
+          "text": "Ask a question using one of their words."
+        },
+        {
+          "key": "mind",
+          "text": "Listen without planning your answer."
+        }
       ],
-      "nightQuestion": "Did choosing an order reduce hesitation?",
+      "nightQuestion": "Which of their words stayed with you?",
       "tags": ["week3", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day020",
       "day": 20,
-      "title": "Daily Five Hearts: say thank you carefully",
-      "learn": "The Daily Five Hearts are introduced as daily attitudes and sometimes linked to the Three Mysteries and Three Actions. Today, say thank you carefully.",
-      "example": "A careful single phrase is the shortest practice for aligning speech.",
+      "title": "Add a detail to your thanks",
+      "learn": "Ninna-ji Temple includes gratitude among five everyday attitudes. Try telling someone exactly what you appreciated.",
+      "example": "“Thank you for the directions. I found the place right away.”",
       "recommendedActionKey": "speech",
       "actionOptions": [
-        { "key": "speech", "text": "Say thank you carefully once" },
-        { "key": "mind", "text": "Before speaking, take one breath to think of the other person" },
-        { "key": "body", "text": "When speaking, give a small bow once" }
+        {
+          "key": "speech",
+          "text": "Tell someone how their help made a difference."
+        },
+        {
+          "key": "mind",
+          "text": "Think of someone who helped you today."
+        },
+        {
+          "key": "body",
+          "text": "Pause what you’re doing to say thanks."
+        }
       ],
-      "nightQuestion": "When you said it carefully, how did your mind shift?",
+      "nightQuestion": "What did they do that you appreciated?",
       "tags": ["week3", "goshin", "speech"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day021",
       "day": 21,
-      "title": "Week review: reproduce the aligned moment",
-      "learn": "Remember one aligned moment this week. Next time you are disturbed, reproduce that posture and breath. That becomes practice.",
-      "example": "If you can reproduce it, alignment is no longer luck.",
+      "title": "Revisit a moment",
+      "learn": "Look through this week’s entries for something you’d like to repeat. Recall where you were and what you were doing.",
+      "example": "After clearing the breakfast table, you had a moment to sit and think about the day ahead.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Reproduce the posture of an aligned moment for 10 seconds" },
-        { "key": "mind", "text": "Recall the speed of the breath from that moment" },
-        { "key": "speech", "text": "Say the short phrase from that moment once" }
+        {
+          "key": "body",
+          "text": "Sit in a familiar spot for a moment."
+        },
+        {
+          "key": "mind",
+          "text": "Recall the sounds and light around you."
+        },
+        {
+          "key": "speech",
+          "text": "Choose a phrase you want to use again."
+        }
       ],
-      "nightQuestion": "Could you recall one aligned moment?",
+      "nightQuestion": "When could you try that again?",
       "tags": ["week3", "review"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day022",
       "day": 22,
-      "title": "Ajikan: 3 minutes is enough",
-      "learn": "Ajikan is introduced as an important Shingon meditation. Don't aim for special experiences. Just posture -> breath -> quiet gaze for 3 minutes.",
-      "example": "The courage to end at 3 minutes protects continuity.",
+      "title": "Meeting the word Ajikan",
+      "learn": "Ajikan is a form of meditation in Shingon Buddhism. Read how a temple introduces it to visitors.",
+      "example": "Open the Koyasan experience page. Look for the setting and who guides the session.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "3 minutes: posture -> breath (scattering is OK)" },
-        { "key": "body", "text": "Straighten your back and tuck your chin (10 seconds)" },
-        { "key": "speech", "text": "Before starting, say \"quiet\" once" }
+        {
+          "key": "mind",
+          "text": "Keep one question from the description in mind."
+        },
+        {
+          "key": "body",
+          "text": "Find a comfortable place to read."
+        },
+        {
+          "key": "speech",
+          "text": "Practice saying “Ajikan.”"
+        }
       ],
-      "nightQuestion": "Was 3 minutes enough? Did you want more?",
+      "nightQuestion": "Which phrase made you curious?",
       "tags": ["week4", "ajikan", "mind"],
       "sources": ["SRC_CHISAN_AJIKAN", "SRC_KOYASAN_EXPERIENCE_AJIKAN"]
     },
     {
       "id": "day023",
       "day": 23,
-      "title": "Ajikan: count return moments",
-      "learn": "Scattering is natural. Returning is practice. Today, quietly count the times you returned. If you can count, that is enough.",
-      "example": "Counting is not evaluation; it supports awareness.",
+      "title": "Listen to a nearby sound",
+      "learn": "Yesterday you read about Ajikan. Today’s everyday observation is simple. Listen for a sound close to you.",
+      "example": "As you listen to the street outside, you notice a clock ticking in the room.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Count the times you returned in 3 minutes" },
-        { "key": "body", "text": "Each time you scatter, release your shoulders" },
-        { "key": "speech", "text": "After finishing, say \"good\" once" }
+        {
+          "key": "mind",
+          "text": "Pick one sound to follow."
+        },
+        {
+          "key": "body",
+          "text": "Put down your work and listen."
+        },
+        {
+          "key": "speech",
+          "text": "Describe a sound in words."
+        }
       ],
-      "nightQuestion": "Could you count without blaming yourself?",
+      "nightQuestion": "What was the last sound you noticed?",
       "tags": ["week4", "ajikan", "mind"],
       "sources": ["SRC_CHISAN_AJIKAN"]
     },
     {
       "id": "day024",
       "day": 24,
-      "title": "Ajikan: steady form over specialness",
-      "learn": "Ajikan is about continuing a steady form rather than chasing special experiences. Try doing it at the same time (fixed time is strongest).",
-      "example": "When time is fixed, you rely less on motivation.",
+      "title": "A question for a teacher",
+      "learn": "If you’re curious about Ajikan, read a temple’s description of a guided session. Consider what you would ask before taking part.",
+      "example": "You might ask whether beginners can attend or whether you can discuss seating with the instructor.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Do 3 minutes at the same time each day (morning or night)" },
-        { "key": "body", "text": "Fix the place you sit" },
-        { "key": "speech", "text": "Set a short start cue phrase" }
+        {
+          "key": "mind",
+          "text": "Choose one thing you’d like to understand."
+        },
+        {
+          "key": "body",
+          "text": "Set aside time to read the description."
+        },
+        {
+          "key": "speech",
+          "text": "Put your question into a sentence."
+        }
       ],
-      "nightQuestion": "Did fixing the time reduce hesitation?",
+      "nightQuestion": "What would you ask a teacher?",
       "tags": ["week4", "ajikan", "habit"],
       "sources": ["SRC_CHISAN_AJIKAN"]
     },
     {
       "id": "day025",
       "day": 25,
-      "title": "Speech to mind: a short vow aligns the heart",
-      "learn": "When speech aligns, mind aligns more easily. Today, choose one short vow. Keep it short and light.",
-      "example": "Short vows like \"be careful\" last longer.",
+      "title": "Give your intention a voice",
+      "learn": "Describe what you want to try today in a phrase you can say aloud and remember at midday.",
+      "example": "Before leaving, you tell yourself, “Today I’ll let people finish speaking.”",
       "recommendedActionKey": "speech",
       "actionOptions": [
-        { "key": "speech", "text": "Say one short vow once (e.g., carefully)" },
-        { "key": "mind", "text": "After the vow, take one breath" },
-        { "key": "body", "text": "After the vow, straighten your back (10 seconds)" }
+        {
+          "key": "speech",
+          "text": "Say your intention in a few words."
+        },
+        {
+          "key": "mind",
+          "text": "Recall your morning phrase at noon."
+        },
+        {
+          "key": "body",
+          "text": "Pause at the door."
+        }
       ],
-      "nightQuestion": "Did your vow stay light and short?",
+      "nightQuestion": "When did your morning phrase come back to you?",
       "tags": ["week4", "speech", "ajikan"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day026",
       "day": 26,
-      "title": "Body to mind: when the body collapses, the mind scatters",
-      "learn": "When the body collapses, the mind scatters. Today, increase the number of times you reset. Each reset deepens alignment.",
-      "example": "Being able to return is stronger than never collapsing.",
+      "title": "Between tasks",
+      "learn": "As one task ends, notice how you’re sitting or standing before you begin the next one.",
+      "example": "You close a book, put down your pen and turn toward the window.",
       "recommendedActionKey": "body",
       "actionOptions": [
-        { "key": "body", "text": "Straighten your spine three times in a day" },
-        { "key": "mind", "text": "Each time you reset, take one breath" },
-        { "key": "speech", "text": "Each time you reset, say \"right here\" in your mind once" }
+        {
+          "key": "body",
+          "text": "Shift into a comfortable position."
+        },
+        {
+          "key": "mind",
+          "text": "Choose your next task."
+        },
+        {
+          "key": "speech",
+          "text": "Tell someone what you just finished."
+        }
       ],
-      "nightQuestion": "How did your mood change when you reset?",
+      "nightQuestion": "When did you feel like changing position?",
       "tags": ["week4", "body"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day027",
       "day": 27,
-      "title": "Night form: close in 45 seconds (complete)",
-      "learn": "Night is a three-part set: repentance, vow, dedication. Do all three in 45 seconds today. If you can close briefly, it is a success.",
-      "example": "Closing the night changes how you enter the next morning.",
+      "title": "Three moments of reflection",
+      "learn": "The evening entry has three parts. Recall something you regret, make a vow for tomorrow, then dedicate the good you have done to someone.",
+      "example": "“I interrupted her today. Tomorrow I’ll hear her out. May she have a restful evening.”",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Choose repentance (body/speech/mind)" },
-        { "key": "mind", "text": "Choose vow (body/speech/mind)" },
-        { "key": "mind", "text": "Choose dedication (self/family/team/everyone)" }
+        {
+          "key": "mind",
+          "text": "Think of someone you spent time with."
+        },
+        {
+          "key": "body",
+          "text": "Help put something away."
+        },
+        {
+          "key": "speech",
+          "text": "Say what you’ll try tomorrow in a few words."
+        }
       ],
-      "nightQuestion": "Did having a form reduce hesitation?",
+      "nightQuestion": "Who came to mind tonight?",
       "tags": ["week4", "night", "eko"],
       "sources": ["SRC_NINNAJI_GO_SHIN"]
     },
     {
       "id": "day028",
       "day": 28,
-      "title": "Less learning lasts longer",
-      "learn": "The more learning you add, the more you scatter. For continuity, less learning is enough. Read just one card today. That is a win.",
-      "example": "Not enough means room to grow. Add more in the next 30 days.",
+      "title": "Read a card again",
+      "learn": "Pick a card you’ve read before. Which of its words reminds you of something you’ve done?",
+      "example": "The word “wait” brings back the morning you stepped aside to let people off a train.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Read only one learning card (do not dive deep)" },
-        { "key": "body", "text": "After reading, bow once (10 seconds)" },
-        { "key": "speech", "text": "Say \"today is enough\" once" }
+        {
+          "key": "mind",
+          "text": "Recall a moment that fits the lesson."
+        },
+        {
+          "key": "body",
+          "text": "Try one example from the card."
+        },
+        {
+          "key": "speech",
+          "text": "Read one sentence aloud."
+        }
       ],
-      "nightQuestion": "Did you want to add more? (that's a good sign)",
+      "nightQuestion": "What caught your attention on the second reading?",
       "tags": ["week4", "learn"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day029",
       "day": 29,
-      "title": "Next month: cultivate one weak area",
-      "learn": "Choose one weak area among body, speech, and mind and cultivate it. It's not a flaw; it's next month's theme. Set it as tomorrow's vow today.",
-      "example": "Being careful with just one thing is how you win long term.",
+      "title": "A plan for next month",
+      "learn": "Look through your entries. Which did you choose less often, body, speech or mind? Pick a moment to give it another try.",
+      "example": "For speech, try greeting the first person who messages you tomorrow by name.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Choose one weak area (body/speech/mind)" },
-        { "key": "speech", "text": "Declare it with a short phrase once" },
-        { "key": "body", "text": "After declaring, bow once (10 seconds)" }
+        {
+          "key": "mind",
+          "text": "Picture a moment to try it tomorrow."
+        },
+        {
+          "key": "speech",
+          "text": "Greet someone by name."
+        },
+        {
+          "key": "body",
+          "text": "Bow slightly when you greet someone."
+        }
       ],
-      "nightQuestion": "Could you choose one weak area without blaming yourself?",
+      "nightQuestion": "When could you try this again next month?",
       "tags": ["week4", "review"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },
     {
       "id": "day030",
       "day": 30,
-      "title": "Closing: light and lasting (your minimal routine)",
-      "learn": "Thirty days is the entrance. From here, keep it light and lasting. Decide your minimal routine to continue (morning is body only, night is form only, both are OK).",
-      "example": "If you can reduce it to something you can keep, you'll keep it going.",
+      "title": "Look back over 30 days",
+      "learn": "Read an early entry and a recent one. Choose a practice to keep and pair it with something you already do.",
+      "example": "“I’ll straighten my back while the kettle boils.” That moment will come around again tomorrow.",
       "recommendedActionKey": "mind",
       "actionOptions": [
-        { "key": "mind", "text": "Define your minimal routine in one line" },
-        { "key": "body", "text": "Allow yourself to do only a morning bow" },
-        { "key": "speech", "text": "Allow yourself to close with \"see you tomorrow\" only" }
+        {
+          "key": "mind",
+          "text": "Decide when you want to return to this practice."
+        },
+        {
+          "key": "body",
+          "text": "Check your posture before breakfast."
+        },
+        {
+          "key": "speech",
+          "text": "Choose a phrase you’d like to keep using."
+        }
       ],
-      "nightQuestion": "What will you discard to keep going?",
+      "nightQuestion": "What changed between your first entry and today’s?",
       "tags": ["week4", "finish"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     }

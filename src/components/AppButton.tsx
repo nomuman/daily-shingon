@@ -1,10 +1,3 @@
-/**
- * Purpose: Unified button styles with variants and sizes. / 目的: バリアント/サイズ対応の統一ボタン。
- * Responsibilities: render accessible pressable button with theme styling. / 役割: テーマ適用の押下ボタン表示。
- * Inputs: label, variant, size, disabled, icons. / 入力: ラベル、バリアント、サイズ、無効、アイコン。
- * Outputs: Pressable button UI. / 出力: ボタンUI。
- * Dependencies: theme tokens. / 依存: テーマトークン。
- */
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -62,6 +55,7 @@ export default function AppButton({
       base: {
         minHeight: resolvedSize.minHeight,
         paddingHorizontal: resolvedSize.paddingHorizontal,
+        paddingVertical: 10,
         borderRadius: theme.radius.md,
         alignItems: 'center',
         justifyContent: 'center',
@@ -71,9 +65,12 @@ export default function AppButton({
         alignItems: 'center',
         justifyContent: 'center',
         gap: theme.spacing.xs,
+        maxWidth: '100%',
       },
       text: {
         fontSize: resolvedSize.fontSize,
+        flexShrink: 1,
+        textAlign: 'center',
         fontFamily: theme.font.bodyBold,
       },
       primary: {
@@ -111,7 +108,7 @@ export default function AppButton({
       link: {
         backgroundColor: 'transparent',
         borderWidth: 0,
-        minHeight: 0,
+        minHeight: 44,
         paddingHorizontal: 0,
       },
       linkText: {
@@ -156,6 +153,7 @@ export default function AppButton({
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [
         styles.base,

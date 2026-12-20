@@ -6,7 +6,8 @@
     "strict": true,
     "paths": {
       "@/*": ["./*"]
-    }
+    },
+    "types": ["node", "jest", "react", "react-native"]
   },
   "include": [
     "src",
@@ -17,8 +18,5 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "supabase/functions"
-  ]
+  "exclude": ["node_modules", "supabase/functions"]
 }

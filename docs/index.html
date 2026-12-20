@@ -5,20 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="./assets/favicon.png" sizes="any" />
     <link rel="apple-touch-icon" href="./assets/ogp.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&family=Zen+Old+Mincho&display=swap"
-      rel="stylesheet"
-    />
     <meta
       name="description"
-      content="まいにち真言は、身・口・意を1日5分未満で整えるための学びと実践サポートアプリです。"
+      content="朝に試したい行いを一つ選び、夜に一日を振り返ります。真言密教の「身・口・意」を学ぶ30日分のカードと、日付から読み返せる記録帳です。"
     />
     <meta property="og:title" content="まいにち真言 | Daily Shingon" />
     <meta
       property="og:description"
-      content="まいにち真言は、身・口・意を1日5分未満で整えるための学びと実践サポートアプリです。"
+      content="朝に試したい行いを一つ選び、夜に一日を振り返ります。真言密教の「身・口・意」を学ぶ30日分のカードと、日付から読み返せる記録帳です。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://nomuman.github.io/daily-shingon/" />
@@ -28,371 +22,92 @@
     <meta name="twitter:title" content="まいにち真言 | Daily Shingon" />
     <meta
       name="twitter:description"
-      content="まいにち真言は、身・口・意を1日5分未満で整えるための学びと実践サポートアプリです。"
+      content="朝に試したい行いを一つ選び、夜に一日を振り返ります。真言密教の「身・口・意」を学ぶ30日分のカードと、日付から読み返せる記録帳です。"
     />
     <meta name="twitter:image" content="https://nomuman.github.io/daily-shingon/assets/ogp.png" />
     <title>まいにち真言 | Daily Shingon</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg-top: #faf7f2;
-        --bg: #f6f3ef;
-        --ink: #1f1f1f;
-        --muted: #6b6b6b;
-        --accent: #4e7cff;
-        --border: #e4e0da;
-        --font-display: 'Zen Old Mincho', 'Times New Roman', serif;
-        --font-body:
-          'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Noto Sans',
-          sans-serif;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family: var(--font-body);
-        font-weight: 400;
-        background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 100%);
-        color: var(--ink);
-        line-height: 1.75;
-      }
-      a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-      header {
-        border-bottom: 1px solid var(--border);
-      }
-      .wrap {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: 28px 20px;
-      }
-      .nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        font-size: 0.95rem;
-      }
-      .brand {
-        font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: 0.02em;
-      }
-      .nav-links {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        color: var(--muted);
-      }
-      .nav-links a {
-        color: inherit;
-      }
-      .theme-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: transparent;
-        color: var(--muted);
-        cursor: pointer;
-        padding: 0;
-      }
-      .theme-toggle svg {
-        width: 18px;
-        height: 18px;
-      }
-      .theme-toggle .icon-sun {
-        display: none;
-      }
-      html[data-theme='dark'] .theme-toggle .icon-moon {
-        display: none;
-      }
-      html[data-theme='dark'] .theme-toggle .icon-sun {
-        display: block;
-      }
-      .hero {
-        margin-top: 28px;
-        display: grid;
-        gap: 8px;
-      }
-      h1 {
-        margin: 0;
-        font-size: 2rem;
-        font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: 0.02em;
-      }
-      .subtitle {
-        margin: 0;
-        color: var(--muted);
-        font-size: 1.05rem;
-      }
-      .note {
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-      .updated {
-        margin: 6px 0 0;
-        color: var(--muted);
-        font-size: 0.85rem;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 8px;
-      }
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px 14px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: transparent;
-        font-family: var(--font-body);
-        font-weight: 500;
-        font-size: 0.95rem;
-      }
-      .button.primary {
-        background: var(--accent);
-        color: #ffffff;
-        border-color: var(--accent);
-      }
-      main {
-        padding: 18px 0 40px;
-      }
-      section {
-        padding: 18px 0;
-        border-top: 1px solid var(--border);
-      }
-      h2 {
-        margin: 0 0 6px;
-        font-size: 1.05rem;
-        font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: 0.01em;
-      }
-      p {
-        margin: 0;
-      }
-      ul {
-        padding-left: 18px;
-        margin: 8px 0 0;
-      }
-      .rhythm {
-        display: grid;
-        grid-template-columns: 90px 1fr;
-        gap: 6px 12px;
-        margin: 8px 0 0;
-      }
-      .rhythm dt {
-        font-family: var(--font-body);
-        font-weight: 500;
-      }
-      .rhythm dd {
-        margin: 0;
-        color: var(--muted);
-      }
-      .links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px 16px;
-        margin-top: 8px;
-        font-size: 0.95rem;
-      }
-      footer {
-        padding: 20px 0 40px;
-        color: var(--muted);
-        font-size: 0.85rem;
-      }
-      .reveal {
-        animation: fade-up 700ms ease forwards;
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      .reveal:nth-child(2) {
-        animation-delay: 80ms;
-      }
-      .reveal:nth-child(3) {
-        animation-delay: 140ms;
-      }
-      .reveal:nth-child(4) {
-        animation-delay: 200ms;
-      }
-      @keyframes fade-up {
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .reveal {
-          animation: none;
-          opacity: 1;
-          transform: none;
-        }
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme]) {
-          --bg-top: #0b1230;
-          --bg: #050816;
-          --ink: #f5f7ff;
-          --muted: #b6c1e6;
-          --accent: #7aa7ff;
-          --border: #1a2a5a;
-        }
-      }
-      html[data-theme='dark'] {
-        color-scheme: dark;
-        --bg-top: #0b1230;
-        --bg: #050816;
-        --ink: #f5f7ff;
-        --muted: #b6c1e6;
-        --accent: #7aa7ff;
-        --border: #1a2a5a;
-      }
-      html[data-theme='light'] {
-        color-scheme: light;
-      }
-      @media (max-width: 600px) {
-        h1 {
-          font-size: 1.6rem;
-        }
-        .nav {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-        .nav-links {
-          width: 100%;
-          flex-wrap: wrap;
-        }
-        .rhythm {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="./assets/site.css" />
+    <script src="./assets/theme.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <div class="nav">
-          <div class="brand">まいにち真言</div>
-          <div class="nav-links">
-            <a href="./app/">Webアプリ</a>
-            <a href="./contact/">お問い合わせ</a>
-            <a href="./privacy/">プライバシー</a>
-            <a href="./en/">English</a>
-            <button class="theme-toggle" type="button" aria-label="ライト/ダーク切り替え">
-              <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M21 14.2A8.4 8.4 0 0 1 9.8 3a7.6 7.6 0 1 0 11.2 11.2Z"
-                />
-              </svg>
-              <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M12 7.2a4.8 4.8 0 1 1 0 9.6a4.8 4.8 0 0 1 0-9.6Zm0-5.2a1 1 0 0 1 1 1v1.8a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 17.2a1 1 0 0 1 1 1V22a1 1 0 1 1-2 0v-1.8a1 1 0 0 1 1-1Zm9-6.2a1 1 0 0 1-1 1h-1.8a1 1 0 1 1 0-2H20a1 1 0 0 1 1 1ZM5.8 12a1 1 0 0 1-1 1H3a1 1 0 1 1 0-2h1.8a1 1 0 0 1 1 1Zm12.1-6.1a1 1 0 0 1 0 1.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3a1 1 0 0 1 1.4 0ZM6.8 17.2a1 1 0 0 1 0 1.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3a1 1 0 0 1 1.4 0Zm11.1 1.3a1 1 0 0 1-1.4 0l-1.3-1.3a1 1 0 1 1 1.4-1.4l1.3 1.3a1 1 0 0 1 0 1.4ZM6.8 6.8a1 1 0 0 1-1.4 0L4.1 5.5a1 1 0 1 1 1.4-1.4l1.3 1.3a1 1 0 0 1 0 1.4Z"
-                />
-              </svg>
-            </button>
-          </div>
+    <header class="wrap">
+      <nav class="nav">
+        <a class="brand" href="./">まいにち真言</a>
+        <div class="nav-links">
+          <a href="./app/">Webアプリ</a> <a href="./contact/">お問い合わせ</a>
+          <a href="./privacy/">プライバシー</a> <a href="./en/" hreflang="en">English</a>
+          <button class="theme-toggle" type="button" hidden aria-label="ダークモード">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M21 14.2A8.4 8.4 0 0 1 9.8 3a9.6 9.6 0 1 0 11.2 11.2Z" />
+            </svg>
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="4" fill="none" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
+            </svg>
+          </button>
         </div>
-        <div class="hero reveal">
-          <h1>身・口・意を、今日の一つの行いへ。</h1>
-          <p class="subtitle">朝3分・昼30秒・夜45秒。短く整える。</p>
-          <p class="note">宗教の代替ではなく、日々の実践の入口として。</p>
-          <p class="updated">最終更新日: 2026-01-03</p>
-          <div class="actions">
-            <a class="button primary" href="./app/">Webで使う</a>
-            <a class="button" href="./contact/">お問い合わせ</a>
-            <a class="button" href="https://github.com/nomuman/daily-shingon">GitHub</a>
-          </div>
+      </nav>
+      <div class="hero welcome">
+        <img
+          class="dawn"
+          src="./assets/kii-dawn.jpg"
+          alt=""
+          width="1600"
+          height="640"
+          fetchpriority="high"
+        />
+        <h1>今日は、どんな言葉で返そう。</h1>
+        <p class="subtitle">
+          たとえば、返事をする前に一呼吸おく。朝に行いを一つ選び、夜にどうだったかをひとこと書き残します。
+        </p>
+        <div class="actions">
+          <a class="button primary" href="./app/">Webで記録を始める</a>
+          <a class="button" href="./privacy/">記録の保存先を確認する</a>
         </div>
       </div>
     </header>
     <main class="wrap">
-      <section class="reveal">
-        <h2>このアプリについて</h2>
+      <section>
+        <h2>身・口・意を学ぶ</h2>
         <p>
-          まいにち真言は、真言密教の学びを日常に落とし込むための小さな支えです。迷わず、戻れることを大切にします。
+          真言密教で「三密」と呼ばれる、ふるまい（身）、言葉（口）、心の向け方（意）。30日分の学びのカードには、日常の場面で試せる行いの例を添えました。
         </p>
       </section>
-
-      <section class="reveal">
-        <h2>毎日の流れ</h2>
+      <section>
+        <h2>一日の記録</h2>
         <dl class="rhythm">
-          <dt>朝｜整える</dt>
-          <dd>約3分。身・口・意を整える。</dd>
-          <dt>昼｜学ぶ</dt>
-          <dd>約30秒。短い学びから行いを一つ。</dd>
-          <dt>夜｜閉じる</dt>
-          <dd>約45秒。懺悔 → 発願 → 回向。</dd>
+          <dt>朝</dt>
+          <dd>姿勢や言葉、気持ちを確かめ、今日試す行いを一つ選びます。</dd>
+          <dt>日中</dt>
+          <dd>
+            今日のカードを読み、気になる言葉は用語集で調べます。朝に選んだ行いを変えることもできます。
+          </dd>
+          <dt>夜</dt>
+          <dd>今日気になったこと、明日試すこと、誰に心を向けるかを選びます。メモは任意です。</dd>
         </dl>
       </section>
-
-      <section class="reveal">
-        <h2>三密（身・口・意）</h2>
-        <p>三つの軸が常に見えるように設計しています。</p>
-      </section>
-
-      <section class="reveal">
-        <h2>大切にしていること</h2>
-        <ul>
-          <li>短く、迷わない導線</li>
-          <li>途切れても戻れる体験</li>
-          <li>断定せず、敬意を持った言葉</li>
-          <li>個人ログは端末内に保存</li>
-        </ul>
-      </section>
-
-      <section class="reveal">
-        <h2>リンク</h2>
-        <div class="links">
-          <a href="./privacy/">プライバシーポリシー</a>
-          <a href="./contact/">お問い合わせ</a>
-          <a href="https://x.com/nomuman_">X（@nomuman_）</a>
-        </div>
+      <section>
+        <h2>過去の記録を読む</h2>
+        <p>
+          履歴で日付を選ぶと、その日の朝と夜の記録を読み返せます。アカウントがなくても使えます。
+        </p>
+        <p>
+          ゲストの記録はこの端末に保存します。サインインすると、朝と夜の選択内容をSupabaseに同期します。メモは個別に同期を選んだときに限り、本文をアプリ側で暗号化せずに送ります。
+        </p>
       </section>
     </main>
-    <footer class="wrap">© まいにち真言</footer>
-    <script>
-      (() => {
-        const storageKey = 'theme-preference';
-        const root = document.documentElement;
-        const getPreference = () => localStorage.getItem(storageKey);
-        const setPreference = (value) => localStorage.setItem(storageKey, value);
-        const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-        const applyTheme = (value) => {
-          root.setAttribute('data-theme', value);
-        };
-
-        const stored = getPreference();
-        if (stored === 'light' || stored === 'dark') {
-          applyTheme(stored);
-        } else {
-          applyTheme(prefersDark() ? 'dark' : 'light');
-        }
-
-        const button = document.querySelector('.theme-toggle');
-        if (button) {
-          button.addEventListener('click', () => {
-            const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            const next = current === 'dark' ? 'light' : 'dark';
-            applyTheme(next);
-            setPreference(next);
-          });
-        }
-      })();
-    </script>
+    <footer class="wrap">
+      <div class="links">
+        <span>© まいにち真言</span><a href="https://github.com/nomuman/daily-shingon">GitHub</a>
+        <a href="https://x.com/nomuman_">X (@nomuman_)</a>
+      </div>
+    </footer>
   </body>
 </html>

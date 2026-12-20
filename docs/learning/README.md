@@ -1,22 +1,12 @@
-# Learning Docs (React / React Native / Expo)
+# アプリの実装を読む
 
-このプロジェクト（まいにち真言 / Daily Shingon）は、アプリ開発だけでなく
-React Native / React / Expo を段階的に習得するための教材でもある。
+起動から一日分の保存までを追うと、画面、端末の保存領域、同期処理がどこでつながるか分かります。まず[ゲストで起動](../../README.md)します。接続先の用意は不要です。
 
-## まず読む順番（おすすめ）
+| 試す操作                             | 対応する資料                                       |
+| ------------------------------------ | -------------------------------------------------- |
+| 初回案内から朝を開く                 | [画面と状態](react_native_expo_learning_points.md) |
+| 夜のメモを保存し、ホームから開き直す | [保存と画面復帰](deep_dive_storage_and_focus.md)   |
+| 表示を英語に切り替える               | [言語と教材](deep_dive_i18n_and_content.md)        |
+| 通信が切れたときの同期を確認する     | [テストの選び方](deep_dive_testing.md)             |
 
-1. `react_native_expo_learning_points.md`（最重要：全体像 + 0→中級）
-2. `deep_dive_storage_and_focus.md`（“保存/復帰/最新反映”の基本が固まる）
-3. `deep_dive_i18n_and_content.md`（UI文言 + コンテンツの多言語を固める）
-4. `deep_dive_testing.md`（品質を上げるために最低限）
-
-## 迷ったらここを見る（症状別）
-
-- 画面遷移やタブで “戻ったのに更新されない”
-  → `deep_dive_storage_and_focus.md`（useFocusEffect）
-- RootLayout 周りで “Attempted to navigate before mounting…”
-  → `react_native_expo_learning_points.md` の Router章
-- 言語を変えたのにコンテンツが切り替わらない
-  → `deep_dive_i18n_and_content.md`
-- リストが重い/カクつく
-  → `react_native_expo_learning_points.md` の FlatList/パフォーマンス章
+個別のファイルを探すときは[対応表](../dev/src_map.md)を使えます。

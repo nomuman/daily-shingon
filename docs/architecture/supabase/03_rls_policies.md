@@ -1,14 +1,12 @@
-# RLS（Row Level Security）
+# 本人の行に限定する
 
-## 目的
-- “ユーザーは自分の行しか読めない/書けない” をDBで強制する
+[行レベルセキュリティ](../../../supabase/migrations/20260101_policies_and_triggers.sql)では `authenticated` ロールの `auth.uid()` が `user_id` と一致することを求めます。更新は変更前後の所有者を確認します。
 
-## 基本
-- profiles / devices / user_settings / entries / bookmarks / progress はRLS有効化
-- select/insert/update/delete 全てに policy を貼る
+`npm run test:database` で [PGlite のテスト](../../../scripts/verify-database.mjs)を実行します。ローカルに一時的な認証スキーマと2人分のデータを作り、リポジトリのSQLを適用します。
 
-## 代表例（entries）
-- SELECT: auth.uid() = user_id
-- INSERT: with check auth.uid() = user_id
-- UPDATE: using + with check auth.uid() = user_id
-- DELETE: using auth.uid() = user_id
+- 匿名の利用者には6テーブルの行を返さない。
+- 認証済みの利用者は本人の行を読める。他人の行は更新・削除できない。
+- 別の所有者の記録を挿入したり、記録の所有者を変更したりできない。
+- 片方のアカウントを消しても、もう片方の記録が残る。
+
+このテストでは認証IDを模擬します。接続先の移行履歴、実際のロール、APIへの公開範囲は配信先で別途確認します。

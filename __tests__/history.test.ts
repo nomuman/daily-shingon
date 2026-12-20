@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getLastNDaysStatus } from '../src/lib/history';
+import { getLastNDaysStatus, nextStep } from '../src/lib/history';
 import { setLearnLog } from '../src/lib/learnLog';
 import { setMorningLog } from '../src/lib/morningLog';
 import { setNightLog } from '../src/lib/nightLog';
@@ -59,3 +59,17 @@ describe('history', () => {
     expect(max).toHaveLength(31);
   });
 });
+
+it.each([
+  [false, false, false, 'morning'],
+  [true, false, false, 'learn'],
+  [true, true, false, 'night'],
+  [true, false, true, 'learn'],
+  [false, true, true, 'morning'],
+  [true, true, true, 'history'],
+] as const)(
+  'chooses the next unfinished step (%s, %s, %s)',
+  (morningDone, learnDone, nightDone, expected) => {
+    expect(nextStep({ morningDone, learnDone, nightDone })).toBe(expected);
+  },
+);

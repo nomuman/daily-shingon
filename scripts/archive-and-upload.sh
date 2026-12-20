@@ -1,24 +1,106 @@
-#!/bin/bash
-# Usage: ./scripts/archive-and-upload.sh
-# Requires: Xcode signing already configured
+#!/bin/zsh
 
-set -e
+set -euo pipefail
 
-WORKSPACE="ios/app.xcworkspace"
-SCHEME="app"
-ARCHIVE_PATH="build/app.xcarchive"
-IPA_PATH="build/app.ipa"
+script_directory=${0:A:h}
+repository_root=${script_directory:h}
+team_id=${DEVELOPMENT_TEAM:-}
+if [[ ! "$team_id" =~ '^[A-Z0-9]{10}$' ]]; then
+  echo "環境変数 DEVELOPMENT_TEAM に署名用のチーム ID を指定してください。" >&2
+  exit 1
+fi
 
-echo "==> Cleaning build folder"
-xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release clean
+export_destination=${EXPORT_DESTINATION:-export}
+case "$export_destination" in
+  upload|export) destination="$export_destination" ;;
+  api-upload)
+    : "${ASC_API_KEY_ID:?ASC_API_KEY_ID が必要です}" "${ASC_ISSUER_ID:?ASC_ISSUER_ID が必要です}"
+    destination=export
+    ;;
+  *) echo "EXPORT_DESTINATION は export、upload、api-upload のいずれかです。" >&2; exit 1 ;;
+esac
 
-echo "==> Archiving"
-xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release archive -archivePath "$ARCHIVE_PATH"
+cd "$repository_root"
+workspace=${IOS_WORKSPACE:-}
+if [[ -z "$workspace" ]]; then
+  workspaces=(ios/*.xcworkspace(N/))
+  if (( $#workspaces != 1 )); then
+    echo "Xcodeのワークスペースを1件に絞れません。IOS_WORKSPACE を指定してください。" >&2
+    exit 1
+  fi
+  workspace=$workspaces[1]
+fi
+if [[ ! -d "$workspace" || "$workspace" != *.xcworkspace ]]; then
+  echo "iOSのワークスペースが見つかりません。" >&2
+  exit 1
+fi
+scheme=${IOS_SCHEME:-${workspace:t:r}}
+release_dir=$(mktemp -d "${TMPDIR:-/tmp}/dailyshingon.XXXXXXXX")
+archive_path=${ARCHIVE_PATH:-$release_dir/DailyShingon.xcarchive}
+export_path=${EXPORT_PATH:-$release_dir/export}
+if [[ -e "$archive_path" || -L "$archive_path" || -e "$export_path" || -L "$export_path" ]]; then
+  echo "出力先が存在します。新しいパスを指定してください。" >&2
+  rmdir "$release_dir"
+  exit 1
+fi
+export_options="$release_dir/ExportOptions.plist"
+trap 'rm -f -- "$export_options"' EXIT
 
-echo "==> Exporting IPA"
-xcodebuild -exportArchive -archivePath "$ARCHIVE_PATH" -exportPath build/ -exportOptionsPlist scripts/exportOptions.plist
+cat > "$export_options" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>${destination}</string>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>teamID</key>
+	<string>${team_id}</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
+PLIST
 
-echo "==> Uploading to App Store Connect"
-xcrun altool --upload-app --type ios --file "$IPA_PATH" --apiKey YOUR_API_KEY --apiIssuer YOUR_ISSUER_ID
+xcodebuild \
+  -workspace "$workspace" \
+  -scheme "$scheme" \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath "$archive_path" \
+  -jobs 1 \
+  DEVELOPMENT_TEAM="$team_id" \
+  archive
 
-echo "==> Done! Check TestFlight in App Store Connect."
+xcodebuild \
+  -exportArchive \
+  -archivePath "$archive_path" \
+  -exportPath "$export_path" \
+  -exportOptionsPlist "$export_options"
+
+if [[ "$export_destination" == "upload" ]]; then
+  echo "App Store Connectへのアップロードが完了しました。"
+  exit 0
+fi
+
+ipa_path=$(find "$export_path" -maxdepth 1 -type f -name '*.ipa' -print -quit)
+if [[ -z "$ipa_path" ]]; then
+  echo "IPAが見つかりません。"
+  exit 1
+fi
+
+echo "IPAを $ipa_path に保存しました。"
+
+if [[ "$export_destination" == "api-upload" ]]; then
+  xcrun altool \
+    --upload-app \
+    --type ios \
+    --file "$ipa_path" \
+    --apiKey "$ASC_API_KEY_ID" \
+    --apiIssuer "$ASC_ISSUER_ID"
+fi

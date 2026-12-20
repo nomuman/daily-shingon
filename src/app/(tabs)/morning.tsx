@@ -1,36 +1,31 @@
-/**
- * Purpose: Morning check-in screen (body/speech/mind). / 目的: 朝のチェックイン画面（身・口・意）。
- * Responsibilities: load saved morning log, toggle checks, save/reset entries. / 役割: 朝ログ読込、チェック切替、保存/リセット。
- * Inputs: optional date param, stored morning log, translations. / 入力: 任意の日付パラメータ、保存済み朝ログ、翻訳文言。
- * Outputs: checklist UI + persistence actions. / 出力: チェックリストUIと保存アクション。
- * Dependencies: morning log storage, date utilities, Expo Router, i18n. / 依存: 朝ログストレージ、日付ユーティリティ、Expo Router、i18n。
- * Side effects: reads/writes storage; navigation back to home. / 副作用: ストレージ読み書き、ホームへの遷移。
- * Edge cases: missing date param, storage failures. / 例外: 日付未指定、ストレージ失敗。
- */
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import AppButton from '../../components/AppButton';
+import DeleteEntryButton from '../../components/DeleteEntryButton';
 import { AppIcon } from '../../components/AppIcon';
 import BackButton from '../../components/BackButton';
-import InlineTerm from '../../components/InlineTerm';
+import { getGlossaryEntry } from '../../content/glossary';
 import Screen from '../../components/Screen';
 import SurfaceCard from '../../components/SurfaceCard';
 import { getDayCard } from '../../content/curriculum30';
 import { useContentLang } from '../../content/useContentLang';
-import { saveEntry, softDeleteEntry } from '../../features/entries/saveEntry';
-import { parseISODateLocal, toISODateLocal } from '../../lib/date';
+import { activeAccount, requireActive } from '../../storage/account';
+import { isDayKey, parseISODateLocal } from '../../lib/date';
+import { getLearnLog } from '../../lib/learnLog';
 import ErrorState from '../../components/ErrorState';
-import { clearLearnLog } from '../../lib/learnLog';
-import {
-  clearMorningLog,
-  getMorningLog,
-  isMorningComplete,
-  setMorningLog,
-} from '../../lib/morningLog';
+import { clearMorningLog, getMorningLog, setMorningLog } from '../../lib/morningLog';
 import { getProgramDayInfo } from '../../lib/programDay';
 import {
   clearTodayActionSelection,
@@ -38,40 +33,89 @@ import {
   setTodayActionSelection,
   type TodayActionSelection,
 } from '../../lib/todayLog';
-import type { CurriculumDay, SanmitsuKey } from '../../types/curriculum';
+import {
+  actionChoices,
+  recommendedAction,
+  savedAction as readAction,
+} from '../../lib/actionChoices';
+import type { CurriculumDay, CurriculumActionOption } from '../../types/curriculum';
 import { useResponsiveLayout } from '../../ui/responsive';
 import { useTheme, useThemedStyles, type Theme } from '../../ui/theme';
 
 type CheckKey = 'body' | 'speech' | 'mind';
-type SelectedAction = {
-  key: SanmitsuKey;
-  text: string;
-};
 
-const resolveFallbackAction = (card: CurriculumDay): SelectedAction => {
-  const recommended = card.actionOptions.find((option) => option.key === card.recommendedActionKey);
-  const fallback = card.actionOptions[0];
-  return {
-    key: recommended?.key ?? fallback?.key ?? card.recommendedActionKey,
-    text: recommended?.text ?? fallback?.text ?? '',
-  };
-};
-
-const resolveSelectedAction = (
-  card: CurriculumDay,
-  saved: TodayActionSelection | null,
-): SelectedAction => {
-  if (saved) {
-    const matched = card.actionOptions.find((option) => option.key === saved.selectedKey);
-    if (matched) {
-      return { key: matched.key, text: matched.text };
-    }
-  }
-  return resolveFallbackAction(card);
-};
+function CheckItem({
+  item,
+  checked,
+  onPress,
+  disabled,
+}: {
+  item: CheckKey;
+  checked: boolean;
+  onPress: () => void;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation('common');
+  const lang = useContentLang();
+  const { theme } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const [expanded, setExpanded] = useState(false);
+  const entry = getGlossaryEntry(lang, `practice.sanmitsu_${item}`);
+  const title = t(`morning.check.${item}.title`);
+  const desc = t(`morning.check.${item}.desc`);
+  return (
+    <View>
+      <View style={styles.checkRow}>
+        <Pressable
+          onPress={() => {
+            if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => undefined);
+            onPress();
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked, disabled }}
+          disabled={disabled}
+          accessibilityLabel={title + ' ' + desc}
+          style={({ pressed }) => [
+            styles.checkItem,
+            checked && styles.checkItemSelected,
+            pressed && styles.checkItemPressed,
+          ]}
+        >
+          <AppIcon
+            name={checked ? 'check' : 'uncheck'}
+            size={22}
+            color={checked ? theme.colors.accentDark : theme.colors.inkMuted}
+          />
+          <View style={styles.copy}>
+            <Text style={styles.checkTitle}>{title}</Text>
+            <Text style={styles.checkDesc}>{desc}</Text>
+          </View>
+        </Pressable>
+        {entry && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('morning.explain', { term: entry.term })}
+            accessibilityState={{ expanded }}
+            onPress={() => setExpanded((value) => !value)}
+            style={({ pressed }) => [styles.explain, pressed && styles.checkItemPressed]}
+          >
+            <AppIcon name="learn" size={20} color={theme.colors.accentDark} />
+          </Pressable>
+        )}
+      </View>
+      {expanded && entry && (
+        <Text style={styles.definition}>
+          {entry.term}　{entry.short}
+        </Text>
+      )}
+    </View>
+  );
+}
 
 export default function MorningScreen() {
   const router = useRouter();
+  const [account] = useState(activeAccount);
+  const [saving, setSaving] = useState(false);
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -79,22 +123,24 @@ export default function MorningScreen() {
   const contentLang = useContentLang();
   const { date } = useLocalSearchParams<{ date?: string }>();
 
-  // Resolve the target date (explicit param or today). / 対象日を解決（指定日または今日）。
-  const dateParam = useMemo(() => (date ? parseISODateLocal(date) : null), [date]);
-  const getTargetDate = useCallback(() => dateParam ?? new Date(), [dateParam]);
+  const dateParam = useMemo(
+    () => (date === undefined ? new Date() : isDayKey(date) ? parseISODateLocal(date) : null),
+    [date],
+  );
+  const [writeError, setWriteError] = useState<string | null>(null);
+  const getTargetDate = useCallback(() => {
+    if (!dateParam) throw new Error('Invalid entry date');
+    return dateParam;
+  }, [dateParam]);
 
   const [loading, setLoading] = useState(true);
   const [bodyDone, setBodyDone] = useState(false);
   const [speechDone, setSpeechDone] = useState(false);
   const [mindDone, setMindDone] = useState(false);
+  const [prior, setPrior] = useState<TodayActionSelection | null>(null);
   const [card, setCard] = useState<CurriculumDay | null>(null);
-  const [selectedAction, setSelectedAction] = useState<SelectedAction | null>(null);
+  const [selectedAction, setSelectedAction] = useState<CurriculumActionOption | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const triggerHaptic = () => {
-    if (Platform.OS === 'web') return;
-    void Haptics.selectionAsync();
-  };
 
   const goBackOrHome = () => {
     if ('canGoBack' in router && typeof router.canGoBack === 'function') {
@@ -108,100 +154,46 @@ export default function MorningScreen() {
     router.back();
   };
 
-  // Load persisted morning check states for the target date. / 対象日の朝チェック状態を読込。
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const info = await getProgramDayInfo(getTargetDate());
-      const dayCard = getDayCard(contentLang, info.dayNumber);
-      setCard(dayCard);
-
-      const saved = await getMorningLog(getTargetDate());
-      if (saved) {
-        setBodyDone(saved.bodyDone);
-        setSpeechDone(saved.speechDone);
-        setMindDone(saved.mindDone);
-      }
-
-      const savedAction = await getTodayActionSelection(getTargetDate());
-      setSelectedAction(resolveSelectedAction(dayCard, savedAction));
-    } catch (err) {
-      console.error('Failed to load morning log.', err);
-      setError(t('errors.morningLoadFail'));
-    } finally {
-      setLoading(false);
-    }
-  }, [contentLang, getTargetDate, t]);
-
-  // Initial load. / 初回ロード。
+  const [reload, setReload] = useState(0);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!dateParam) return;
+    let active = true;
+    const date = getTargetDate();
+    Promise.all([getProgramDayInfo(date), getMorningLog(date), getTodayActionSelection(date)])
+      .then(([info, saved, savedAction]) => {
+        if (!active) return;
+        const dayCard = getDayCard(contentLang, info.dayNumber);
+        setCard(dayCard);
+        setPrior(savedAction);
+        setBodyDone(saved?.bodyDone ?? false);
+        setSpeechDone(saved?.speechDone ?? false);
+        setMindDone(saved?.mindDone ?? false);
+        setSelectedAction(readAction(dayCard, savedAction) ?? recommendedAction(dayCard));
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError(t('errors.morningLoadFail'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [contentLang, dateParam, getTargetDate, t, reload]);
 
-  // Derived completion status for the summary row. / サマリー表示用の完了状態。
-  const complete = useMemo(() => {
-    return isMorningComplete({
-      dateISO: dateParam ? toISODateLocal(dateParam) : 'today',
-      bodyDone,
-      speechDone,
-      mindDone,
-      savedAtISO: '',
-    });
-  }, [bodyDone, dateParam, mindDone, speechDone]);
+  const retry = () => {
+    setLoading(true);
+    setReload((value) => value + 1);
+  };
 
-  // Toggle a single check item. / 単一チェックのトグル。
   const toggle = (k: CheckKey) => {
     if (k === 'body') setBodyDone((v) => !v);
     if (k === 'speech') setSpeechDone((v) => !v);
     if (k === 'mind') setMindDone((v) => !v);
   };
 
-  // Reusable checklist row with icon + description. / アイコン＋説明付きのチェック行。
-  const Item = ({
-    title,
-    desc,
-    checked,
-    onPress,
-  }: {
-    title: React.ReactNode;
-    desc: string;
-    checked: boolean;
-    onPress: () => void;
-  }) => {
-    return (
-      <Pressable
-        onPress={() => {
-          triggerHaptic();
-          onPress();
-        }}
-        accessibilityRole="button"
-        accessibilityState={{ selected: checked }}
-        style={({ pressed }) => [
-          styles.checkItem,
-          checked && styles.checkItemSelected,
-          pressed && styles.checkItemPressed,
-        ]}
-      >
-        <View style={styles.checkTitleRow}>
-          <AppIcon
-            name={checked ? 'check' : 'uncheck'}
-            size={18}
-            color={checked ? theme.colors.accentDark : theme.colors.inkMuted}
-          />
-          <View style={[styles.ritualSeal, checked && styles.ritualSealActive]} />
-          {typeof title === 'string' ? (
-            <Text style={[styles.checkTitle, checked && styles.checkTitleSelected]}>{title}</Text>
-          ) : (
-            <View style={{ flex: 1 }}>{title}</View>
-          )}
-        </View>
-        <Text style={styles.checkDesc}>{desc}</Text>
-      </Pressable>
-    );
-  };
-
-  // Loading/error gates before main UI. / ローディング・エラー時の分岐。
+  if (!dateParam) return <ErrorState message={t('errors.invalidDate')} showBack />;
   if (loading) {
     return (
       <Screen edges={['top']}>
@@ -216,88 +208,67 @@ export default function MorningScreen() {
   }
 
   if (error) {
-    return <ErrorState message={error} onRetry={load} showBack />;
+    return <ErrorState message={error} onRetry={retry} showBack />;
   }
 
   if (!card || !selectedAction) {
-    return <ErrorState message={t('errors.dataLoadFail')} onRetry={load} showBack />;
+    return <ErrorState message={t('errors.dataLoadFail')} onRetry={retry} showBack />;
   }
 
   return (
     <Screen edges={['top']}>
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={[styles.content, responsive.contentStyle]}
+        contentContainerStyle={[responsive.contentStyle, styles.content]}
       >
         <BackButton />
-        <Text style={styles.title}>{t('morning.title')}</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          {t('morning.title')}
+        </Text>
+        <Text style={styles.entryDate}>
+          {dateParam.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'short',
+          })}
+        </Text>
 
-        <SurfaceCard style={styles.card} elevated={false} variant="muted">
-          <Text style={styles.sectionTitle}>{t('morning.policyTitle')}</Text>
-          <Text style={styles.bodyText}>{t('morning.policyBody')}</Text>
-          <View style={styles.statusRow}>
-            <Text style={styles.statusText}>
-              {t('common.statusWithValue', {
-                value: complete ? t('common.done') : t('common.incomplete'),
-              })}
-            </Text>
-            <AppIcon
-              name={complete ? 'check' : 'uncheck'}
-              size={16}
-              color={complete ? theme.colors.accentDark : theme.colors.inkMuted}
-            />
-          </View>
-        </SurfaceCard>
-
-        <SurfaceCard style={styles.card}>
-          <View style={styles.ritualBar} />
+        <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t('morning.checkTitle')}</Text>
-
-          <Item
-            title={
-              <InlineTerm termId="practice.sanmitsu_body" textStyle={styles.checkTitle}>
-                {t('morning.check.body.title')}
-              </InlineTerm>
-            }
-            desc={t('morning.check.body.desc')}
+          <Text style={styles.bodyText}>{t('morning.policyBody')}</Text>
+          <CheckItem
+            item="body"
             checked={bodyDone}
             onPress={() => toggle('body')}
+            disabled={saving}
           />
-          <Item
-            title={
-              <InlineTerm termId="practice.sanmitsu_speech" textStyle={styles.checkTitle}>
-                {t('morning.check.speech.title')}
-              </InlineTerm>
-            }
-            desc={t('morning.check.speech.desc')}
+          <CheckItem
+            item="speech"
             checked={speechDone}
             onPress={() => toggle('speech')}
+            disabled={saving}
           />
-          <Item
-            title={
-              <InlineTerm termId="practice.sanmitsu_mind" textStyle={styles.checkTitle}>
-                {t('morning.check.mind.title')}
-              </InlineTerm>
-            }
-            desc={t('morning.check.mind.desc')}
+          <CheckItem
+            item="mind"
             checked={mindDone}
             onPress={() => toggle('mind')}
+            disabled={saving}
           />
-        </SurfaceCard>
+        </View>
 
         <SurfaceCard style={styles.card}>
-          <View style={styles.ritualBar} />
           <Text style={styles.sectionTitle}>{t('morning.actionTitle')}</Text>
-          <Text style={styles.bodyText}>{t('morning.actionBody')}</Text>
 
-          {card.actionOptions.map((option, index) => {
+          {actionChoices(card, prior).map((option, index) => {
             const isSelected =
               selectedAction.key === option.key && selectedAction.text === option.text;
-            const isRecommended = option.key === card.recommendedActionKey;
+            const isRecommended = option === recommendedAction(card);
 
             return (
               <Pressable
                 key={`${option.key}-${index}`}
+                disabled={saving}
                 onPress={() => setSelectedAction({ key: option.key, text: option.text })}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
@@ -308,7 +279,7 @@ export default function MorningScreen() {
                 ]}
               >
                 <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                  {t('learn.actionOption', { key: option.key, text: option.text })}
+                  {option.text}
                 </Text>
                 <View style={styles.optionMeta}>
                   {isRecommended && <Text style={styles.optionTag}>{t('common.recommended')}</Text>}
@@ -321,61 +292,73 @@ export default function MorningScreen() {
           <Text style={styles.footnote}>{t('morning.actionFootnote')}</Text>
         </SurfaceCard>
 
+        {writeError && (
+          <Text accessibilityRole="alert" style={styles.writeError}>
+            {writeError}
+          </Text>
+        )}
         <AppButton
           label={t('morning.saveButton')}
+          loading={saving}
           variant="primary"
           size="lg"
           onPress={async () => {
+            if (saving) return;
+            setSaving(true);
+            setWriteError(null);
             try {
-              const entryDate = toISODateLocal(getTargetDate());
-              // Persist morning log and return to previous screen. / 朝ログを保存して前画面へ戻る。
-              await setMorningLog({ bodyDone, speechDone, mindDone, date: getTargetDate() });
+              const targetDate = getTargetDate();
+              await setMorningLog(
+                {
+                  bodyDone,
+                  speechDone,
+                  mindDone,
+                  actionPick: selectedAction.key,
+                  date: targetDate,
+                },
+                account,
+              );
               await setTodayActionSelection(
                 {
                   selectedKey: selectedAction.key,
                   selectedText: selectedAction.text,
                 },
-                getTargetDate(),
+                targetDate,
+                account,
               );
-              await clearLearnLog(getTargetDate());
-              void saveEntry({
-                date: entryDate,
-                slot: 'morning',
-                bodyDone,
-                speechDone,
-                mindDone,
-                actionPick: selectedAction.key,
-              }).catch((err) => {
-                console.warn('Failed to sync morning entry.', err);
-              });
+              requireActive(account);
+
               goBackOrHome();
-            } catch (err) {
-              console.error('Failed to save morning log.', err);
-              setError(t('errors.saveFail'));
+            } catch {
+              if (account === activeAccount()) setWriteError(t('errors.saveFail'));
+            } finally {
+              setSaving(false);
             }
           }}
         />
 
-        <AppButton
+        <DeleteEntryButton
           label={t('morning.resetButton')}
-          variant="ghost"
-          onPress={async () => {
+          detail={t('morning.deletePrompt')}
+          disabled={saving}
+          onDelete={async () => {
+            if (saving) return;
+            setSaving(true);
+            setWriteError(null);
             try {
-              const entryDate = toISODateLocal(getTargetDate());
-              // Clear saved log and reset local toggles. / 保存ログを削除し、ローカル状態をリセット。
-              await clearMorningLog(getTargetDate());
-              await clearTodayActionSelection(getTargetDate());
-              await clearLearnLog(getTargetDate());
+              const targetDate = getTargetDate();
+              await clearMorningLog(targetDate, account);
+              if (!(await getLearnLog(targetDate)))
+                await clearTodayActionSelection(targetDate, account);
               setBodyDone(false);
               setSpeechDone(false);
               setMindDone(false);
-              setSelectedAction(resolveFallbackAction(card));
-              void softDeleteEntry(entryDate, 'morning').catch((err) => {
-                console.warn('Failed to sync morning deletion.', err);
-              });
-            } catch (err) {
-              console.error('Failed to reset morning log.', err);
-              setError(t('errors.updateFail'));
+              setPrior(null);
+              setSelectedAction(recommendedAction(card));
+            } catch {
+              if (account === activeAccount()) setWriteError(t('errors.updateFail'));
+            } finally {
+              setSaving(false);
             }
           }}
         />
@@ -386,11 +369,24 @@ export default function MorningScreen() {
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
+    entryDate: {
+      fontFamily: theme.font.bodyMedium,
+      fontSize: 15,
+      color: theme.colors.inkMuted,
+      marginTop: -6,
+    },
+    writeError: {
+      color: theme.colors.danger,
+      fontFamily: theme.font.bodyBold,
+      fontSize: 15,
+      lineHeight: 22,
+    },
     screen: {
       flex: 1,
       backgroundColor: 'transparent',
     },
     content: {
+      maxWidth: 720,
       padding: theme.spacing.lg,
       paddingBottom: 74,
       gap: theme.spacing.md,
@@ -408,11 +404,11 @@ const createStyles = (theme: Theme) =>
       justifyContent: 'center',
     },
     title: {
-      fontSize: 20,
-      fontFamily: theme.font.display,
+      fontSize: 24,
+      fontFamily: theme.font.displayBold,
       color: theme.colors.ink,
       letterSpacing: 0.4,
-      lineHeight: 28,
+      lineHeight: 34,
     },
     card: {
       borderRadius: theme.radius.lg,
@@ -428,72 +424,41 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.ink,
       fontFamily: theme.font.body,
     },
-    statusText: {
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-    },
-    statusRow: {
-      marginTop: 6,
+    checkRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    checkItem: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
-    },
-    checkItem: {
-      minHeight: 44,
-      paddingVertical: 12,
+      flex: 1,
+      gap: 12,
+      paddingVertical: 11,
       paddingHorizontal: 12,
       borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
       backgroundColor: theme.colors.surface,
     },
-    checkItemSelected: {
-      borderColor: theme.colors.ink,
-      borderWidth: 2,
-      backgroundColor: theme.colors.accentSoft,
-    },
-    checkItemPressed: {
-      opacity: 0.85,
-      transform: [{ scale: 0.98 }],
-      backgroundColor: theme.colors.surfaceMuted,
-    },
+    checkItemSelected: { backgroundColor: theme.colors.accentSoft },
+    checkItemPressed: { opacity: 0.75 },
     checkTitle: {
       fontSize: 16,
-      color: theme.colors.ink,
-      fontFamily: theme.font.bodyMedium,
-    },
-    checkTitleRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-    },
-    checkTitleSelected: {
+      lineHeight: 24,
       fontFamily: theme.font.bodyBold,
-    },
-    ritualSeal: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
-      borderWidth: 1,
-      borderColor: theme.colors.inkMuted,
-    },
-    ritualSealActive: {
-      borderColor: theme.colors.accentDark,
-      backgroundColor: theme.colors.accentSoft,
-    },
-    ritualBar: {
-      height: 3,
-      width: 56,
-      borderRadius: 999,
-      backgroundColor: theme.colors.accentSoft,
-      alignSelf: 'flex-start',
+      color: theme.colors.ink,
     },
     checkDesc: {
-      marginTop: 6,
-      color: theme.colors.inkMuted,
-      lineHeight: 22,
       fontFamily: theme.font.body,
+      color: theme.colors.inkMuted,
+      fontSize: 14,
+      lineHeight: 22,
     },
+    explain: { width: 44, height: 48, justifyContent: 'center', alignItems: 'center' },
+    definition: {
+      fontFamily: theme.font.bodyMedium,
+      color: theme.colors.ink,
+      fontSize: 15,
+      lineHeight: 24,
+      paddingVertical: 8,
+    },
+    copy: { flex: 1, gap: 3 },
+
     option: {
       minHeight: 44,
       paddingVertical: 12,

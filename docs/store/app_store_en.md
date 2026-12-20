@@ -1,51 +1,27 @@
-# App Store Metadata (English)
+# App Store listing
 
-## App Name (30 characters max)
+## Name
 
 Daily Shingon
 
-## Subtitle (30 characters max)
+## Subtitle
 
-Daily Shingon in 3 steps
+A 30-day Shingon journal
 
-## Promotional Text (170 characters max)
+## Description
 
-3 min morning, 30 sec noon, 45 sec night. A calm Shingon routine to learn, practice, and close the day—no streak pressure, just gentle return.
+This morning you chose to pause before replying. When did you remember to try it?
 
-## Description (Long)
+Daily Shingon explores three aspects of Shingon Buddhism through everyday situations. Notice how you move, what you say and where you turn your attention. Each of the 30 lessons offers a few actions to try, from arranging your shoes at the door to listening before speaking.
 
-Daily Shingon is a short daily practice companion inspired by Shingon Buddhism.
-It helps you learn and practice in small steps—without replacing religion or formal training.
+Choose an action in the morning. Read the lesson during the day and change your choice if another example fits better. In the evening, write a line about what happened or choose something to try tomorrow.
 
-Features
+Revisit an entry by date, see a year of activity by month or browse just the days with notes. The journal also includes 36 reading cards, a glossary of 43 terms and links to further reading.
 
-- Morning (3 min): a brief check-in to align body, speech, and mind
-- Midday (30 sec): one learning card to turn insight into one action today
-- Night (45 sec): reflect and close the day with a gentle routine
-- Supportive guidance to return after breaks (no streak pressure)
-- Reminders for morning/night rhythm
-- Learning cards + glossary to deepen understanding
-- Logs are stored locally by default (optional account sync available)
+You can use the journal without an account. Guest entries stay on your device. Signing in syncs your morning and evening choices. You decide whether to sync the text of each note.
 
-For people who
+Choose English or Japanese, switch between light and dark themes and set optional morning and evening reminders.
 
-- Are interested in Shingon Buddhism but want a simple daily form
-- Prefer a calm, minimal routine that’s easy to continue
+## Keywords
 
-What we care about
-
-- No guarantees or “life will improve” claims
-- No criticism of other traditions or people
-- No instructions for specialized/advanced ritual procedures
-
-## Keywords (100 characters max, comma-separated, no spaces)
-
-shingon,mantra,gongyo,kukai,kobo,esoteric,buddhism,habit,journal,practice
-
-## Support URL
-
-- https://nomuman.github.io/daily-shingon/contact/en/
-
-## Privacy Policy URL
-
-- https://nomuman.github.io/daily-shingon/privacy/en/
+Buddhism,reflection,practice,body,speech,mind,meditation,calendar,notes,glossary,Japanese

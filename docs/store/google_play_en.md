@@ -1,41 +1,21 @@
-# Google Play Metadata (English)
+# Google Play listing
 
-## App Title (30 characters max)
+## App name
 
 Daily Shingon
 
-## Short Description (80 characters max)
+## Short description
 
-A calm 3-step Shingon routine: learn, practice, and close your day.
+Choose a morning practice and keep an evening note with 30 Shingon lessons.
 
-## Full Description (Long)
+## Full description
 
-Daily Shingon is a short daily practice companion inspired by Shingon Buddhism.
-It supports everyday learning and practice in simple steps—without replacing religion or formal training.
+Line up your shoes as you leave home. Look up when you greet someone. Take a moment to think about a person you will meet today.
 
-Core features
+The first lesson in Daily Shingon invites you to choose one of these actions. The 30 lessons explore body, speech and mind through everyday situations.
 
-- Morning (3 min): a brief check-in to align body, speech, and mind
-- Midday (30 sec): one learning card to turn insight into one action today
-- Night (45 sec): reflect and close the day with a gentle routine
-- Supportive guidance to return after breaks (no streak pressure)
-- Reminders for morning/night rhythm
-- Learning cards + glossary to deepen understanding
-- Logs are stored locally by default (optional account sync available)
+Your morning choice appears on the home screen and again in the evening. Read the question for the day and write down what you noticed. You can save a note without completing every step.
 
-Principles
+Open the calendar to revisit a date, see how many days you recorded each month or go straight to entries with notes. Explore 36 reading cards and a glossary of 43 terms with links to related topics and sources.
 
-- No guarantees or “results” claims
-- No criticism of other traditions or people
-- No instructions for specialized/advanced ritual procedures
-
-Privacy
-
-- Personal logs are stored on your device by default; external sync is optional when signed in
-- No analytics or ad SDKs are used at this time (we will update this page if added)
-
-## Contact
-
-- Support URL: https://nomuman.github.io/daily-shingon/contact/en/
-- Support issue tracker: https://github.com/nomuman/daily-shingon/issues
-- Privacy Policy URL: https://nomuman.github.io/daily-shingon/privacy/en/
+Use English or Japanese and set optional reminders for mornings and evenings. Guest entries stay on your device. Sign in to sync morning and evening choices, then decide separately for each note whether to sync its text.

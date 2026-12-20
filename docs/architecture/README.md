@@ -1,51 +1,28 @@
-# 三密アプリ（Supabase + Postgres）アーキテクチャ概要
+# 記録を保存する仕組み
 
-このドキュメントは、三密アプリを「マルチデバイス対応」するために、
-Supabase（Auth）と Postgres（ユーザーデータ）を採用した設計をまとめる。
+朝の画面で選んだ行いと、夜の画面で書いたひとことは、送信する条件が違います。設定のサインイン状態を確認してから、夜の画面でメモごとの同期を選びます。
 
-## 北極星（変えない）
+| データ                                       | ゲスト     | サインイン中                                     |
+| -------------------------------------------- | ---------- | ------------------------------------------------ |
+| 朝と夜の選択、実践の有無                     | この端末   | この端末と Supabase                              |
+| 新しい夜のメモ                               | この端末   | 「このメモを同期する」を選んだ場合だけ本文を送信 |
+| 学習の開始日、学習済みの印、学び画面での選択 | この端末   | この端末でアカウントごとに保存                   |
+| 言語、配色、通知時刻                         | 端末で共通 | 端末で共通                                       |
 
-- 毎日5分未満で「学び→実践→整え」が回る（短い・迷わない）
-- 連続より復帰が偉い（責めない）
-- 宗教の代替ではなく “日常実践の補助輪”（境界線を守る）
-- プライバシー最優先（ログは原則ローカル、同期はオプション）
+```mermaid
+flowchart LR
+  Input[朝と夜の画面] --> Owner{サインイン中}
+  Owner -->|いいえ| Guest[端末のゲスト記録]
+  Owner -->|はい| Store[アカウント別の SQLite / IndexedDB]
+  Store -->|未送信の変更| Sync[本人と送信項目を確認]
+  Sync -->|選択と許可された本文| Entries[(Supabase entries)]
+  Entries -->|本人の変更分| Store
+```
 
-根拠: コンセプト / UX/IA / データモデル / コンテンツ方針  
-:contentReference[oaicite:4]{index=4} :contentReference[oaicite:5]{index=5} :contentReference[oaicite:6]{index=6} :contentReference[oaicite:7]{index=7}
+## 読み進め方
 
-## 何をSupabaseに載せるか（結論）
-
-- ID管理: Supabase Auth（メール/OTP/ソーシャル等）
-- 同期するユーザーデータ: Postgres（entries/settings/bookmarks/progress/devices）
-- コンテンツ（学びカード/用語集）: アプリ同梱 + アップデートで配布（DBに置かない）
-  - DBに置くのは「ユーザーの進捗・保存・ログ」だけ
-
-Supabase Auth/PKCE/RLS/Realtime/Edge Functions は公式仕様に準拠する。  
-:contentReference[oaicite:8]{index=8}
-
-## システム図（テキスト）
-
-Client(Expo)
-
-- SQLite(Local) が正
-- Sync Engine が差分を Supabase に Push/Pull
-- 認証は Supabase Auth（PKCE）
-- RLSで user_id を強制
-
-## プラットフォーム差分（iOS/Android/Web）
-
-- Webは主に「ローカル永続化（expo-sqlite web alpha問題）」と 「Authリダイレクト/セッション保存」の取り扱いが違う。詳細: docs/architecture/41_web_platform_notes.md
-
-## Supabase
-
-- Auth: ユーザーID・セッション
-- Postgres: entries/settings/bookmarks/progress/devices
-- Realtime: entries の変更通知（任意）
-- Edge Functions: レシート検証/プッシュ送信/運用タスク（任意）
-
-## まず守るセキュリティ原則
-
-- すべてのユーザーデータ行に user_id を持たせる
-- すべてのテーブルで RLS を有効化
-- policy は `auth.uid()` + 「認証済みチェック」を明示する（未認証は null になる）  
-  :contentReference[oaicite:9]{index=9}
+- [保存の単位](../04_data_model.md)と[端末側の実装](supabase/05_client_storage.md)で、日付・アカウントの境界を追えます。
+- [接続前の手順](supabase/00_overview.md)と[認証](supabase/01_auth_identity.md)、[テーブル](supabase/02_database_schema.md)、[行単位の権限](supabase/03_rls_policies.md)に接続前の確認事項をまとめました。
+- [同期手順](supabase/04_sync_strategy.md)は送信と再試行、[旧版の記録](supabase/06_migration_plan.md)は所有者を識別できないデータを扱います。
+- [アカウント削除](50_edge_functions.md)と[プライバシー](supabase/07_security_privacy.md)には、サーバーから消えるデータと端末に残るデータを記載しています。
+- [Web版](41_web_platform_notes.md)には、GitHub Pagesに載せるファイルと認証リンクの扱いがあります。

@@ -1,37 +1,9 @@
-# Deep Dive: i18n（UI文言 + コンテンツ）設計
+# 表示言語を変えても残るもの
 
-## 1) 2種類のi18nを分ける
+初日の朝に行いを選んで保存したあと、設定で英語に切り替えてみます。ボタン名と教材は英語になります。その日に選んで保存した行いは元の文で残ります。
 
-### 1.1 UI文言（ボタン/ラベル/設定）
+- [画面の文言](../dev/i18n_implement_1.md)はキーから現在の言語の文を引きます。
+- [教材](../dev/i18n_implement_2.md)は言語と日数、またはカード・用語のIDで引きます。
+- [保存済みの選択肢](../../src/lib/actionChoices.ts)は、保存した文が現在の教材と違うときに、その文も選べるようにします。朝の選択キーだけを同期した別端末では、その端末の教材を使います。
 
-- i18next + react-i18next
-- useTranslationで購読（言語変更 → 再レンダリング）
-
-### 1.2 コンテンツ（cards/glossary）
-
-- JSONがソース・バージョン管理しやすい
-- “表示言語” に応じて `*.ja.json` / `*.en.json` を切り替える
-
-## 2) expo-localization と端末追従
-
-- 端末ロケール情報は expo-localization。
-- system追従したい場合、フォアグラウンド復帰で再評価が必要になることがあるので AppState を併用。
-
-## 3) Metro制約：dynamic importは避ける
-
-- 変数でimport/requireすると解決できないケースが多い。
-- 正攻法：静的import + `Record<Lang, Resource>` のマップ
-
-## 4) JSON import と tsconfig
-
-- JSON importは `resolveJsonModule` が必要。
-
-## 5) “ID固定” がルーティングを守る
-
-- pack_id / card.id / term.id を言語間で一致
-- これができてないと、URLや詳細画面参照が壊れる（地味に致命的）
-
-## 6) よくある落とし穴
-
-- i18nextを直importして `t()` だけ使う → 画面が切り替わらない  
-  → useTranslationで購読する
+[テスト](../../__tests__/actionChoices.test.ts)で、以前選んだ文がある日と、新しく選ぶ日の候補を比較できます。

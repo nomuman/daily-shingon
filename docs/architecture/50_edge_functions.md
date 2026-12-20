@@ -1,26 +1,12 @@
-# Edge Functions（任意だが強い）
+# アカウントを削除する
 
-Supabase Edge Functions は Deno/TypeScript のサーバー関数。Stripe連携などにも使える。  
-:contentReference[oaicite:23]{index=23}
+[delete-user](../../supabase/functions/delete-user/handler.ts) は、リクエストの認証情報から本人を確認します。アプリが送るリクエスト本文に削除対象のIDを指定する必要はありません。
 
-## このアプリでの使い道（優先順）
+1. Webからの `OPTIONS` に応答し、`POST` 以外での削除を拒否します。
+2. `auth.getUser` が確認した本人のIDを使って `auth.admin.deleteUser` を呼びます。管理用キーは [Edge Function](../../supabase/functions/delete-user/index.ts) の実行環境で読みます。
+3. `auth.users` に対する6本の外部キーの `ON DELETE CASCADE` により、本人のデータが削除されます。導入前に[初期スキーマ](../../supabase/migrations/0001_init.sql)との一致を確認してください。
+4. [クライアント](../../src/lib/auth/deleteAccount.ts)は成功応答を受けてから、この端末の対象アカウントの進捗を消し、ローカルセッションを終了します。
 
-1. 課金（将来）
+ネットワークが応答の途中で切れた場合は、サーバーで削除が成功していても画面に失敗が表示されることがあります。他の端末に保存済みのデータは残る場合があります。
 
-- RevenueCat/Stripe/AppStore/Play の webhook を受けて entitlement をDBに反映
-- クライアント改ざん耐性を上げる
-
-2. Push通知（将来）
-
-- Expo Push Token を devices に保存し、
-  サーバー主導で “朝/夜のやさしい通知” を送る（ユーザー設定に従う）
-- ただし最初は端末ローカル通知（expo-notifications）で十分
-
-3. 運用ツール
-
-- 監修コンテンツの配信、利用規約改定の周知、エラー収集の集約（必要なら）
-
-## 禁止/注意
-
-- 宗教的効果の断定や、診断・鑑定に寄る処理はしない  
-  :contentReference[oaicite:24]{index=24}
+`npm run test:database` は、関数の応答とローカルのPostgreSQLでの連鎖削除をそれぞれ検証します。実際のプロジェクトで有効な認証設定やキーは検証対象外です。

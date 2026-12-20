@@ -1,20 +1,14 @@
-# Store / Release Text Assets
+# ストア向けの原稿
 
-このフォルダには、既存ドキュメントとコードの内容をもとに作成できる文章素材をまとめています。
-3/9 リリース向けの確定文言を管理し、審査提出前の最終調整に使います。
+原稿は同期を有効にした版を想定しています。ゲスト専用で提出する場合は、アカウントや同期の案内を外し、配布するビルドの画面と突き合わせます。
 
-## 収録
+| 種類         | 日本語                                                        | 英語                                                           |
+| ------------ | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| App Store    | [紹介文とキーワード](app_store_ja.md)                         | [Description and keywords](app_store_en.md)                    |
+| Google Play  | [短い説明と詳細](google_play_ja.md)                           | [Short and full descriptions](google_play_en.md)               |
+| プライバシー | [原稿](privacy_policy_ja.md)・[ページ](../privacy/index.html) | [Text](privacy_policy_en.md)・[Page](../privacy/en/index.html) |
+| 問い合わせ   | [手順](support_ja.md)・[ページ](../contact/index.html)        | [Page](../contact/en/index.html)                               |
 
-- App Store 用メタデータ（日本語）: `app_store_ja.md`
-- Google Play 用メタデータ（日本語）: `google_play_ja.md`
-- プライバシーポリシー（日本語）: `privacy_policy_ja.md`
-- サポート情報（日本語）: `support_ja.md`
-- リリースノート雛形（日本語）: `release_notes_ja.md`
+[変更点の原稿](release_notes_ja.md)は、そのビルドに収録した項目だけを使います。公開ページの更新とストアへの提出は別々に確認してください。
 
-## 参照元（編集の根拠）
-
-- `docs/00_summary.md`
-- `docs/03_ux_ia.md`
-- `docs/05_content_policy.md`
-- `docs/06_copy_tone.md`
-- `README.md`
+[Appleの入力項目](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information)と[Google Playの掲載情報](https://support.google.com/googleplay/android-developer/answer/9859152?hl=ja)を参照してください。

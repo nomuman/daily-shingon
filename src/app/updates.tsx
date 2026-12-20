@@ -1,12 +1,3 @@
-/**
- * Purpose: Roadmap & changelog screen. / 目的: ロードマップと更新情報をまとめて表示する画面。
- * Responsibilities: render roadmap chips, changelog entries, and back navigation. / 役割: ロードマップ/更新情報の表示と戻る操作。
- * Inputs: updates content, theme tokens, translations. / 入力: 更新データ、テーマトークン、翻訳文言。
- * Outputs: roadmap/changelog UI. / 出力: ロードマップ/更新情報UI。
- * Dependencies: content loader, Expo Router, theme system, i18n. / 依存: コンテンツローダー、Expo Router、テーマ、i18n。
- * Side effects: none (navigation only). / 副作用: なし（遷移のみ）。
- * Edge cases: empty lists render placeholders. / 例外: データなし時は空状態を表示。
- */
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -112,7 +103,9 @@ export default function UpdatesScreen() {
                 <Text style={styles.detailTitle}>{t('updates.roadmap.detailTitle')}</Text>
                 {!!selectedRoadmap.status && (
                   <View style={[styles.detailStatus, statusBadgeStyle(selectedRoadmap.status)]}>
-                    <Text style={[styles.detailStatusText, statusTextStyle(selectedRoadmap.status)]}>
+                    <Text
+                      style={[styles.detailStatusText, statusTextStyle(selectedRoadmap.status)]}
+                    >
                       {statusLabel(selectedRoadmap.status)}
                     </Text>
                   </View>
