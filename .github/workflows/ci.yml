@@ -66,7 +66,7 @@ jobs:
           node-version-file: .nvmrc
           cache: 'npm'
       - run: npm ci
-      - run: npm audit --audit-level=high
+      - run: npm audit --audit-level=moderate
 
   test:
     runs-on: ubuntu-latest
