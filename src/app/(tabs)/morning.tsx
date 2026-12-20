@@ -12,9 +12,10 @@ import {
 
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
-import AppButton from '../../components/AppButton';
+import AppButton, { selectionProps } from '../../components/AppButton';
 import DeleteEntryButton from '../../components/DeleteEntryButton';
 import { AppIcon } from '../../components/AppIcon';
+import CheckedOption from '../../components/CheckedOption';
 import BackButton from '../../components/BackButton';
 import { getGlossaryEntry } from '../../content/glossary';
 import Screen from '../../components/Screen';
@@ -66,13 +67,12 @@ function CheckItem({
   return (
     <View>
       <View style={styles.checkRow}>
-        <Pressable
+        <CheckedOption
           onPress={() => {
             if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => undefined);
             onPress();
           }}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked, disabled }}
+          checked={checked}
           disabled={disabled}
           accessibilityLabel={title + ' ' + desc}
           style={({ pressed }) => [
@@ -90,12 +90,12 @@ function CheckItem({
             <Text style={styles.checkTitle}>{title}</Text>
             <Text style={styles.checkDesc}>{desc}</Text>
           </View>
-        </Pressable>
+        </CheckedOption>
         {entry && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('morning.explain', { term: entry.term })}
-            accessibilityState={{ expanded }}
+            aria-expanded={expanded}
             onPress={() => setExpanded((value) => !value)}
             style={({ pressed }) => [styles.explain, pressed && styles.checkItemPressed]}
           >
@@ -271,7 +271,7 @@ export default function MorningScreen() {
                 disabled={saving}
                 onPress={() => setSelectedAction({ key: option.key, text: option.text })}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
+                {...selectionProps(isSelected)}
                 style={({ pressed }) => [
                   styles.option,
                   isSelected && styles.optionSelected,

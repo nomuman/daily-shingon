@@ -59,6 +59,16 @@ npm run doctor
 npm audit --audit-level=high
 ```
 
+Web版はブラウザで初回案内、言語・配色の変更、記録の保存と再読み込みを試せます。テストは `page-dist/app` のファイルを読み、外部への通信を遮断します。最初に以下を実行してください。
+
+```sh
+npx playwright install chromium --only-shell
+npm run build:pages
+npm run test:web
+```
+
+すでに `page-dist` がある場合は、そのまま `npm run test:web` で前回のビルドを確認できます。作り直す場合は、前回の出力を別の場所に移してから `npm run build:pages` を実行します。
+
 データベーステストはPGliteで2人分のアクセス権と削除を確認します。実際のSupabaseプロジェクトには接続しません。通知の表示や別端末との同期は[端末での確認項目](docs/checklists/implementation_checklist.md)で扱います。
 
 [Pagesのビルド](docs/architecture/41_web_platform_notes.md)と[配信が始まる条件](docs/11_release_eas.md)は別にまとめています。

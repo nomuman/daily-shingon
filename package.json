@@ -16,6 +16,7 @@
     "lint": "expo lint",
     "test": "jest",
     "build:pages": "node scripts/prepare-pages.mjs && expo export --platform web --output-dir page-dist/app --clear",
+    "test:web": "node --test scripts/verify-web.mjs",
     "test:pages": "node --test scripts/verify-pages.mjs",
     "test:database": "node --test scripts/verify-database.mjs scripts/verify-account.mjs",
     "licenses": "node scripts/refresh-licenses.mjs",
@@ -72,6 +73,7 @@
     "fake-indexeddb": "^6.2.9",
     "jest": "^30.2.0",
     "jest-expo": "~58.0.17",
+    "playwright": "1.62.1",
     "prettier": "^3.7.4",
     "react-test-renderer": "19.3.0",
     "typescript": "~6.0.3"

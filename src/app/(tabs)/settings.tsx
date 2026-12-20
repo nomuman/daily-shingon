@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   Alert,
   AppState,
@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '../../lib/auth/deleteAccount';
 import { signInWithEmailPassword, signUpWithEmailPassword } from '../../auth/signInWithEmail';
 import { AppIcon } from '../../components/AppIcon';
+import CheckedOption from '../../components/CheckedOption';
 import BackButton from '../../components/BackButton';
 import ErrorState from '../../components/ErrorState';
 import SyncNotice from '../../components/SyncNotice';
@@ -42,6 +43,7 @@ import { useTheme, useThemedStyles } from '../../ui/theme';
 export default function SettingsScreen() {
   const router = useRouter();
   const [account] = useState(activeAccount);
+  const optionsId = useId();
   const { t } = useTranslation('common');
   const { theme, preference, setPreference } = useTheme();
   const responsive = useResponsiveLayout();
@@ -658,12 +660,17 @@ export default function SettingsScreen() {
             </Text>
             <Text style={styles.sectionSubtitle}>{t('settings.language.description')}</Text>
 
-            <View style={styles.optionList}>
+            <View
+              style={styles.optionList}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('settings.language.title')}
+            >
               {languageOptions.map((option, index) => (
-                <Pressable
+                <CheckedOption
                   key={option.value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: languagePref === option.value }}
+                  group={optionsId + '-language'}
+                  accessibilityLabel={option.label}
+                  checked={languagePref === option.value}
                   onPress={() => handleLanguageSelect(option.value)}
                   style={({ pressed }) => [
                     styles.optionRow,
@@ -675,7 +682,7 @@ export default function SettingsScreen() {
                     {languagePref === option.value && <View style={styles.radioInner} />}
                   </View>
                   <Text style={styles.optionText}>{option.label}</Text>
-                </Pressable>
+                </CheckedOption>
               ))}
             </View>
 
@@ -688,12 +695,17 @@ export default function SettingsScreen() {
             </Text>
             <Text style={styles.sectionSubtitle}>{t('settings.theme.description')}</Text>
 
-            <View style={styles.optionList}>
+            <View
+              style={styles.optionList}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('settings.theme.title')}
+            >
               {themeOptions.map((option, index) => (
-                <Pressable
+                <CheckedOption
                   key={option.value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: preference === option.value }}
+                  group={optionsId + '-theme'}
+                  accessibilityLabel={option.label}
+                  checked={preference === option.value}
                   onPress={() => setPreference(option.value)}
                   style={({ pressed }) => [
                     styles.optionRow,
@@ -705,7 +717,7 @@ export default function SettingsScreen() {
                     {preference === option.value && <View style={styles.radioInner} />}
                   </View>
                   <Text style={styles.optionText}>{option.label}</Text>
-                </Pressable>
+                </CheckedOption>
               ))}
             </View>
           </View>

@@ -66,7 +66,11 @@ export default function OnboardingScreen() {
             <View
               style={styles.position}
               accessibilityRole="progressbar"
-              accessibilityValue={{ min: 1, max: steps.length, now: index + 1, text: progress }}
+              accessibilityLabel={t('onboarding.kicker')}
+              aria-valuemin={1}
+              aria-valuemax={steps.length}
+              aria-valuenow={index + 1}
+              aria-valuetext={progress}
             >
               {steps.map((key, i) => (
                 <View key={key} style={[styles.segment, i <= index && styles.current]} />

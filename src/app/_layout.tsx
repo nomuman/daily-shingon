@@ -1,8 +1,9 @@
 import { configureNotificationHandler } from '../lib/notifications';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import WebPageTitle from '../components/WebPageTitle';
 import { useAppFonts } from '../ui/useAppFonts';
 
 import { initI18n } from '../lib/i18n';
@@ -70,17 +71,20 @@ function RootLayoutContent({ fontsLoaded }: { fontsLoaded: boolean }) {
   }
 
   return (
-    <Stack
-      key={account.userId ?? 'guest'}
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    >
-      <Stack.Screen name="index" />
-      <Stack.Screen name="onboarding" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="+not-found" />
-    </Stack>
+    <>
+      {Platform.OS === 'web' && <WebPageTitle />}
+      <Stack
+        key={account.userId ?? 'guest'}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+    </>
   );
 }
