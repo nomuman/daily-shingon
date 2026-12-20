@@ -47,13 +47,13 @@ export default function ErrorState({
       },
       title: {
         fontSize: 18,
-        fontFamily: theme.font.display,
+        ...theme.font.display,
         color: theme.colors.ink,
       },
       message: {
         lineHeight: 20,
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
     }),
   );

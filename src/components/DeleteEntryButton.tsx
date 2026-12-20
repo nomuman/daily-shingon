@@ -24,7 +24,7 @@ export default function DeleteEntryButton({
       buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
       button: { flexGrow: 1, flexBasis: 116 },
       prompt: {
-        fontFamily: theme.font.bodyMedium,
+        ...theme.font.bodyMedium,
         color: theme.colors.ink,
         lineHeight: 23,
         fontSize: 15,

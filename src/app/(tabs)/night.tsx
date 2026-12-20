@@ -424,14 +424,14 @@ export default function NightScreen() {
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
     entryDate: {
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       fontSize: 15,
       color: theme.colors.inkMuted,
       marginTop: -6,
     },
     writeError: {
       color: theme.colors.danger,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       fontSize: 15,
       lineHeight: 22,
     },
@@ -459,7 +459,7 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 24,
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 34,
@@ -467,7 +467,7 @@ const createStyles = (theme: Theme) =>
     kicker: {
       fontSize: 12,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     card: {
       borderRadius: theme.radius.lg,
@@ -478,43 +478,43 @@ const createStyles = (theme: Theme) =>
     },
     legacyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     cardTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       lineHeight: 22,
     },
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     fieldTitle: {
       fontSize: 15,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     fieldPrompt: {
       color: theme.colors.ink,
       lineHeight: 22,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     bodyText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     mutedText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     statusText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     statusRow: {
       marginTop: 6,
@@ -553,13 +553,13 @@ const createStyles = (theme: Theme) =>
     },
     choiceText: {
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
     },
     choiceTextSelected: {
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     syncRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
-    syncLabel: { flex: 1, color: theme.colors.ink, fontFamily: theme.font.body },
+    syncLabel: { flex: 1, color: theme.colors.ink, ...theme.font.body },
     noteInput: {
       minHeight: 90,
       borderWidth: 1,
@@ -569,6 +569,6 @@ const createStyles = (theme: Theme) =>
       textAlignVertical: 'top',
       backgroundColor: theme.colors.surfaceMuted,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
   });

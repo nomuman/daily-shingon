@@ -35,7 +35,7 @@ export default function SearchInput({
         fontSize: 16,
         backgroundColor: theme.colors.surface,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
     }),
   );

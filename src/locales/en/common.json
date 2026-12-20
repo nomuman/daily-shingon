@@ -336,7 +336,9 @@
       "toggle": "Morning/Night reminders",
       "on": "Notifications ON",
       "off": "Notifications OFF",
-      "permissionDenied": "Notification permission is denied. Please allow it in Settings.",
+      "permissionDenied": "Allow notifications in your device settings, then turn reminders on here.",
+      "missing": "One or both reminders were missing. Turn reminders back on to schedule both.",
+      "checkFail": "Could not check notifications. Showing your last saved settings.",
       "openSettings": "Open Settings app",
       "rescheduleFail": "Failed to reschedule notifications. Please try again.",
       "stopFail": "Failed to stop notifications.",
@@ -346,9 +348,8 @@
     },
     "time": {
       "title": "Notification time",
-      "morning": "Morning (HH:mm)",
-      "night": "Night (HH:mm)",
-      "invalid": "Time must be in 24-hour HH:mm format."
+      "morning": "Morning reminder",
+      "night": "Evening reminder"
     },
     "systemSettingsFail": "Couldn't open the Settings app.",
     "reset": {

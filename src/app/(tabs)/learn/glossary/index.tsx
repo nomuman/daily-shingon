@@ -114,18 +114,18 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 22,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 28,
     },
     subtitle: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     meta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     listContent: {
@@ -145,17 +145,17 @@ const createStyles = (theme: Theme) =>
     },
     term: {
       fontSize: 16,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
     },
     rowMeta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     desc: {
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
   });

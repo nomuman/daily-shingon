@@ -33,6 +33,7 @@
 - `src/components/BackButton.tsx`: 戻るボタン
 - `src/components/ErrorState.tsx`: エラー表示
 - `src/components/SourceLink.tsx`: 教材の出典名とリンク先の表示
+- `src/components/ReminderTime.tsx`: 端末の時刻選択と確定前の取消
 - `src/components/Screen.tsx`: 画面とセーフエリア
 - `src/components/Dawn.tsx`: 初回案内とホームの挿絵
 - `src/components/DeleteEntryButton.tsx`: 朝・夜の削除確認
@@ -40,7 +41,8 @@
 - `src/components/SurfaceCard.tsx`: 統一カード面
 - `src/components/TagRow.tsx`: タグ表示
 - `src/components/InlineTerm.tsx`: インライン用語解説（タップで展開）
-- `src/ui/theme.tsx`: テーマトークン
+- `src/ui/theme.tsx`: 色、余白、書体
+- `src/ui/useAppFonts.ts` / `src/ui/useAppFonts.web.ts`: アプリでは同梱の5書体、Webと読み込み失敗時は端末の書体を使う
 - `src/ui/responsive.tsx`: レスポンシブ補助
 - `src/assets/icons/icon-arrow-forward.svg`: アイコン
 - `src/assets/icons/icon-arrow-ne.svg`: アイコン

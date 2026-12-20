@@ -46,11 +46,11 @@ export default function TagRow({
       chipText: {
         fontSize: 12,
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       chipTextActive: {
         color: theme.colors.surface,
-        fontFamily: theme.font.bodyMedium,
+        ...theme.font.bodyMedium,
       },
     }),
   );

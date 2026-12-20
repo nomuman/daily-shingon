@@ -29,14 +29,14 @@ export default function NotFoundScreen() {
       },
       title: {
         fontSize: 18,
-        fontFamily: theme.font.display,
+        ...theme.font.display,
         color: theme.colors.ink,
         textAlign: 'center',
       },
       body: {
         color: theme.colors.inkMuted,
         textAlign: 'center',
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
     }),
   );

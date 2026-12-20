@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { type ViewStyle, type ImageStyle, type TextStyle, useColorScheme } from 'react-native';
+import {
+  type ViewStyle,
+  type ImageStyle,
+  type TextStyle,
+  Platform,
+  useColorScheme,
+} from 'react-native';
 
 import {
   getThemePreference,
@@ -8,12 +14,23 @@ import {
   type ThemePreference,
 } from '../lib/themePreference';
 
-const font = {
-  display: 'ZenOldMincho_400Regular',
-  displayBold: 'ZenOldMincho_700Bold',
-  body: 'ZenKakuGothicNew_400Regular',
-  bodyMedium: 'ZenKakuGothicNew_500Medium',
-  bodyBold: 'ZenKakuGothicNew_700Bold',
+export type AppFonts = Record<
+  'body' | 'bodyMedium' | 'bodyBold' | 'display' | 'displayBold',
+  Pick<TextStyle, 'fontFamily' | 'fontWeight'>
+>;
+
+const serif =
+  Platform.OS === 'web'
+    ? '"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif'
+    : undefined;
+const sans =
+  Platform.OS === 'web' ? 'system-ui,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif' : undefined;
+export const systemFont: AppFonts = {
+  display: { fontFamily: serif, fontWeight: '400' },
+  displayBold: { fontFamily: serif, fontWeight: '700' },
+  body: { fontFamily: sans, fontWeight: '400' },
+  bodyMedium: { fontFamily: sans, fontWeight: '500' },
+  bodyBold: { fontFamily: sans, fontWeight: '700' },
 };
 
 const radius = { sm: 8, md: 12, lg: 16, xl: 20 };
@@ -44,7 +61,7 @@ export const themeLight = {
   },
   radius,
   spacing,
-  font,
+  font: systemFont,
 };
 
 export const themeDark = {
@@ -72,7 +89,7 @@ export const themeDark = {
   },
   radius,
   spacing,
-  font,
+  font: systemFont,
 };
 
 const buildCardShadow = (shadowColor: string) => ({
@@ -111,7 +128,13 @@ const resolveScheme = (
   return systemScheme === 'dark' ? 'dark' : 'light';
 };
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({
+  children,
+  fonts = systemFont,
+}: {
+  children: ReactNode;
+  fonts?: AppFonts;
+}) {
   const systemScheme = useColorScheme();
   const [preference, setPreferenceState] = useState<ThemePreference>('system');
   const [hydrated, setHydrated] = useState(false);
@@ -134,7 +157,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const colorScheme = resolveScheme(systemScheme, preference);
-  const theme = colorScheme === 'dark' ? themeDark : themeLight;
+  const theme = useMemo(
+    () => ({ ...(colorScheme === 'dark' ? themeDark : themeLight), font: fonts }),
+    [colorScheme, fonts],
+  );
   const cardShadow = colorScheme === 'dark' ? cardShadowDark : cardShadowLight;
 
   const setPreference = useCallback((value: ThemePreference) => {

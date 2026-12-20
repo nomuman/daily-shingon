@@ -1,15 +1,9 @@
 import { configureNotificationHandler } from '../lib/notifications';
-import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ZenOldMincho_400Regular, ZenOldMincho_700Bold } from '@expo-google-fonts/zen-old-mincho';
-import {
-  ZenKakuGothicNew_400Regular,
-  ZenKakuGothicNew_500Medium,
-  ZenKakuGothicNew_700Bold,
-} from '@expo-google-fonts/zen-kaku-gothic-new';
+import { useAppFonts } from '../ui/useAppFonts';
 
 import { initI18n } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
@@ -19,16 +13,17 @@ import { ThemeProvider, useTheme, useThemedStyles } from '../ui/theme';
 configureNotificationHandler();
 
 export default function RootLayout() {
+  const fonts = useAppFonts();
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <RootLayoutContent />
+      <ThemeProvider fonts={fonts ?? undefined}>
+        <RootLayoutContent fontsLoaded={Boolean(fonts)} />
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
-function RootLayoutContent() {
+function RootLayoutContent({ fontsLoaded }: { fontsLoaded: boolean }) {
   const [ready, setReady] = useState(false);
   const [account, setAccount] = useState<Account | null>(() => (supabase ? null : activeAccount()));
 
@@ -39,13 +34,7 @@ function RootLayoutContent() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
-  const [fontsLoaded] = useFonts({
-    ZenOldMincho_400Regular,
-    ZenOldMincho_700Bold,
-    ZenKakuGothicNew_400Regular,
-    ZenKakuGothicNew_500Medium,
-    ZenKakuGothicNew_700Bold,
-  });
+
   const { theme } = useTheme();
   const styles = useThemedStyles((theme) =>
     StyleSheet.create({

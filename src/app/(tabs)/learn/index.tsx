@@ -302,11 +302,11 @@ const createStyles = (theme: Theme) =>
     },
     emptyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     title: {
       fontSize: 24,
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 34,
@@ -317,7 +317,7 @@ const createStyles = (theme: Theme) =>
     },
     cardTitle: {
       fontSize: 18,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.3,
       lineHeight: 26,
@@ -325,18 +325,18 @@ const createStyles = (theme: Theme) =>
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       letterSpacing: 0.2,
     },
     bodyText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     mutedText: {
       lineHeight: 22,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     option: {
       minHeight: 44,
@@ -358,10 +358,10 @@ const createStyles = (theme: Theme) =>
     optionText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
     },
     optionTextSelected: {
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     optionMeta: {
       flexDirection: 'row',
@@ -371,12 +371,12 @@ const createStyles = (theme: Theme) =>
     optionTag: {
       fontSize: 12,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     footnote: {
       fontSize: 12,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
 
     linkRow: {

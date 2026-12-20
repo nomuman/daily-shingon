@@ -71,7 +71,7 @@ export default function AppButton({
         fontSize: resolvedSize.fontSize,
         flexShrink: 1,
         textAlign: 'center',
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       primary: {
         backgroundColor: theme.colors.ink,

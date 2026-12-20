@@ -121,8 +121,8 @@ type ReminderChange = Partial<Pick<NotificationSettings, 'enabled' | 'morningTim
 
 let reminderQueue = Promise.resolve();
 
-export function updateReminders(change: ReminderChange) {
-  const task = reminderQueue.then(() => applyReminderChange(change));
+function enqueue<T>(action: () => Promise<T>) {
+  const task = reminderQueue.then(action);
   reminderQueue = task.then(
     () => undefined,
     () => undefined,
@@ -130,11 +130,55 @@ export function updateReminders(change: ReminderChange) {
   return task;
 }
 
-async function applyReminderChange(change: ReminderChange) {
+export function updateReminders(change: ReminderChange) {
+  return enqueue(() => applyReminderChange(change));
+}
+
+export function refreshReminders() {
+  return enqueue(async () => {
+    const saved = await getSettings();
+    if (Platform.OS === 'web') return saved;
+    const { status } = await nativeNotifications().getPermissionsAsync();
+    if (saved.notifications.enabled) {
+      if (status !== 'granted') {
+        return applyReminderChange({ enabled: false }, { permissionStatus: status });
+      }
+      const pending = await nativeNotifications().getAllScheduledNotificationsAsync();
+      const scheduled = new Set(pending.map((request) => request.identifier));
+      const { morningId, nightId } = saved.notifications;
+      if (
+        !morningId ||
+        !nightId ||
+        morningId === nightId ||
+        !scheduled.has(morningId) ||
+        !scheduled.has(nightId)
+      ) {
+        return applyReminderChange(
+          { enabled: false },
+          { permissionStatus: status, missingSchedule: true },
+        );
+      }
+    }
+    if (saved.notifications.permissionStatus === status) return saved;
+    const settings = {
+      ...saved,
+      notifications: { ...saved.notifications, permissionStatus: status },
+    };
+    await setSettings(settings);
+    return settings;
+  });
+}
+
+async function applyReminderChange(
+  change: ReminderChange,
+  observed?: Pick<NotificationSettings, 'permissionStatus' | 'missingSchedule'>,
+) {
   const previous = await getSettings();
   const { pendingCancellation, morningId, nightId, ...current } = previous.notifications;
   if (pendingCancellation) await cancelDailyReminders(pendingCancellation);
-  const next: NotificationSettings = { ...current, ...change };
+  const next: NotificationSettings = { ...current, ...change, ...observed };
+  if (next.enabled || (change.enabled === false && !observed?.missingSchedule))
+    delete next.missingSchedule;
   if (morningId || nightId) next.pendingCancellation = { morningId, nightId };
   if (next.enabled) {
     next.permissionStatus = await ensureNotificationPermission();
