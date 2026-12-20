@@ -1,13 +1,5 @@
-/**
- * Purpose: Track the 30-day program start date and current day number. / 目的: 30日プログラムの開始日と現在日を管理。
- * Responsibilities: persist start date, compute day number, and reset start date. / 役割: 開始日保存、日数計算、開始日リセット。
- * Inputs: optional "today" Date. / 入力: 任意の今日の日付。
- * Outputs: ProgramDayInfo with day number and completion flag. / 出力: 日数と完了フラグを持つProgramDayInfo。
- * Dependencies: date helpers and storage helpers. / 依存: 日付ヘルパー、ストレージヘルパー。
- * Side effects: reads/writes AsyncStorage. / 副作用: AsyncStorage読書き。
- * Edge cases: missing start date initializes to today; day clamped to 1..30. / 例外: 開始日未設定は今日に初期化、日数は1..30に丸め。
- */
-import { diffDays, parseISODateLocal, toISODateLocal } from './date';
+import { diffDays, isDayKey, parseISODateLocal, toISODateLocal } from './date';
+import { progressKey } from '../storage/account';
 import { getString, setString } from './storage';
 
 export const KEY_START_DATE = 'curriculum30:startDateISO'; // "YYYY-MM-DD"
@@ -19,11 +11,12 @@ export type ProgramDayInfo = {
 };
 
 export async function getProgramDayInfo(today = new Date()): Promise<ProgramDayInfo> {
-  let startISO = await getString(KEY_START_DATE);
+  const key = progressKey(KEY_START_DATE);
+  let startISO = await getString(key);
 
-  if (!startISO) {
+  if (!isDayKey(startISO)) {
     startISO = toISODateLocal(today);
-    await setString(KEY_START_DATE, startISO);
+    await setString(key, startISO);
   }
 
   const start = parseISODateLocal(startISO);
@@ -38,5 +31,5 @@ export async function getProgramDayInfo(today = new Date()): Promise<ProgramDayI
 }
 
 export async function resetProgramStartDate(today = new Date()): Promise<void> {
-  await setString(KEY_START_DATE, toISODateLocal(today));
+  await setString(progressKey(KEY_START_DATE), toISODateLocal(today));
 }

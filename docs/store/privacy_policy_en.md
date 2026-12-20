@@ -1,61 +1,37 @@
-# Privacy Policy (Daily Shingon)
+# Daily Shingon Privacy Policy
 
-Last updated: 2026-02-28
+Updated December 20, 2026
 
-## 1. Introduction
+## Guest entries
 
-Daily Shingon (the “App”) is a daily practice companion inspired by Shingon Buddhism.
-This Privacy Policy explains how information is handled in the App.
+Morning and evening entries, notes and lesson progress are stored on this device or in this browser. Signing in does not upload guest entries. Older versions stored some records without an account identifier. These records may still appear in guest mode on a shared device. Your device or browser settings control backups and transfers to a new device.
 
-## 2. Information We Collect
+## When you sign in
 
-If you use the App without account sync, no personal information or usage data is sent to external servers.
-If you enable sync, your authentication data (such as email) and the data you choose to sync (such as practice logs and settings) are transmitted to Supabase.
+Supabase handles your email and password for authentication. The app keeps a local session. Saving a morning or evening entry or using Sync now sends the account ID, date, selections, completion status, timestamps and any deletion marker to Supabase. Pending changes can be sent on the next sync. Lesson progress and preferences stay on the device.
 
-## 3. On-Device Storage
+## Evening notes
 
-Practice logs, settings, and related data are stored locally on your device.
-Data is sent to an external server only when you explicitly use account sync.
+Sync this note is off by default for a new note. If you enable it, saving sends the text without client-side encryption. A previously synced note may reopen with sync on. To remove that text from the server, switch sync off, save and complete a sync. The local copy remains.
 
-## 4. Notifications
+## Signing out and deleting records
 
-The App uses notification permission to provide morning/night reminders.
-You can turn notifications on/off and adjust times in the App and/or your device settings.
+Signing out keeps local records. Reset in guest mode clears guest progress on this device. When signed in, reset clears progress for that account on this device and its synced entries. Delete account also removes the account from Supabase. Copies on other devices may remain. Clearing app data or browser storage can permanently remove entries kept only on this device.
 
-## 5. Sharing and Disclosure
+## Reminders and display settings
 
-When sync is enabled, required data is transmitted to Supabase for synchronization.
-We do not share your data for advertising or analytics purposes.
+Morning and evening reminders use local notification permissions. Change the times or turn reminders off in Settings. The website saves your theme preference in this browser if storage is available.
 
-## 6. Third-Party Services
+## Other services
 
-The App uses Supabase to provide optional account sync.
-We do not use third-party analytics, advertising, or tracking SDKs.
-If we add another service in the future, we will clearly disclose:
+GitHub Pages hosts the website. Loading pages or following external links sends requests to the respective sites. The app does not share entries for advertising or analytics.
 
-- the service name,
-- what data may be processed,
-- the purpose,
-- and we will update this policy.
+## Children and policy updates
 
-## 7. External Links
+The app is intended for a general audience. Significant changes to this policy will be posted here or in the app.
 
-The App may contain external links (e.g., references and sources).
-Information handling on those sites is governed by their own policies.
+## Contact
 
-## 8. Children
+GitHub issues are public. Leave out email addresses, sign-in links, passwords, notes and account IDs. Crop or redact screenshots before posting.
 
-The App is not designed specifically for children.
-Guardians may use device-level controls as needed.
-
-## 9. Changes to This Policy
-
-We may update this policy as needed.
-If changes are significant, we will provide notice in the App and/or on the public policy page.
-
-## 10. Contact
-
-For privacy-related questions, contact:
-
-- Support: [GitHub Issues](https://github.com/nomuman/daily-shingon/issues)
-- Support page: [Contact page](https://nomuman.github.io/daily-shingon/contact/en/)
+[Contact and support](https://nomuman.github.io/daily-shingon/contact/en/)

@@ -1,22 +1,19 @@
-# Contributing
+# 変更を提案する
 
-## 1PRは小さく
+一つの変更で何ができるようになるか、どの操作で確かめられるかをPRに書いてください。画面や機能ごとに分けられる変更は別のPRにします。
 
-- 1PR = 画面1つ or ロジック1つが目安
-- 目的が一文で説明できない変更は分割する
+## 最初に試すこと
 
-## レビュー観点
+1. [READMEの起動手順](README.md)でゲストとして朝と夜の記録を残します。
+2. ページを開き直し、履歴に同じ日の記録があるか確認します。
+3. 変更する動作を再現するテストを [**tests**](__tests__) に加え、修正後にREADMEの確認コマンドを実行します。
 
-- UX: 連続を褒めない / 復帰を褒める / 迷わせない
-- 例外: 失敗時に落ちない導線があるか
-- 永続化: 保存/復元の漏れがないか
-- 文言: 断定しない / 責めない / 短い
+## 変更の種類ごとの確認
 
-## ディレクトリ規約
+- 保存や同期を変える場合は、通信の失敗、同じ日の再編集、アカウントの切り替えも試します。テストには架空の記録を使います。
+- 画面に文言を足す場合は[日本語と英語](src/locales)を両方更新し、狭い画面でもボタンを押せるか確認します。
+- 教材は[編集方針](docs/05_content_policy.md)に沿って、日英のIDと出典をそろえます。
+- `src/` にファイルを追加したら[ファイル案内](docs/dev/src_map.md)も更新します。
+- 依存関係を変えたら `npm run licenses` を実行し、生成されたライセンス一覧の差分を確認します。
 
-- `src/app/`: Screens (Expo Router app root)
-- `src/content/`: Content loaders (JSON -> typed data)
-- `src/lib/`: Domain logic (day calculation, storage, notifications)
-- `src/components/`: UI components (LearnCard, Button, etc.)
-- `src/types/`: TypeScript types
-- `content/`: Raw curriculum JSON
+IssueとPRは公開されます。認証リンク、パスワード、個人のメモ、アカウントの識別子を載せないでください。

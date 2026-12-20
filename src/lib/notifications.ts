@@ -1,16 +1,8 @@
-/**
- * Purpose: Local notification scheduling helpers. / 目的: ローカル通知スケジューリングのヘルパー。
- * Responsibilities: request permissions, configure Android channel, schedule/cancel daily reminders. / 役割: 権限要求、Androidチャンネル設定、日次通知の予約/解除。
- * Inputs: reminder times (HH:mm) and translated copy. / 入力: 通知時刻（HH:mm）と翻訳文言。
- * Outputs: scheduled notification IDs and permission status. / 出力: 通知IDと権限状態。
- * Dependencies: expo-notifications, i18n instance, Platform API. / 依存: expo-notifications、i18n、Platform API。
- * Side effects: OS notification permission prompts and schedule changes. / 副作用: OSの権限ダイアログ、スケジュール変更。
- * Edge cases: invalid time strings, i18n not initialized, Android-only channel setup. / 例外: 時刻不正、i18n未初期化、Androidのみのチャンネル設定。
- */
-import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { getI18n } from './i18n';
+import client from './notificationClient';
+import { getSettings, setSettings, type NotificationSettings } from './settings';
 
 export type NotificationIds = {
   morningId?: string;
@@ -21,7 +13,23 @@ export type PermissionStatus = 'granted' | 'denied' | 'undetermined';
 
 const ANDROID_CHANNEL_ID = 'dailyshingon-reminders';
 
-// i18n-safe translator with fallback to avoid raw keys. / キーそのまま表示を避けるフォールバック付き翻訳。
+function nativeNotifications(): typeof import('expo-notifications') {
+  if (!client || Platform.OS === 'web') throw new Error('Reminders require iOS or Android');
+  return client;
+}
+
+export function configureNotificationHandler() {
+  if (Platform.OS === 'web') return;
+  nativeNotifications().setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
 const translate = (key: string, fallback: string) => {
   const i18n = getI18n();
   if (!i18n.isInitialized) return fallback;
@@ -29,7 +37,6 @@ const translate = (key: string, fallback: string) => {
   return value === key ? fallback : value;
 };
 
-// Build user-visible copy for reminders. / 通知表示文言の生成。
 const getNotificationCopy = () => ({
   channelName: translate('notifications.channelName', 'Daily reminders'),
   morningTitle: translate('notifications.morning.title', 'Morning reset'),
@@ -41,26 +48,28 @@ const getNotificationCopy = () => ({
   nightBody: translate('notifications.night.body', 'Close the day in 45 seconds.'),
 });
 
-// Android requires a notification channel for scheduled reminders. / Androidでは通知チャンネルが必要。
 export async function configureNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
+  const { setNotificationChannelAsync, AndroidImportance } = nativeNotifications();
   const copy = getNotificationCopy();
-  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+  await setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
     name: copy.channelName,
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   });
 }
 
-// Ensure permission and return the resulting status. / 権限を確認し結果を返す。
 export async function ensureNotificationPermission(): Promise<PermissionStatus> {
-  const current = await Notifications.getPermissionsAsync();
+  if (Platform.OS === 'web') return 'denied';
+  const { getPermissionsAsync, requestPermissionsAsync } = nativeNotifications();
+  const current = await getPermissionsAsync();
   if (current.status === 'granted') return 'granted';
 
-  const requested = await Notifications.requestPermissionsAsync();
+  if (current.canAskAgain === false) return current.status;
+  await configureNotificationChannel();
+  const requested = await requestPermissionsAsync();
   return requested.status;
 }
 
-// Convert HH:mm to scheduler trigger parts. / HH:mmをトリガー値に変換。
 export function parseTimeToTrigger(time: string): { hour: number; minute: number } | null {
   const match = time.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
   if (!match) return null;
@@ -69,57 +78,83 @@ export function parseTimeToTrigger(time: string): { hour: number; minute: number
   return { hour, minute };
 }
 
-// Schedule two daily notifications and return their IDs. / 日次通知2件を予約しIDを返す。
 export async function scheduleDailyReminders(
   morningTime: string,
   nightTime: string,
 ): Promise<NotificationIds> {
-  await configureNotificationChannel();
-  const copy = getNotificationCopy();
-
   const morningTrigger = parseTimeToTrigger(morningTime);
   const nightTrigger = parseTimeToTrigger(nightTime);
-  if (!morningTrigger || !nightTrigger) {
-    throw new Error('Invalid notification time');
+  if (!morningTrigger || !nightTrigger) throw new Error('Invalid notification time');
+  const { scheduleNotificationAsync, SchedulableTriggerInputTypes } = nativeNotifications();
+  await configureNotificationChannel();
+  const copy = getNotificationCopy();
+  const schedule = (title: string, body: string, time: { hour: number; minute: number }) =>
+    scheduleNotificationAsync({
+      content: { title, body, sound: false },
+      trigger: { type: SchedulableTriggerInputTypes.DAILY, ...time, channelId: ANDROID_CHANNEL_ID },
+    });
+  const morningId = await schedule(copy.morningTitle, copy.morningBody, morningTrigger);
+  try {
+    const nightId = await schedule(copy.nightTitle, copy.nightBody, nightTrigger);
+    return { morningId, nightId };
+  } catch (error) {
+    await cancelDailyReminders({ morningId });
+    throw error;
   }
-
-  const morningId = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: copy.morningTitle,
-      body: copy.morningBody,
-      sound: false,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      ...morningTrigger,
-      channelId: ANDROID_CHANNEL_ID,
-    },
-  });
-
-  const nightId = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: copy.nightTitle,
-      body: copy.nightBody,
-      sound: false,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      ...nightTrigger,
-      channelId: ANDROID_CHANNEL_ID,
-    },
-  });
-
-  return { morningId, nightId };
 }
 
-// Cancel scheduled notifications by ID. / ID指定で通知をキャンセル。
 export async function cancelDailyReminders(ids: NotificationIds): Promise<void> {
+  if (!ids.morningId && !ids.nightId) return;
+  const { cancelScheduledNotificationAsync } = nativeNotifications();
   const tasks: Promise<void>[] = [];
   if (ids.morningId) {
-    tasks.push(Notifications.cancelScheduledNotificationAsync(ids.morningId));
+    tasks.push(cancelScheduledNotificationAsync(ids.morningId));
   }
   if (ids.nightId) {
-    tasks.push(Notifications.cancelScheduledNotificationAsync(ids.nightId));
+    tasks.push(cancelScheduledNotificationAsync(ids.nightId));
   }
-  await Promise.all(tasks);
+  const results = await Promise.allSettled(tasks);
+  for (const result of results) if (result.status === 'rejected') throw result.reason;
+}
+
+type ReminderChange = Partial<Pick<NotificationSettings, 'enabled' | 'morningTime' | 'nightTime'>>;
+
+let reminderQueue = Promise.resolve();
+
+export function updateReminders(change: ReminderChange) {
+  const task = reminderQueue.then(() => applyReminderChange(change));
+  reminderQueue = task.then(
+    () => undefined,
+    () => undefined,
+  );
+  return task;
+}
+
+async function applyReminderChange(change: ReminderChange) {
+  const previous = await getSettings();
+  const { pendingCancellation, morningId, nightId, ...current } = previous.notifications;
+  if (pendingCancellation) await cancelDailyReminders(pendingCancellation);
+  const next: NotificationSettings = { ...current, ...change };
+  if (morningId || nightId) next.pendingCancellation = { morningId, nightId };
+  if (next.enabled) {
+    next.permissionStatus = await ensureNotificationPermission();
+    next.enabled = next.permissionStatus === 'granted';
+  }
+  if (next.enabled) {
+    const ids = await scheduleDailyReminders(next.morningTime, next.nightTime);
+    Object.assign(next, ids);
+  }
+  const settings = { ...previous, notifications: next };
+  try {
+    await setSettings(settings);
+  } catch (error) {
+    await cancelDailyReminders(next);
+    throw error;
+  }
+  if (next.pendingCancellation) {
+    await cancelDailyReminders(next.pendingCancellation);
+    delete next.pendingCancellation;
+    await setSettings(settings);
+  }
+  return settings;
 }

@@ -4,7 +4,7 @@ Project: daily-shingon (Expo + Expo Router)
 
 ## Quickstart
 
-- Install deps: `npm install`
+- Install deps: `npm ci`
 - Run app: `npx expo start` (or `npm run start`)
 
 ## Scripts
@@ -14,7 +14,7 @@ Project: daily-shingon (Expo + Expo Router)
 
 ## Runtime notes
 
-- CI uses Node 20.19.4; align local Node when possible.
+- CI uses Node from `.nvmrc`; align local Node when possible.
 - Expo Router app root is `src/app` (configured in `app.json`).
 
 ## Directory map
@@ -28,12 +28,12 @@ Project: daily-shingon (Expo + Expo Router)
 
 ## Docs
 
-- Product and UX docs live in `docs/` (see `docs/00_summary.md`).
+- Product and UX docs live in `docs/` (see `docs/architecture/README.md`).
 - Update `docs/dev/src_map.md` whenever new files are added under `src/`.
 
 ## UI/UX conventions
 
-- Theme tokens live in `src/ui/theme.ts`. Prefer these for colors, spacing, radius, and fonts.
+- Theme tokens live in `src/ui/theme.tsx`. Prefer these for colors, spacing, radius, and fonts.
 - Screen backgrounds should use `theme.colors.background`; cards use `theme.colors.surface`.
 - Wrap screens in `SafeAreaView` from `react-native-safe-area-context` to respect notches.
 - Root layout uses `SafeAreaProvider` (`src/app/_layout.tsx`).

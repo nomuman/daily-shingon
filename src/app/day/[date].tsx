@@ -1,177 +1,209 @@
-/**
- * Purpose: Day detail screen for a specific date. / 目的: 特定日付の詳細画面。
- * Responsibilities: load morning/night completion + note, and link to edit screens. / 役割: 朝夜の完了/メモ読込と編集画面への導線。
- * Inputs: route param date, stored logs, translations. / 入力: ルート日付パラメータ、保存済みログ、翻訳文言。
- * Outputs: status summary UI and navigation actions. / 出力: ステータス要約UIと遷移アクション。
- * Dependencies: morning/night log loaders, date parser, Expo Router, i18n. / 依存: 朝夜ログローダー、日付パーサ、Expo Router、i18n。
- * Side effects: data reads from storage; navigation to morning/night screens. / 副作用: ストレージ読込、朝/夜画面への遷移。
- * Edge cases: missing date param, missing logs. / 例外: 日付未指定、ログ欠落。
- */
-import { useFocusEffect } from '@react-navigation/native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-
 import { useTranslation } from 'react-i18next';
-import AppButton from '../../components/AppButton';
-import BackButton from '../../components/BackButton';
-import Screen from '../../components/Screen';
-import SurfaceCard from '../../components/SurfaceCard';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
 import { AppIcon } from '../../components/AppIcon';
-import { parseISODateLocal } from '../../lib/date';
+import BackButton from '../../components/BackButton';
+import ErrorState from '../../components/ErrorState';
+import Screen from '../../components/Screen';
+import { getDayCard } from '../../content/curriculum30';
+import { useContentLang } from '../../content/useContentLang';
+import { isDayKey, parseISODateLocal } from '../../lib/date';
+import { getLearnLog } from '../../lib/learnLog';
 import { getMorningLog, isMorningComplete } from '../../lib/morningLog';
 import { getNightLog, isNightComplete } from '../../lib/nightLog';
+import { getProgramDayInfo } from '../../lib/programDay';
+import { savedAction } from '../../lib/actionChoices';
+import { getTodayActionSelection } from '../../lib/todayLog';
 import { useResponsiveLayout } from '../../ui/responsive';
-import { useTheme, useThemedStyles } from '../../ui/theme';
+import { type Theme, useTheme, useThemedStyles } from '../../ui/theme';
+
+async function loadDay(date: string) {
+  const day = parseISODateLocal(date);
+  const [morning, night, learn, action, info] = await Promise.all([
+    getMorningLog(day),
+    getNightLog(day),
+    getLearnLog(day),
+    getTodayActionSelection(day),
+    getProgramDayInfo(day),
+  ]);
+  return { date, day, morning, night, learn, action, info };
+}
 
 export default function DayDetailScreen() {
+  const { date } = useLocalSearchParams<{ date?: string }>();
   const router = useRouter();
   const { t } = useTranslation('common');
+  const lang = useContentLang();
   const { theme } = useTheme();
-  const responsive = useResponsiveLayout();
-  const styles = useThemedStyles((theme) =>
-    StyleSheet.create({
-      screen: {
-        flex: 1,
-        backgroundColor: 'transparent',
-      },
-      content: {
-        padding: theme.spacing.lg,
-        paddingBottom: 74,
-        gap: theme.spacing.md,
-      },
-      headerRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: theme.spacing.sm,
-      },
-      title: {
-        fontSize: 18,
-        fontFamily: theme.font.display,
-        color: theme.colors.ink,
-        letterSpacing: 0.3,
-        lineHeight: 26,
-      },
-      card: {
-        gap: theme.spacing.sm,
-      },
-      sectionTitle: {
-        fontSize: 16,
-        color: theme.colors.ink,
-        fontFamily: theme.font.bodyBold,
-      },
-      bodyText: {
-        color: theme.colors.ink,
-        fontFamily: theme.font.body,
-      },
-      mutedText: {
-        color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
-      },
-      statusRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: theme.spacing.sm,
-      },
-      rowButtons: {
-        flexDirection: 'row',
-        gap: theme.spacing.sm,
-      },
-      primaryButton: {
-        flex: 1,
-      },
-    }),
-  );
-  const { date } = useLocalSearchParams<{ date?: string }>();
+  const styles = useThemedStyles(createStyles);
+  const { contentStyle } = useResponsiveLayout();
+  const [data, setData] = useState<Awaited<ReturnType<typeof loadDay>> | null>(null);
+  const [error, setError] = useState(false);
 
-  const [morningDone, setMorningDone] = useState(false);
-  const [nightDone, setNightDone] = useState(false);
-  const [note, setNote] = useState('');
-
-  // Load day-specific logs and compute completion status. / 日別ログを読み込み、完了状態を算出。
-  const load = useCallback(async () => {
-    if (!date) return;
-    const day = parseISODateLocal(date);
-
-    const morning = await getMorningLog(day);
-    const night = await getNightLog(day);
-
-    setMorningDone(isMorningComplete(morning));
-    setNightDone(isNightComplete(night));
-    setNote(night?.note ?? '');
-  }, [date]);
-
-  // Refresh when the screen regains focus. / フォーカス復帰時に更新。
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      if (error) return;
+      if (!isDayKey(date)) return;
+      let active = true;
+      setData(null);
+      void loadDay(date)
+        .then((next) => {
+          if (active) setData(next);
+        })
+        .catch(() => {
+          if (active) setError(true);
+        });
+      return () => {
+        active = false;
+      };
+    }, [date, error]),
   );
 
-  // Guard against missing params. / パラメータ欠如の防止。
-  if (!date) return null;
+  if (!isDayKey(date)) return <ErrorState message={t('errors.invalidDate')} showBack />;
+  if (error)
+    return (
+      <ErrorState
+        message={t('errors.dataLoadFail')}
+        onRetry={() => {
+          setError(false);
+        }}
+        showBack
+      />
+    );
+  if (!data || data.date !== date)
+    return (
+      <Screen>
+        <ActivityIndicator color={theme.colors.accentDark} style={styles.loading} />
+      </Screen>
+    );
 
+  const { day, morning, learn, night, action, info } = data;
+  const lesson = getDayCard(lang, info.dayNumber);
+  const chosen = savedAction(lesson, action)?.text;
+  const status = (done: boolean, saved: boolean) =>
+    done ? t('common.done') : saved ? t('common.saved') : t('home.unsaved');
+  const nightChoices = night
+    ? (['sange', 'hotsugan', 'ekou'] as const).flatMap((key) => {
+        const choice = night[key];
+        return choice ? [t(`night.steps.${key}.title`) + '  ' + t(`night.choices.${choice}`)] : [];
+      })
+    : [];
+  const rows = [
+    {
+      key: 'morning',
+      label: t('home.flowMorningTitle'),
+      done: status(isMorningComplete(morning), !!morning),
+      body: morning
+        ? [
+            morning.bodyDone && t('night.choices.body'),
+            morning.speechDone && t('night.choices.speech'),
+            morning.mindDone && t('night.choices.mind'),
+          ]
+            .filter(Boolean)
+            .join(' / ')
+        : '',
+    },
+    {
+      key: 'learn',
+      label: t('nav.learn'),
+      done: status(!!learn, !!learn),
+      body: learn ? lesson.title : '',
+    },
+    {
+      key: 'night',
+      label: t('home.flowNightTitle'),
+      done: status(isNightComplete(night), !!night),
+      body: nightChoices.join('\n'),
+    },
+  ] as const;
   return (
-    <Screen edges={['top', 'bottom']}>
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={[styles.content, responsive.contentStyle]}
-      >
+    <Screen>
+      <ScrollView contentContainerStyle={[contentStyle, styles.page]}>
         <BackButton />
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>{date}</Text>
-        </View>
-
-        <SurfaceCard style={styles.card}>
-          <Text style={styles.sectionTitle}>{t('dayDetail.statusTitle')}</Text>
-          <View style={styles.statusRow}>
-            <Text style={styles.bodyText}>
-              {t('common.morning')}: {morningDone ? t('common.done') : t('common.incomplete')}
-            </Text>
-            <AppIcon
-              name={morningDone ? 'check' : 'uncheck'}
-              size={16}
-              color={morningDone ? theme.colors.accentDark : theme.colors.inkMuted}
-            />
+        <Text style={styles.date} accessibilityRole="header">
+          {day.toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'short',
+          })}
+        </Text>
+        {chosen && (
+          <View style={styles.chosen}>
+            <Text style={styles.label}>{t('home.todayAction')}</Text>
+            <Text style={styles.body}>{chosen}</Text>
           </View>
-          <View style={styles.statusRow}>
-            <Text style={styles.bodyText}>
-              {t('common.night')}: {nightDone ? t('common.done') : t('common.incomplete')}
-            </Text>
-            <AppIcon
-              name={nightDone ? 'check' : 'uncheck'}
-              size={16}
-              color={nightDone ? theme.colors.accentDark : theme.colors.inkMuted}
-            />
-          </View>
-        </SurfaceCard>
-
-        <SurfaceCard style={styles.card}>
-          <Text style={styles.sectionTitle}>{t('dayDetail.noteTitle')}</Text>
-          {note.trim().length > 0 ? (
-            <Text style={styles.bodyText}>{note}</Text>
-          ) : (
-            <Text style={styles.mutedText}>{t('dayDetail.noteEmpty')}</Text>
-          )}
-        </SurfaceCard>
-
-        <View style={styles.rowButtons}>
-          <AppButton
-            label={t('dayDetail.goMorning')}
-            onPress={() => router.push({ pathname: '/morning', params: { date } })}
-            variant="primary"
-            style={styles.primaryButton}
-          />
-          <AppButton
-            label={t('dayDetail.goNight')}
-            onPress={() => router.push({ pathname: '/night', params: { date } })}
-            variant="primary"
-            style={styles.primaryButton}
-          />
-        </View>
+        )}
+        {rows.map((row) => (
+          <Pressable
+            key={row.key}
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: `/${row.key}`, params: { date } })}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+          >
+            <AppIcon name={row.key} size={22} color={theme.colors.accentDark} />
+            <View style={styles.copy}>
+              <Text style={styles.label}>{row.label}</Text>
+              <Text style={styles.status}>{row.done}</Text>
+              {!!row.body && <Text style={styles.body}>{row.body}</Text>}
+            </View>
+            <AppIcon name="arrow-forward" size={19} />
+          </Pressable>
+        ))}
+        <Text style={[styles.label, styles.note]}>{t('dayDetail.noteTitle')}</Text>
+        {night?.note.trim() ? (
+          <Text style={styles.body} selectable>
+            {night.note}
+          </Text>
+        ) : (
+          <Text style={styles.status}>{t('dayDetail.noteEmpty')}</Text>
+        )}
       </ScrollView>
     </Screen>
   );
 }
+
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    page: { padding: theme.spacing.lg, paddingBottom: 60, maxWidth: 720 },
+    loading: { flex: 1 },
+    date: {
+      fontFamily: theme.font.displayBold,
+      fontSize: 24,
+      color: theme.colors.ink,
+      lineHeight: 36,
+      marginBottom: 16,
+    },
+    chosen: {
+      backgroundColor: theme.colors.surfaceMuted,
+      borderRadius: theme.radius.md,
+      padding: 16,
+      gap: 8,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: 1,
+      paddingVertical: 18,
+    },
+    pressed: { opacity: 0.65 },
+    copy: { flex: 1, gap: 5 },
+    label: { fontFamily: theme.font.bodyBold, fontSize: 17, color: theme.colors.ink },
+    body: {
+      fontFamily: theme.font.bodyMedium,
+      fontSize: 16,
+      lineHeight: 25,
+      color: theme.colors.ink,
+    },
+    status: {
+      fontFamily: theme.font.body,
+      fontSize: 14,
+      lineHeight: 22,
+      color: theme.colors.inkMuted,
+    },
+    note: { marginTop: 22, marginBottom: 12 },
+  });

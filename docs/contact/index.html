@@ -5,12 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="../assets/favicon.png" sizes="any" />
     <link rel="apple-touch-icon" href="../assets/ogp.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&family=Zen+Old+Mincho&display=swap"
-      rel="stylesheet"
-    />
     <meta property="og:title" content="お問い合わせ | まいにち真言" />
     <meta property="og:description" content="まいにち真言のお問い合わせページです。" />
     <meta property="og:type" content="website" />
@@ -22,181 +16,63 @@
     <meta name="twitter:description" content="まいにち真言のお問い合わせページです。" />
     <meta name="twitter:image" content="https://nomuman.github.io/daily-shingon/assets/ogp.png" />
     <title>お問い合わせ | まいにち真言</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --bg: #f6f3ef;
-        --card: #ffffff;
-        --ink: #1f1f1f;
-        --muted: #6b6b6b;
-        --accent: #2f5d62;
-        --border: #e4e0da;
-        --font-display: 'Zen Old Mincho', 'Times New Roman', serif;
-        --font-body: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Noto Sans',
-          sans-serif;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family: var(--font-body);
-        font-weight: 400;
-        background: var(--bg);
-        color: var(--ink);
-        line-height: 1.75;
-      }
-      a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-      header {
-        background: linear-gradient(120deg, #f2ede7, #ffffff);
-        border-bottom: 1px solid var(--border);
-      }
-      .wrap {
-        max-width: 880px;
-        margin: 0 auto;
-        padding: 28px 20px;
-      }
-      .nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 16px;
-      }
-      .brand {
-        font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: 0.02em;
-      }
-      .lang {
-        font-size: 0.9rem;
-      }
-      h1 {
-        margin: 0 0 4px;
-        font-size: 1.8rem;
-        font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: 0.02em;
-      }
-      .updated {
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-      main {
-        padding: 24px 0 40px;
-      }
-      section {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 18px 20px;
-        margin-bottom: 16px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
-      }
-      h2 {
-        margin: 0 0 8px;
-        font-size: 1.1rem;
-        font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: 0.01em;
-      }
-      ul {
-        padding-left: 20px;
-        margin: 8px 0 0;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 12px;
-      }
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 16px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: #ffffff;
-        font-family: var(--font-body);
-        font-weight: 500;
-      }
-      .button.primary {
-        background: var(--accent);
-        color: #ffffff;
-        border-color: var(--accent);
-      }
-      footer {
-        padding: 20px 0 40px;
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-      @media (max-width: 600px) {
-        h1 {
-          font-size: 1.5rem;
-        }
-        section {
-          padding: 16px;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="../assets/site.css" />
+    <script src="../assets/theme.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <div class="nav">
-          <div class="brand">まいにち真言</div>
-          <a class="lang" href="./en/">English</a>
+    <header class="wrap">
+      <nav class="nav">
+        <a class="brand" href="../">まいにち真言</a>
+        <div class="nav-links">
+          <a href="../app/">Webアプリ</a> <a href="../privacy/">プライバシー</a>
+          <a href="./en/" hreflang="en">English</a>
+          <button class="theme-toggle" type="button" hidden aria-label="ダークモード">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M21 14.2A8.4 8.4 0 0 1 9.8 3a9.6 9.6 0 1 0 11.2 11.2Z" />
+            </svg>
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="4" fill="none" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
+            </svg>
+          </button>
         </div>
+      </nav>
+      <div class="hero">
         <h1>お問い合わせ</h1>
-        <p class="updated">最終更新日: 2025-12-30</p>
+        <p class="updated">2026年12月20日更新</p>
       </div>
     </header>
     <main class="wrap">
       <section>
-        <h2>まずは GitHub Issues から</h2>
+        <h2>不具合を報告する前に</h2>
         <p>
-          お問い合わせは GitHub の Issues で受け付けています。公開の場になりますので、個人情報や機密情報の記載はお控えください。
+          GitHubのIssueは誰でも読めます。メールアドレス、認証リンク、パスワード、メモの本文、アカウントIDは書かないでください。画面の画像を添える場合も、該当箇所を隠してください。
+        </p>
+        <p>
+          端末の種類、OSとアプリのバージョン、操作の順番、期待した結果と実際に起きたことが分かると調査に役立ちます。
         </p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/nomuman/daily-shingon/issues/new/choose"
-            >新しいIssueを作成</a
+          <a class="button primary" href="https://github.com/nomuman/daily-shingon/issues/new"
+            >Issueを作成する</a
           >
-          <a class="button" href="https://github.com/nomuman/daily-shingon/issues">Issue一覧を見る</a>
+          <a class="button" href="https://github.com/nomuman/daily-shingon/issues"
+            >報告済みの問題を確認する</a
+          >
         </div>
       </section>
-
-      <section>
-        <h2>書いていただきたい内容</h2>
-        <ul>
-          <li>使用している端末・OS（例: iPhone 15 / iOS 18）</li>
-          <li>再現手順（できるだけ具体的に）</li>
-          <li>期待する動作と実際の動作</li>
-          <li>可能ならスクリーンショット</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>プライバシーポリシー</h2>
-        <p>
-          プライバシーポリシーは
-          <a href="../privacy/">こちら</a>
-          から確認できます。
-        </p>
-      </section>
-      <section>
-        <h2>更新情報</h2>
-        <p>
-          最新情報は
-          <a href="https://github.com/nomuman/daily-shingon">GitHub</a>
-          で発信しています。
-        </p>
-      </section>
     </main>
-    <footer class="wrap">© まいにち真言</footer>
+    <footer class="wrap">
+      <div class="links">
+        <span>© まいにち真言</span><a href="https://github.com/nomuman/daily-shingon">GitHub</a>
+
+      </div>
+    </footer>
   </body>
 </html>

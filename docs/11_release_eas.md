@@ -1,74 +1,27 @@
-# EAS Build / Update 運用メモ
+# ビルドと配信が始まる条件
 
-## 目的
+このリポジトリでは、文書だけの変更を `main` に取り込んだ場合にもPagesとEASが起動します。配信を予定していない変更は作業ブランチで確認してください。
 
-- Preview build を配布して実機で確認できる状態にする
-- OTA更新の基本ルール（JS/アセットのみ）を共有して運用事故を減らす
+| 操作                          | ワークフロー                                                                     | 何が起きるか                                            |
+| ----------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| プルリクエストを作成・更新    | [CI](../.github/workflows/ci.yml)・[ラベル](../.github/workflows/pr-labeler.yml) | コードや教材の検査、Web版のビルド、変更量のラベル付け   |
+| `main` の更新                 | [Pages](../.github/workflows/pages.yml)                                          | 紹介、問い合わせ、プライバシー、Webアプリをまとめて公開 |
+| `main` の更新                 | [EAS Build](../.github/workflows/eas-build.yml)                                  | iOS・Androidの `preview` ビルドを依頼                   |
+| `v*.*.*` に一致するタグの送信 | EAS Build                                                                        | 両OSの `production` ビルドと `--auto-submit` を依頼     |
 
-## 1. 初期セットアップ（要ログイン）
+Pagesには手動実行もあります。EASの手動実行では、選択した参照が `main` ならプレビュー、`refs/tags/v` で始まれば本番のジョブが対象です。
 
-```bash
-npx eas-cli init
-```
+## 配信を始めずに確認する
 
-- Expoアカウントでログインが必要
-- 成功すると `app.json` に `extra.eas.projectId` が追加される
+1. [README](../README.md) の検査を通します。サイトの公開対象は [prepare-pages.mjs](../scripts/prepare-pages.mjs) の一覧で確認できます。
+2. [Web版の配置](architecture/41_web_platform_notes.md)に従ってローカルで開き、初回案内、記録、履歴、言語切り替えを試します。
+3. 実機では[動作確認表](checklists/implementation_checklist.md)を使います。新しいビルドを試す前に、前の版で作ったダミーの記録を残しておきます。
 
-## 2. Preview build（チーム共有用）
+## 配信前に決めること
 
-```bash
-npx eas-cli build --profile preview --platform all
-```
+- [eas.json](../eas.json) のバージョン管理は `local` です。[app.json](../app.json) のバージョン、iOSのビルド番号、Androidのバージョンコードを配信先と突き合わせます。
+- 同期を有効にする場合は[接続先と削除機能](architecture/supabase/00_overview.md)を先に確認します。Pages用のGitHub設定と、EASが使う設定は別です。`EXPO_PUBLIC_` の値はビルドから読めます。
+- 提出先の設定を書いているのは `submit.production.ios` だけです。タグを送る前に、Androidを含む提出先、認証情報、配信トラック、公開範囲を確認します。
+- ビルド完了、ストアへの送信、審査、利用者への配信はそれぞれ[配信記録](checklists/release_todo.md)に残します。
 
-- 配布リンクをチームへ共有
-
-## 2.5 環境変数（Supabase）の注入
-
-`EXPO_PUBLIC_*` はビルド時に埋め込まれるため、リポジトリ直書きではなく EAS Secrets を使う。
-
-```bash
-npx eas-cli secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value "https://YOUR_PROJECT.supabase.co"
-npx eas-cli secret:create --scope project --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value "YOUR_PUBLISHABLE_KEY"
-```
-
-確認:
-
-```bash
-npx eas-cli secret:list
-```
-
-更新が必要な場合:
-
-```bash
-npx eas-cli secret:delete --scope project --name EXPO_PUBLIC_SUPABASE_URL
-npx eas-cli secret:delete --scope project --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-```
-
-## 3. EAS Update（OTA運用）
-
-```bash
-npx eas-cli update:configure
-```
-
-- `app.json` に `updates.url` が追加される
-- **OTAで直せるのはJS/アセットのみ**（ネイティブ変更はストア更新）
-
-### 運用ルール（branch）
-
-- dev: `dev`
-- stg: `stg`
-- prod: `prod`
-
-例:
-
-```bash
-npx eas-cli update --branch dev --message "dev hotfix"
-npx eas-cli update --branch stg --message "staging test"
-npx eas-cli update --branch prod --message "prod fix"
-```
-
-## 4. 本番向けビルド番号運用
-
-- iOS: `app.json` の `expo.ios.buildNumber` を申請ごとに +1
-- Android: `app.json` の `expo.android.versionCode` を申請ごとに +1
-- OTA: 今回の1.0リリースでは `runtimeVersion` は未設定（`expo-updates` 導入時に方針決定）
+[Expoの自動提出の説明](https://docs.expo.dev/build/automate-submissions/)も参照してください。

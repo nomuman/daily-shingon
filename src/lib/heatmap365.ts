@@ -1,96 +1,61 @@
-/**
- * Purpose: Build heatmap values for the 365-day contribution graph. / 目的: 365日ヒートマップ用の値を生成。
- * Responsibilities: batch-load daily logs and map them to intensity counts. / 役割: 日次ログをバッチ読込し強度に変換。
- * Inputs: number of days, optional batch size, base date. / 入力: 日数、バッチサイズ、基準日。
- * Outputs: array of {date, count} for charting. / 出力: チャート用の{date, count}配列。
- * Dependencies: date helpers and log storage. / 依存: 日付ヘルパー、ログストレージ。
- * Side effects: reads from AsyncStorage. / 副作用: AsyncStorage読込。
- * Edge cases: large day ranges are clamped for performance. / 例外: 大きい日数は性能のため制限。
- */
-import { toISODateLocal } from './date';
-import { getMorningLog, isMorningComplete } from './morningLog';
-import { getNightLog, isNightComplete } from './nightLog';
+import { activeAccount } from '../storage/account';
+import { parseISODateLocal } from './date';
+import { type DailyStatus, readDays } from './history';
 
-export type HeatmapValue = { date: string; count: number };
+export type HeatmapValue = { date: string; count: number; hasNote: boolean };
 
-type DailyStatus = {
-  dateISO: string;
-  morningDone: boolean;
-  nightDone: boolean;
-  nightHasNote: boolean;
-};
-
-// Add (or subtract) days from a base date. / 基準日に日数を加減。
-function addDays(base: Date, deltaDays: number): Date {
-  const d = new Date(base);
-  d.setDate(d.getDate() + deltaDays);
-  return d;
-}
-
-/**
- * 直近N日分の状態を取得（新しい順）
- * - バッチ処理でAsyncStorageアクセスを抑える
- */
 export async function getLastNDaysStatusBatched(
   days: number,
   batchSize = 28,
   baseDate = new Date(),
 ): Promise<DailyStatus[]> {
-  const n = Math.max(1, Math.min(days, 400));
-  const size = Math.max(1, Math.min(batchSize, 90));
-  const dates: Date[] = [];
-
-  for (let i = 0; i < n; i += 1) {
-    dates.push(addDays(baseDate, -i));
+  const n = Math.max(1, Math.min(Math.trunc(days) || 1, 400));
+  const size = Math.max(1, Math.min(Math.trunc(batchSize) || 1, 90));
+  const account = activeAccount();
+  const statuses: DailyStatus[] = [];
+  for (let start = 0; start < n; start += size) {
+    const chunk = Array.from({ length: Math.min(n - start, size) }, (_, i) => {
+      const date = new Date(baseDate);
+      date.setDate(date.getDate() - start - i);
+      return date;
+    });
+    statuses.push(...(await readDays(chunk, account)));
   }
-
-  const results: DailyStatus[] = [];
-
-  for (let start = 0; start < dates.length; start += size) {
-    const chunk = dates.slice(start, start + size);
-
-    const chunkResults = await Promise.all(
-      chunk.map(async (date) => {
-        const dateISO = toISODateLocal(date);
-
-        const morning = await getMorningLog(date);
-        const night = await getNightLog(date);
-
-        return {
-          dateISO,
-          morningDone: isMorningComplete(morning),
-          nightDone: isNightComplete(night),
-          nightHasNote: !!(night?.note && night.note.trim().length > 0),
-        };
-      }),
-    );
-
-    results.push(...chunkResults);
-  }
-
-  return results;
+  return statuses;
 }
 
-/**
- * ContributionGraph 用に {date, count} を作る
- * countの意味（0〜3）:
- * 0: 記録なし
- * 1: 朝 or 夜 どちらか完了
- * 2: 朝+夜 完了
- * 3: 朝+夜 完了 + 夜メモあり（📝相当）
- */
-export async function getHeatmap365Values(): Promise<HeatmapValue[]> {
-  const statuses = await getLastNDaysStatusBatched(365);
+export function monthGrid(days: DailyStatus[], month: string): (DailyStatus | null)[] {
+  const entries = days.filter((day) => day.dateISO.slice(0, 7) === month).reverse();
+  if (!entries.length) return [];
+  const first = parseISODateLocal(entries[0].dateISO);
+  const offset = first.getDay();
+  const length = 7 * Math.ceil((offset + entries.length) / 7);
+  return Array.from({ length }, (_, i) => entries[i - offset] ?? null);
+}
 
-  return statuses.map((status) => {
-    const both = status.morningDone && status.nightDone;
-    const either = status.morningDone || status.nightDone;
+export function chartValue(day: DailyStatus): HeatmapValue {
+  const complete = day.morningDone && day.nightDone;
+  const saved = day.morningSaved || day.nightSaved || day.learnDone;
+  const count = complete ? (day.nightHasNote ? 3 : 2) : saved ? 1 : 0;
+  return { date: day.dateISO, count, hasNote: day.nightHasNote };
+}
 
-    let count = 0;
-    if (either) count = 1;
-    if (both) count = 2;
-    if (both && status.nightHasNote) count = 3;
+export async function getHeatmap365Values(endDate = new Date()): Promise<HeatmapValue[]> {
+  return (await getLastNDaysStatusBatched(365, 28, endDate)).map(chartValue);
+}
 
-    return { date: status.dateISO, count };
-  });
+export function yearSummary(days: DailyStatus[]) {
+  const grouped = new Map<string, (number | null)[]>();
+  for (const day of days) {
+    const month = day.dateISO.slice(0, 7);
+    const values = grouped.get(month) ?? Array<number | null>(31).fill(null);
+    values[Number(day.dateISO.slice(-2)) - 1] = chartValue(day).count;
+    grouped.set(month, values);
+  }
+  const months = Array.from(grouped, ([month, values]) => ({
+    month,
+    values,
+    daysSaved: values.filter(Boolean).length,
+  }));
+  return { months, daysSaved: months.reduce((sum, row) => sum + row.daysSaved, 0) };
 }

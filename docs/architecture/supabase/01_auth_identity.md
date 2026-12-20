@@ -1,21 +1,13 @@
-# 認証/ID設計（Supabase Auth）
+# サインインと確認メール
 
-## 方針
-- Supabase Auth を唯一のIDプロバイダにする
-- クライアントは publishable/anon key を使用（RLS前提）
-- セッション永続化は環境ごとに適切なstorageを使う
+[認証処理](../../../src/auth/signInWithEmail.ts)ではメールアドレスとパスワードを使います。確認メールから戻ると、登録時と同じブラウザまたは端末で [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) のコードをセッションと交換します。
 
-## 対応ログイン
-- Email + Password（MVP）
-- OAuth（Google / Apple）※モバイルは Deep Link + PKCE を基本
+| 環境                 | 戻り先                                                                    |
+| -------------------- | ------------------------------------------------------------------------- |
+| iOS / Android ビルド | `dailyshingon://auth/callback`                                            |
+| GitHub Pages         | `https://nomuman.github.io/daily-shingon/app/auth/callback`               |
+| ローカルのWeb版      | 開発サーバーのオリジンと、実際のベースパスに `/auth/callback` を付けたURL |
 
-## OAuth（PKCE）前提
-- モバイルはブラウザで認可 → アプリに Deep Link 戻し
-- 戻りURLに `?code=...` が付与される（PKCE）
-- `exchangeCodeForSession(code)` でセッション化する
+[登録されているリダイレクト先](https://supabase.com/docs/guides/auth/redirect-urls)と照合します。Web版では処理開始時にアドレスバーからクエリとフラグメントを除きます。確認メールのリンクやセッション情報をIssueやログへ貼らないでください。
 
-## Redirect URLs（重要）
-Supabase Dashboard: Authentication > URL Configuration に登録
-- Web: `https://<your-domain>/auth/callback`
-- Local dev: `http://localhost:19006/auth/callback`（環境に応じて）
-- Mobile deep link: `dailyshingon://auth/callback`
+[ルート画面](../../../src/app/_layout.tsx)は認証状態の初回通知を待ちます。ユーザーが変わると各画面の入力状態を初期化します。

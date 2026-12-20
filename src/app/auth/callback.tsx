@@ -1,21 +1,22 @@
-/**
- * Purpose: Web OAuth callback handler screen. / 目的: Web OAuthコールバック処理画面。
- * Responsibilities: exchange PKCE code for a session and show status. / 役割: PKCEコード交換とステータス表示。
- * Inputs: URL with ?code=. / 入力: ?code=付きURL。
- * Outputs: status message. / 出力: ステータスメッセージ。
- * Dependencies: supabase auth helper, theme, SafeAreaView. / 依存: 認証ヘルパー、テーマ、SafeAreaView。
- */
+import { useLinkingURL } from 'expo-linking';
+import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+
 import { handleAuthCallbackUrl } from '../../auth/signInWithEmail';
+import BackButton from '../../components/BackButton';
+import { activeAccount } from '../../storage/account';
+
 import Screen from '../../components/Screen';
 import { useThemedStyles } from '../../ui/theme';
 
 export default function AuthCallbackScreen() {
   const { t } = useTranslation('common');
-  const [message, setMessage] = useState(t('common.loadingSimple'));
+  const [failed, setFailed] = useState(false);
+  const url = useLinkingURL();
+  const router = useRouter();
+  const signedIn = !!activeAccount().userId;
   const styles = useThemedStyles((theme) =>
     StyleSheet.create({
       container: {
@@ -40,18 +41,34 @@ export default function AuthCallbackScreen() {
   );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (Platform.OS === 'web') {
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+    if (signedIn || !url) return;
+    let active = true;
+    handleAuthCallbackUrl(url).then(
+      (ok) => {
+        if (active && !ok) setFailed(true);
+      },
+      () => {
+        if (active) setFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [signedIn, url]);
 
-    handleAuthCallbackUrl(window.location.href)
-      .then(() => setMessage(t('settings.sync.signInSuccess')))
-      .catch(() => setMessage(t('settings.sync.signInFail')));
-  }, [t]);
+  if (signedIn) return <Redirect href="/settings" />;
 
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={styles.container}>
         <Text style={styles.title}>{t('app.name')}</Text>
-        <Text style={styles.body}>{message}</Text>
+        <Text style={styles.body}>
+          {t(failed ? 'settings.sync.signInFail' : 'common.loadingSimple')}
+        </Text>
+        <BackButton label={t('notFound.backHome')} onPress={() => router.replace('/')} />
       </View>
     </Screen>
   );

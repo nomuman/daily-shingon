@@ -1,4 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DEFAULT_SETTINGS, getSettings, setSettings } from '../src/lib/settings';
 import {
+  updateReminders,
   cancelDailyReminders,
   ensureNotificationPermission,
   parseTimeToTrigger,
@@ -31,7 +34,8 @@ jest.mock('expo-notifications', () => ({
 }));
 
 describe('notifications', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
     mockScheduleNotificationAsync.mockReset();
     mockCancelScheduledNotificationAsync.mockReset();
     mockSetNotificationChannelAsync.mockReset();
@@ -67,14 +71,77 @@ describe('notifications', () => {
     expect(morningCall.trigger).toMatchObject({ hour: 7, minute: 30, type: 'daily' });
   });
 
+  it('cancels the morning reminder when scheduling the night reminder fails', async () => {
+    mockScheduleNotificationAsync
+      .mockResolvedValueOnce('morning')
+      .mockRejectedValueOnce(new Error('night failed'));
+    await expect(scheduleDailyReminders('06:00', '21:00')).rejects.toThrow('night failed');
+    expect(mockCancelScheduledNotificationAsync).toHaveBeenCalledWith('morning');
+  });
+
   it('throws when times are invalid', async () => {
     await expect(scheduleDailyReminders('25:00', '09:00')).rejects.toThrow(
       'Invalid notification time',
     );
+    expect(mockSetNotificationChannelAsync).not.toHaveBeenCalled();
+    expect(mockScheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
   it('cancels scheduled reminders by id', async () => {
     await cancelDailyReminders({ morningId: 'm1', nightId: 'n1' });
     expect(mockCancelScheduledNotificationAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps both existing reminders if saving the replacement fails', async () => {
+    const old = {
+      notifications: {
+        ...DEFAULT_SETTINGS.notifications,
+        enabled: true,
+        morningId: 'old-am',
+        nightId: 'old-pm',
+        permissionStatus: 'granted' as const,
+      },
+    };
+    await setSettings(old);
+    mockGetPermissionsAsync.mockResolvedValue({ status: 'granted' });
+    mockScheduleNotificationAsync.mockResolvedValueOnce('new-am').mockResolvedValueOnce('new-pm');
+    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('full'));
+    await expect(updateReminders({ morningTime: '06:00' })).rejects.toThrow('full');
+
+    expect(mockCancelScheduledNotificationAsync.mock.calls).toEqual([['new-am'], ['new-pm']]);
+    expect(await getSettings()).toEqual(old);
+  });
+
+  it('retries a failed cancellation even if reminders have since been switched off', async () => {
+    await setSettings({
+      notifications: {
+        ...DEFAULT_SETTINGS.notifications,
+        enabled: true,
+        morningId: 'am',
+        nightId: 'pm',
+      },
+    });
+    mockCancelScheduledNotificationAsync.mockRejectedValueOnce(new Error('busy'));
+    await expect(updateReminders({ enabled: false })).rejects.toThrow('busy');
+    expect((await getSettings()).notifications.enabled).toBe(false);
+    mockCancelScheduledNotificationAsync.mockClear();
+    await updateReminders({ enabled: false });
+    expect(mockCancelScheduledNotificationAsync).toHaveBeenCalledWith('am');
+    expect(mockScheduleNotificationAsync).not.toHaveBeenCalled();
+    mockCancelScheduledNotificationAsync.mockClear();
+    await updateReminders({ enabled: false });
+    expect(mockCancelScheduledNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('serializes two quick time changes without losing the first one', async () => {
+    await Promise.all([
+      updateReminders({ morningTime: '06:45' }),
+      updateReminders({ nightTime: '20:15' }),
+    ]);
+    expect((await getSettings()).notifications).toMatchObject({
+      morningTime: '06:45',
+      nightTime: '20:15',
+    });
+    expect(mockScheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });

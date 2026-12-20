@@ -1,7 +1,5 @@
-Setup: npm install
-Run app: npx expo start (or npm run start)
-Lint: npm run lint
-Tests: npm test
-Format: npm run format (check: npm run format:check)
-Platform runs: npm run ios / npm run android / npm run web
-Note: CI uses Node 20.19.4; align local Node when possible.
+Use the Node.js version in `.nvmrc` and install with `npm ci`.
+Start locally with `npm run web`, `npm run ios` or `npm run android`.
+
+Check changes with the commands listed in [README.md](../../README.md).
+`npm run build:pages` writes a local artifact. See [release triggers](../../docs/11_release_eas.md) before publishing.
