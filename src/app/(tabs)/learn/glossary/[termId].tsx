@@ -133,14 +133,14 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 22,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 30,
     },
     meta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     card: {
       borderRadius: theme.radius.lg,
@@ -149,13 +149,13 @@ const createStyles = (theme: Theme) =>
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     related: { textDecorationLine: 'underline', paddingVertical: 10 },
     bodyText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
 
     emptyState: {
@@ -163,6 +163,6 @@ const createStyles = (theme: Theme) =>
     },
     emptyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
   });

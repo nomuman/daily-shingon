@@ -41,10 +41,10 @@ const createStyles = (theme: Theme) =>
   StyleSheet.create({
     link: { gap: 2, paddingVertical: 5 },
     pressed: { opacity: 0.75 },
-    title: { fontFamily: theme.font.body, lineHeight: 22, color: theme.colors.ink },
+    title: { ...theme.font.body, lineHeight: 22, color: theme.colors.ink },
     underline: { textDecorationLine: 'underline' },
     detail: {
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       color: theme.colors.inkMuted,
       fontSize: 12,
       lineHeight: 18,

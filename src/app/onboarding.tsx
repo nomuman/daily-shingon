@@ -133,7 +133,7 @@ const createStyles = (theme: Theme) =>
       gap: 14,
     },
     brand: {
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       fontSize: 21,
       color: theme.colors.ink,
       flexShrink: 1,
@@ -149,24 +149,24 @@ const createStyles = (theme: Theme) =>
     current: { backgroundColor: theme.colors.accentDark },
     number: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       fontSize: 13,
       marginLeft: 8,
     },
     heading: {
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       fontSize: 26,
       lineHeight: 39,
       color: theme.colors.ink,
     },
     text: {
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       color: theme.colors.ink,
       fontSize: 17,
       lineHeight: 29,
     },
     hint: {
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       color: theme.colors.inkMuted,
       fontSize: 15,
       lineHeight: 24,
@@ -174,14 +174,14 @@ const createStyles = (theme: Theme) =>
     examples: { gap: 10 },
     example: { flexDirection: 'row', alignItems: 'baseline', gap: 15 },
     word: {
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       color: theme.colors.accentDark,
       fontSize: 19,
       minWidth: 54,
     },
     exampleText: {
       flex: 1,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       fontSize: 15,
       color: theme.colors.ink,
       lineHeight: 23,
@@ -190,5 +190,5 @@ const createStyles = (theme: Theme) =>
     next: { flex: 1 },
     back: { minWidth: 64 },
     pushDown: { marginTop: 'auto' },
-    error: { color: theme.colors.danger, fontFamily: theme.font.bodyMedium },
+    error: { color: theme.colors.danger, ...theme.font.bodyMedium },
   });

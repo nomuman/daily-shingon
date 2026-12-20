@@ -1,4 +1,3 @@
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import type { User } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -6,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
+  AppState,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -25,10 +25,11 @@ import { AppIcon } from '../../components/AppIcon';
 import BackButton from '../../components/BackButton';
 import ErrorState from '../../components/ErrorState';
 import SyncNotice from '../../components/SyncNotice';
+import ReminderTime from '../../components/ReminderTime';
 import Screen from '../../components/Screen';
 import { getLanguagePreference, setLanguagePreference } from '../../lib/i18n';
 import type { LanguagePreference } from '../../lib/i18n/storage';
-import { updateReminders } from '../../lib/notifications';
+import { refreshReminders, updateReminders } from '../../lib/notifications';
 
 import { resetAllProgress } from '../../lib/reset';
 import { DEFAULT_SETTINGS, getSettings } from '../../lib/settings';
@@ -37,8 +38,6 @@ import { activeAccount, requireActive } from '../../storage/account';
 import { syncNow } from '../../sync/syncNow';
 import { useResponsiveLayout } from '../../ui/responsive';
 import { useTheme, useThemedStyles } from '../../ui/theme';
-
-type TimeField = 'morning' | 'night';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -73,13 +72,13 @@ export default function SettingsScreen() {
       },
       loadingText: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       headerTitle: {
         fontSize: 24,
         lineHeight: 36,
         color: theme.colors.ink,
-        fontFamily: theme.font.displayBold,
+        ...theme.font.displayBold,
       },
 
       noticeCard: {
@@ -89,7 +88,7 @@ export default function SettingsScreen() {
       },
       noticeText: {
         color: theme.colors.danger,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       card: {
         padding: theme.spacing.lg,
@@ -100,26 +99,29 @@ export default function SettingsScreen() {
       sectionTitle: {
         fontSize: 16,
         color: theme.colors.ink,
-        fontFamily: theme.font.displayBold,
+        ...theme.font.displayBold,
       },
       sectionSubtitle: {
         color: theme.colors.inkMuted,
         lineHeight: 20,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       sectionHint: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
         marginTop: theme.spacing.sm,
       },
       switchRow: {
+        minHeight: 48,
+        gap: theme.spacing.md,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
       },
       switchLabel: {
+        flex: 1,
         color: theme.colors.ink,
-        fontFamily: theme.font.bodyMedium,
+        ...theme.font.bodyMedium,
       },
       inlineNotice: {
         gap: theme.spacing.sm,
@@ -127,7 +129,7 @@ export default function SettingsScreen() {
       },
       inlineNoticeText: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       optionList: {
         marginTop: theme.spacing.sm,
@@ -155,7 +157,7 @@ export default function SettingsScreen() {
         flex: 1,
         fontSize: 15,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       linkList: {
         marginTop: theme.spacing.sm,
@@ -184,7 +186,7 @@ export default function SettingsScreen() {
         flexShrink: 1,
         fontSize: 15,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       radioOuter: {
         width: 22,
@@ -216,7 +218,7 @@ export default function SettingsScreen() {
       },
       ghostButtonText: {
         color: theme.colors.ink,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       actionRow: {
         flexDirection: 'row',
@@ -237,7 +239,7 @@ export default function SettingsScreen() {
       },
       actionButtonText: {
         color: theme.colors.accentDark,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       actionButtonOutline: {
         minHeight: 46,
@@ -251,7 +253,7 @@ export default function SettingsScreen() {
       },
       actionButtonOutlineText: {
         color: theme.colors.ink,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       authInput: {
         minHeight: 44,
@@ -261,37 +263,14 @@ export default function SettingsScreen() {
         paddingHorizontal: 12,
         backgroundColor: theme.colors.surface,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       authStatus: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
         marginTop: theme.spacing.sm,
       },
-      timeBlock: {
-        gap: theme.spacing.xs,
-      },
-      timeLabel: {
-        color: theme.colors.ink,
-        fontFamily: theme.font.bodyMedium,
-      },
-      timeInput: {
-        minHeight: 44,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
-        paddingHorizontal: 12,
-        justifyContent: 'center',
-        backgroundColor: theme.colors.surface,
-      },
-      timeInputPressed: {
-        opacity: 0.85,
-      },
-      timeValue: {
-        fontSize: 16,
-        color: theme.colors.ink,
-        fontFamily: theme.font.body,
-      },
+
       dangerButton: {
         minHeight: 46,
         paddingHorizontal: 14,
@@ -307,17 +286,16 @@ export default function SettingsScreen() {
       },
       dangerButtonText: {
         color: theme.colors.danger,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
     }),
   );
   const [loading, setLoading] = useState(true);
   const [settings, setLocalSettings] = useState(DEFAULT_SETTINGS);
-  const [morningInput, setMorningInput] = useState(DEFAULT_SETTINGS.notifications.morningTime);
-  const [nightInput, setNightInput] = useState(DEFAULT_SETTINGS.notifications.nightTime);
+
+  const [reminderNotice, setReminderNotice] = useState<string | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
-  const [showMorningPicker, setShowMorningPicker] = useState(false);
-  const [showNightPicker, setShowNightPicker] = useState(false);
+
   const [fatalError, setFatalError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<User | null>(null);
@@ -330,23 +308,36 @@ export default function SettingsScreen() {
 
   const [reload, setReload] = useState(0);
   useEffect(() => {
-    let active = true;
-    getSettings()
-      .then((saved) => {
-        if (!active) return;
+    let revision = 0;
+    const refresh = async () => {
+      const request = ++revision;
+      let verifyFailed = false;
+      try {
+        const saved = await refreshReminders().catch(() => {
+          verifyFailed = true;
+          return getSettings();
+        });
+        if (request !== revision) return;
         setLocalSettings(saved);
-        setMorningInput(saved.notifications.morningTime);
-        setNightInput(saved.notifications.nightTime);
+
+        setReminderNotice(verifyFailed ? t('settings.notifications.checkFail') : null);
         setFatalError(null);
-      })
-      .catch(() => {
-        if (active) setFatalError(t('errors.settingsLoadFail'));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      } catch {
+        if (request === revision) setFatalError(t('errors.settingsLoadFail'));
+      } finally {
+        if (request === revision) setLoading(false);
+      }
+    };
+    void refresh();
+    const listener =
+      Platform.OS === 'web'
+        ? undefined
+        : AppState.addEventListener('change', (state) => {
+            if (state === 'active') void refresh();
+          });
     return () => {
-      active = false;
+      revision++;
+      listener?.remove();
     };
   }, [t, reload]);
 
@@ -376,81 +367,34 @@ export default function SettingsScreen() {
   const privacyPolicyUrl = appExtra.privacyPolicyUrl ?? '';
   const contactUrl = appExtra.contactUrl ?? '';
 
-  const validateTime = (value: string) => {
-    return /^([01]\d|2[0-3]):([0-5]\d)$/.test(value);
-  };
-
-  const toTimeString = (date: Date) => {
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${hours}:${minutes}`;
-  };
-
-  const timeToDate = (time: string) => {
-    if (!validateTime(time)) return new Date();
-    const [h, m] = time.split(':').map(Number);
-    const date = new Date();
-    date.setHours(h, m, 0, 0);
-    return date;
-  };
-
-  const updateNotificationState = (saved: typeof settings) => {
-    setLocalSettings(saved);
-    setMorningInput(saved.notifications.morningTime);
-    setNightInput(saved.notifications.nightTime);
-  };
-
   const saveReminderChange = async (change: Parameters<typeof updateReminders>[0]) => {
     setReminderBusy(true);
-    setNotice(null);
+    setReminderNotice(null);
     try {
       const saved = await updateReminders(change);
-      updateNotificationState(saved);
-      if (change.enabled && !saved.notifications.enabled)
-        setNotice(t('settings.notifications.permissionRequired'));
+      setLocalSettings(saved);
+      if (
+        change.enabled &&
+        !saved.notifications.enabled &&
+        saved.notifications.permissionStatus !== 'denied'
+      )
+        setReminderNotice(t('settings.notifications.permissionRequired'));
     } catch {
       const saved = await getSettings().catch(() => settings);
-      updateNotificationState(saved);
+      setLocalSettings(saved);
       const key =
         change.enabled === false ? 'stopFail' : change.enabled ? 'scheduleFail' : 'rescheduleFail';
-      setNotice(t(`settings.notifications.${key}`));
+      setReminderNotice(t(`settings.notifications.${key}`));
     } finally {
       setReminderBusy(false);
     }
-  };
-
-  const commitTime = (field: TimeField, value: string) => {
-    setShowMorningPicker(false);
-    setShowNightPicker(false);
-    if (!validateTime(value)) {
-      updateNotificationState(settings);
-      setNotice(t('settings.time.invalid'));
-      return;
-    }
-    void saveReminderChange(field === 'morning' ? { morningTime: value } : { nightTime: value });
-  };
-
-  const handleTimeChange = (field: TimeField) => (event: DateTimePickerEvent, date?: Date) => {
-    if (event.type === 'dismissed' || !date) {
-      setShowMorningPicker(false);
-      setShowNightPicker(false);
-      updateNotificationState(settings);
-      return;
-    }
-    const value = toTimeString(date);
-    if (Platform.OS !== 'ios') {
-      commitTime(field, value);
-      return;
-    }
-    if (field === 'morning') setMorningInput(value);
-    else setNightInput(value);
   };
 
   const openSystemSettings = async () => {
     try {
       await Linking.openSettings();
     } catch {
-      setNotice(t('settings.systemSettingsFail'));
+      setReminderNotice(t('settings.systemSettingsFail'));
     }
   };
 
@@ -788,13 +732,26 @@ export default function SettingsScreen() {
                   {t('common.statusWithValue', { value: settingsSummary })}
                 </Text>
 
-                <View style={styles.switchRow}>
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityLabel={t('settings.notifications.toggle')}
+                  accessibilityState={{
+                    checked: reminderEnabled,
+                    disabled: reminderBusy,
+                    busy: reminderBusy,
+                  }}
+                  disabled={reminderBusy}
+                  style={styles.switchRow}
+                  onPress={() => void saveReminderChange({ enabled: !reminderEnabled })}
+                >
                   <Text style={styles.switchLabel}>{t('settings.notifications.toggle')}</Text>
                   <Switch
+                    accessible={false}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    pointerEvents="none"
                     value={reminderEnabled}
-                    accessibilityLabel={t('settings.notifications.toggle')}
                     disabled={reminderBusy}
-                    onValueChange={(enabled) => void saveReminderChange({ enabled })}
                     trackColor={{
                       false: theme.colors.border,
                       true: theme.colors.accentSoft,
@@ -802,7 +759,19 @@ export default function SettingsScreen() {
                     thumbColor={reminderEnabled ? theme.colors.accent : theme.colors.surface}
                     ios_backgroundColor={theme.colors.surfaceMuted}
                   />
-                </View>
+                </Pressable>
+                {reminderNotice && (
+                  <Text accessibilityRole="alert" style={styles.noticeText}>
+                    {reminderNotice}
+                  </Text>
+                )}
+                {!reminderNotice &&
+                  permissionStatus !== 'denied' &&
+                  settings.notifications.missingSchedule && (
+                    <Text accessibilityRole="alert" style={styles.inlineNoticeText}>
+                      {t('settings.notifications.missing')}
+                    </Text>
+                  )}
 
                 {permissionStatus === 'denied' && (
                   <View style={styles.inlineNotice}>
@@ -830,67 +799,18 @@ export default function SettingsScreen() {
                   {t('settings.time.title')}
                 </Text>
 
-                <View style={styles.timeBlock}>
-                  <Text style={styles.timeLabel}>{t('settings.time.morning')}</Text>
-                  <Pressable
-                    disabled={reminderBusy || showMorningPicker || showNightPicker}
-                    onPress={() => setShowMorningPicker(true)}
-                    style={({ pressed }) => [styles.timeInput, pressed && styles.timeInputPressed]}
-                  >
-                    <Text style={styles.timeValue}>{morningInput}</Text>
-                  </Pressable>
-                  {showMorningPicker && (
-                    <DateTimePicker
-                      mode="time"
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      value={timeToDate(morningInput)}
-                      onChange={handleTimeChange('morning')}
-                    />
-                  )}
-                  {showMorningPicker && Platform.OS === 'ios' && (
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => commitTime('morning', morningInput)}
-                      style={({ pressed }) => [
-                        styles.ghostButton,
-                        pressed && styles.ghostButtonPressed,
-                      ]}
-                    >
-                      <Text style={styles.ghostButtonText}>{t('common.done')}</Text>
-                    </Pressable>
-                  )}
-                </View>
-
-                <View style={styles.timeBlock}>
-                  <Text style={styles.timeLabel}>{t('settings.time.night')}</Text>
-                  <Pressable
-                    disabled={reminderBusy || showMorningPicker || showNightPicker}
-                    onPress={() => setShowNightPicker(true)}
-                    style={({ pressed }) => [styles.timeInput, pressed && styles.timeInputPressed]}
-                  >
-                    <Text style={styles.timeValue}>{nightInput}</Text>
-                  </Pressable>
-                  {showNightPicker && (
-                    <DateTimePicker
-                      mode="time"
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      value={timeToDate(nightInput)}
-                      onChange={handleTimeChange('night')}
-                    />
-                  )}
-                  {showNightPicker && Platform.OS === 'ios' && (
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => commitTime('night', nightInput)}
-                      style={({ pressed }) => [
-                        styles.ghostButton,
-                        pressed && styles.ghostButtonPressed,
-                      ]}
-                    >
-                      <Text style={styles.ghostButtonText}>{t('common.done')}</Text>
-                    </Pressable>
-                  )}
-                </View>
+                <ReminderTime
+                  label={t('settings.time.morning')}
+                  time={settings.notifications.morningTime}
+                  disabled={reminderBusy}
+                  onConfirm={(morningTime) => void saveReminderChange({ morningTime })}
+                />
+                <ReminderTime
+                  label={t('settings.time.night')}
+                  time={settings.notifications.nightTime}
+                  disabled={reminderBusy}
+                  onConfirm={(nightTime) => void saveReminderChange({ nightTime })}
+                />
               </View>
             </>
           )}

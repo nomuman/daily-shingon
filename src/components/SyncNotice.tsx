@@ -62,11 +62,11 @@ const createStyles = (theme: Theme) =>
       marginBottom: 14,
     },
     body: {
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       fontSize: 14,
       lineHeight: 22,
       color: theme.colors.ink,
     },
-    link: { fontFamily: theme.font.bodyBold, fontSize: 14, color: theme.colors.accentDark },
+    link: { ...theme.font.bodyBold, fontSize: 14, color: theme.colors.accentDark },
     pressed: { opacity: 0.75 },
   });

@@ -74,12 +74,12 @@ const createStyles = (theme: Theme) =>
     },
     bubbleText: {
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     reading: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
       marginTop: 4,
     },

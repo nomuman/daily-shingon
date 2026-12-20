@@ -191,7 +191,7 @@ const createStyles = (theme: Theme) =>
     headerTitle: {
       flex: 1,
       fontSize: 18,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       lineHeight: 26,
       letterSpacing: 0.3,
@@ -199,7 +199,7 @@ const createStyles = (theme: Theme) =>
     headerBody: {
       color: theme.colors.inkMuted,
       lineHeight: 22,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     sectionCard: {
       gap: theme.spacing.sm,
@@ -207,16 +207,16 @@ const createStyles = (theme: Theme) =>
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
     },
     sectionSubtitle: {
       color: theme.colors.inkMuted,
       lineHeight: 20,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     emptyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       paddingTop: theme.spacing.sm,
     },
     roadmapWrap: {
@@ -262,7 +262,7 @@ const createStyles = (theme: Theme) =>
     roadmapChipText: {
       fontSize: 13,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     roadmapChipTextDone: {
       color: theme.colors.inkMuted,
@@ -291,7 +291,7 @@ const createStyles = (theme: Theme) =>
     },
     roadmapStatusText: {
       fontSize: 11,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     roadmapStatusTextWip: {
       color: theme.colors.accentDark,
@@ -316,7 +316,7 @@ const createStyles = (theme: Theme) =>
     detailTitle: {
       fontSize: 13,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     detailStatus: {
       paddingHorizontal: 6,
@@ -325,22 +325,22 @@ const createStyles = (theme: Theme) =>
     },
     detailStatusText: {
       fontSize: 11,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     detailItemTitle: {
       fontSize: 15,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     detailBody: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     detailHint: {
       marginTop: theme.spacing.sm,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     roadmapStatusTextDone: {
       color: theme.colors.success,
@@ -381,12 +381,12 @@ const createStyles = (theme: Theme) =>
     },
     changelogDate: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     changelogTag: {
       color: theme.colors.accentDark,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       fontSize: 12,
     },
     changelogCard: {
@@ -396,11 +396,11 @@ const createStyles = (theme: Theme) =>
     changelogTitle: {
       fontSize: 15,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     changelogBody: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     changelogBadgeRow: {
@@ -417,6 +417,6 @@ const createStyles = (theme: Theme) =>
     changelogBadgeText: {
       fontSize: 11,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
     },
   });

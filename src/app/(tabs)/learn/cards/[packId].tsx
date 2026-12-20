@@ -177,7 +177,7 @@ const createStyles = (theme: Theme) =>
     },
     emptyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     header: {
       paddingHorizontal: theme.spacing.lg,
@@ -186,18 +186,18 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 20,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 28,
     },
     subtitle: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     meta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     listContent: {
@@ -217,19 +217,19 @@ const createStyles = (theme: Theme) =>
     },
     rowTitle: {
       fontSize: 16,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.2,
       lineHeight: 22,
     },
     rowMeta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     rowSummary: {
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
   });

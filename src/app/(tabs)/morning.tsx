@@ -370,14 +370,14 @@ export default function MorningScreen() {
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
     entryDate: {
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       fontSize: 15,
       color: theme.colors.inkMuted,
       marginTop: -6,
     },
     writeError: {
       color: theme.colors.danger,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       fontSize: 15,
       lineHeight: 22,
     },
@@ -405,7 +405,7 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 24,
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 34,
@@ -417,12 +417,12 @@ const createStyles = (theme: Theme) =>
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     bodyText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     checkRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     checkItem: {
@@ -440,18 +440,18 @@ const createStyles = (theme: Theme) =>
     checkTitle: {
       fontSize: 16,
       lineHeight: 24,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       color: theme.colors.ink,
     },
     checkDesc: {
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       color: theme.colors.inkMuted,
       fontSize: 14,
       lineHeight: 22,
     },
     explain: { width: 44, height: 48, justifyContent: 'center', alignItems: 'center' },
     definition: {
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       color: theme.colors.ink,
       fontSize: 15,
       lineHeight: 24,
@@ -479,10 +479,10 @@ const createStyles = (theme: Theme) =>
     optionText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
     },
     optionTextSelected: {
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     optionMeta: {
       flexDirection: 'row',
@@ -492,11 +492,11 @@ const createStyles = (theme: Theme) =>
     optionTag: {
       fontSize: 12,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     footnote: {
       fontSize: 12,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
   });

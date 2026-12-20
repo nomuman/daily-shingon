@@ -7,6 +7,7 @@ export type NotificationSettings = {
   morningId?: string;
   nightId?: string;
   pendingCancellation?: { morningId?: string; nightId?: string };
+  missingSchedule?: boolean;
   permissionStatus?: 'granted' | 'denied' | 'undetermined';
 };
 

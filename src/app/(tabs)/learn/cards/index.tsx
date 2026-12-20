@@ -69,14 +69,14 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 22,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 28,
     },
     subtitle: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     cardPressable: {
       borderRadius: theme.radius.lg,
@@ -90,12 +90,12 @@ const createStyles = (theme: Theme) =>
     },
     cardTitle: {
       fontSize: 16,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
     },
     cardMeta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
   });

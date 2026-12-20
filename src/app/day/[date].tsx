@@ -170,7 +170,7 @@ const createStyles = (theme: Theme) =>
     page: { padding: theme.spacing.lg, paddingBottom: 60, maxWidth: 720 },
     loading: { flex: 1 },
     date: {
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
       fontSize: 24,
       color: theme.colors.ink,
       lineHeight: 36,
@@ -192,15 +192,15 @@ const createStyles = (theme: Theme) =>
     },
     pressed: { opacity: 0.65 },
     copy: { flex: 1, gap: 5 },
-    label: { fontFamily: theme.font.bodyBold, fontSize: 17, color: theme.colors.ink },
+    label: { ...theme.font.bodyBold, fontSize: 17, color: theme.colors.ink },
     body: {
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
       fontSize: 16,
       lineHeight: 25,
       color: theme.colors.ink,
     },
     status: {
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 14,
       lineHeight: 22,
       color: theme.colors.inkMuted,

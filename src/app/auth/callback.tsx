@@ -27,7 +27,7 @@ export default function AuthCallbackScreen() {
       },
       title: {
         fontSize: 18,
-        fontFamily: theme.font.display,
+        ...theme.font.display,
         color: theme.colors.ink,
         textAlign: 'center',
       },
@@ -35,7 +35,7 @@ export default function AuthCallbackScreen() {
         marginTop: theme.spacing.sm,
         color: theme.colors.inkMuted,
         textAlign: 'center',
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
     }),
   );

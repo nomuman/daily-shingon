@@ -42,7 +42,7 @@ iOSは `npm run ios`、Androidは `npm run android` で開発ビルドを作り�
 Expo SDK 58、React Native、Expo Router、TypeScriptを使用しています。
 
 - [画面](src/app)から[保存](src/features/entries/saveEntry.ts)、[端末ストレージ](src/storage)、[同期処理](src/sync/syncNow.ts)の順に追えます。[保存先の図](docs/architecture/README.md)も参照してください。
-- [通知の予約](src/lib/notifications.ts)と[設定画面](src/app/%28tabs%29/settings.tsx)で、権限の拒否や時刻変更を扱います。
+- [通知の予約](src/lib/notifications.ts)と[設定画面](src/app/%28tabs%29/settings.tsx)で、設定画面を開いたときと端末の設定から戻ったときに、許可と朝・夜の予約を確認します。通知を再開するには端末で許可してから、アプリでもオンにします。
 - [30日の教材](docs/10_curriculum_30days.md)、[日英のデータ](content)、[編集方針](docs/05_content_policy.md)をまとめています。
 
 ## 変更を確認する

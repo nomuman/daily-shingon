@@ -79,7 +79,7 @@ const createStyles = (theme: Theme) =>
     },
     headerTitle: {
       fontSize: 18,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       lineHeight: 26,
       letterSpacing: 0.3,
@@ -87,7 +87,7 @@ const createStyles = (theme: Theme) =>
     headerBody: {
       color: theme.colors.inkMuted,
       lineHeight: 22,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
 
     licenseRow: {
@@ -107,12 +107,12 @@ const createStyles = (theme: Theme) =>
     },
     licenseName: {
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 15,
     },
     licenseMeta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     licenseBadge: {
@@ -124,12 +124,12 @@ const createStyles = (theme: Theme) =>
     },
     licenseBadgeText: {
       color: theme.colors.accentDark,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       fontSize: 12,
     },
     emptyText: {
       padding: theme.spacing.md,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
   });
