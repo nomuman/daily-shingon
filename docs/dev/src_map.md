@@ -6,6 +6,7 @@
 
 - `src/app/index.tsx`: 初回オンボーディング分岐の入口
 - `src/app/_layout.tsx`: アプリ全体レイアウト
+- `src/app/+html.tsx` と `src/components/WebPageTitle.tsx`: Web版の初期HTML、ページ名と表示言語
 - `src/app/+not-found.tsx`: 404
 - `src/app/onboarding.tsx`: 初回オンボーディング
 - `src/app/(tabs)/_layout.tsx`: ホームと各画面のスタック
@@ -30,6 +31,7 @@
 
 - `src/components/AppIcon.tsx`: アプリアイコン表示
 - `src/components/AppButton.tsx`: 統一ボタン
+- `src/components/CheckedOption.tsx` と `src/components/CheckedOption.web.tsx`: 朝のチェック項目と設定の選択肢。Webでは標準のチェックボックスとラジオボタンを使用
 - `src/components/BackButton.tsx`: 戻るボタン
 - `src/components/ErrorState.tsx`: エラー表示
 - `src/components/SourceLink.tsx`: 教材の出典名とリンク先の表示

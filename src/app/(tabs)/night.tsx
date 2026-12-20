@@ -15,7 +15,7 @@ import {
 
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
-import AppButton from '../../components/AppButton';
+import AppButton, { selectionProps } from '../../components/AppButton';
 import DeleteEntryButton from '../../components/DeleteEntryButton';
 import { AppIcon } from '../../components/AppIcon';
 import BackButton from '../../components/BackButton';
@@ -56,7 +56,7 @@ const ChoiceChip = ({
   <Pressable
     onPress={onPress}
     accessibilityRole="button"
-    accessibilityState={{ selected }}
+    {...selectionProps(selected)}
     style={({ pressed }) => [
       styles.choiceChip,
       selected && styles.choiceChipSelected,

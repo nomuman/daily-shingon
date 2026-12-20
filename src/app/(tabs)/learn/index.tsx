@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
-import AppButton from '../../../components/AppButton';
+import AppButton, { selectionProps } from '../../../components/AppButton';
 import BackButton from '../../../components/BackButton';
 import ErrorState from '../../../components/ErrorState';
 import SourceLink from '../../../components/SourceLink';
@@ -174,7 +174,7 @@ export default function LearnScreen() {
                 disabled={saving}
                 onPress={() => setSelected({ key: opt.key, text: opt.text })}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
+                {...selectionProps(isSelected)}
                 style={({ pressed }) => [
                   styles.option,
                   isSelected && styles.optionSelected,

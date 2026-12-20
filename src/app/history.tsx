@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '../components/BackButton';
 import ErrorState from '../components/ErrorState';
 import Screen from '../components/Screen';
-import AppButton from '../components/AppButton';
+import AppButton, { selectionProps } from '../components/AppButton';
 import { AppIcon } from '../components/AppIcon';
 import { parseISODateLocal } from '../lib/date';
 import { chartValue, getLastNDaysStatusBatched, monthGrid, yearSummary } from '../lib/heatmap365';
@@ -100,7 +100,7 @@ export default function HistoryScreen() {
             <Pressable
               key={key}
               accessibilityRole="button"
-              accessibilityState={{ selected: key === mode }}
+              {...selectionProps(key === mode)}
               onPress={() => setMode(key)}
               style={({ pressed }) => [
                 styles.tab,

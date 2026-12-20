@@ -27,7 +27,7 @@ export default function InlineTerm({ termId, children, textStyle }: Props) {
     <View style={styles.wrap}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded }}
+        aria-expanded={expanded}
         onPress={() => setExpanded((v) => !v)}
         style={styles.row}
         hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}

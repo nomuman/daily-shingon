@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -11,6 +12,12 @@ import {
 } from 'react-native';
 
 import { useTheme, useThemedStyles } from '../ui/theme';
+
+export function selectionProps(selected: boolean) {
+  return Platform.OS === 'web'
+    ? { 'aria-pressed': selected }
+    : { accessibilityState: { selected } };
+}
 
 type ButtonVariant = 'primary' | 'ghost' | 'outline' | 'danger' | 'link';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -153,7 +160,7 @@ export default function AppButton({
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      aria-busy={loading}
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [
         styles.base,

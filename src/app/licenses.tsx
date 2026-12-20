@@ -30,7 +30,7 @@ export default function LicensesScreen() {
               <Text style={styles.headerBody}>{t('licenses.subtitle')}</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ expanded: fontsOpen }}
+                aria-expanded={fontsOpen}
                 onPress={() => setFontsOpen((value) => !value)}
               >
                 <Text style={styles.licenseName}>
