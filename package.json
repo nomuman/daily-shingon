@@ -90,5 +90,11 @@
       "^expo-modules-core/src/web/index\\.web$": "<rootDir>/__mocks__/expo-modules-core-web.ts"
     }
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "css-what": "8.1.0",
+    "test-exclude": "8.0.0",
+    "glob": "15.0.9",
+    "minimatch@>=7": "11.0.19"
+  }
 }

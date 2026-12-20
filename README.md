@@ -56,8 +56,10 @@ npm run test:database
 npm run test:pages
 npm run licenses:check
 npm run doctor
-npm audit --audit-level=high
+npm audit --audit-level=moderate
 ```
+
+`package.json` の `overrides` で、SVGの解析やテスト、Expoの変更検出に使う依存パッケージのバージョンを指定しています。更新時は `npm ci` からやり直し、`npm run licenses` でアプリ内のライセンス一覧も更新してください。
 
 Web版はブラウザで初回案内、言語・配色の変更、記録の保存と再読み込みを試せます。テストは `page-dist/app` のファイルを読み、外部への通信を遮断します。最初に以下を実行してください。
 
