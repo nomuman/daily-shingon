@@ -11,6 +11,10 @@
   },
   "common": {
     "search": "Search",
+    "hideFilters": "Hide filters",
+    "filter": "Filter by topic",
+    "noResults": "No matches for these filters.",
+    "resetSearch": "Clear search and filters",
     "all": "All",
     "retry": "Try again",
     "back": "Back",
@@ -195,7 +199,6 @@
   "glossary": {
     "search": "Search terms (e.g., Sanmitsu)",
     "title": "Glossary",
-    "subtitle": "Look up unfamiliar terms quickly",
     "count": "{{total}} entries",
     "termNotFound": "Term not found: {{termId}}",
     "short": "Short description",

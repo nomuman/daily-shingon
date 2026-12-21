@@ -34,6 +34,7 @@ export default function CardPackListScreen() {
         }
         renderItem={({ item }) => (
           <Pressable
+            accessibilityRole="link"
             onPress={() => router.push(`/learn/cards/${item.packId}`)}
             style={({ pressed }) => [styles.cardPressable, pressed && styles.cardPressed]}
           >

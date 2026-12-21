@@ -40,6 +40,7 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+.serena/
 
 # generated native folders
 /ios

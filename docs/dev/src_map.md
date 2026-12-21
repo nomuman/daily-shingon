@@ -95,6 +95,7 @@
 - `src/lib/engagement.ts`: 継続度合いの算出
 - `src/lib/heatmap365.ts`: 年間ヒートマップ
 - `src/lib/history.ts`: 履歴ロジック
+- `src/lib/learningSearch.ts`: 用語とカードの検索（かな・全角半角の揺れと複数語に対応）
 - `src/lib/learnLog.ts`: 学び完了ログ
 - `src/lib/morningLog.ts`: 朝ログ
 - `src/lib/nightLog.ts`: 夜ログ

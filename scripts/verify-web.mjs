@@ -126,3 +126,27 @@ test('朝の解説と履歴の切り替えを開閉・選択状態から判別�
   assert.equal(await withNotes.getAttribute('aria-pressed'), 'true');
   assert.deepEqual(errors, []);
 });
+
+test('用語を半角カナで探し、該当しない分類を選んだら検索条件を解除できる', async (t) => {
+  const { page, text, errors } = await open(t);
+  await text(ja.common.skip).click();
+  await text(ja.learn.moreGlossary).click();
+  const field = page.getByRole('textbox', { name: ja.glossary.search });
+  await field.fill(' ｻﾝﾐﾂ ');
+  await text('三密').waitFor();
+  const filter = page.getByRole('button', { name: '分類で絞り込む' });
+  assert.equal(await filter.getAttribute('aria-expanded'), 'false');
+  await filter.press('Enter');
+  const closeFilters = page.getByRole('button', { name: ja.common.hideFilters });
+  assert.equal(await closeFilters.getAttribute('aria-expanded'), 'true');
+  const people = page.getByRole('button', { name: '人物・系譜' });
+  await people.click();
+  assert.equal(await people.getAttribute('aria-pressed'), 'true');
+  await text(ja.common.noResults).waitFor();
+  await page.getByRole('button', { name: ja.common.resetSearch }).press('Enter');
+  assert.equal(await field.inputValue(), '');
+  assert.equal(await people.getAttribute('aria-pressed'), 'false');
+  await text('密教（真言密教）').click();
+  await text(ja.glossary.definition).waitFor();
+  assert.deepEqual(errors, []);
+});

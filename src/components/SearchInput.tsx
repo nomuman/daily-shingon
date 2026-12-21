@@ -1,6 +1,7 @@
-import { StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
+import AppButton from './AppButton';
 import { useTheme, useThemedStyles } from '../ui/theme';
 
 type SearchInputProps = {
@@ -46,6 +47,7 @@ export default function SearchInput({
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        accessibilityLabel={resolvedPlaceholder}
         placeholder={resolvedPlaceholder}
         placeholderTextColor={theme.colors.inkMuted}
         autoCapitalize="none"
@@ -53,6 +55,17 @@ export default function SearchInput({
         clearButtonMode="while-editing"
         style={styles.input}
       />
+    </View>
+  );
+}
+
+export function NoSearchResults({ onReset }: { onReset: () => void }) {
+  const { t } = useTranslation('common');
+  const { theme } = useTheme();
+  return (
+    <View style={{ padding: theme.spacing.lg, gap: theme.spacing.md, alignItems: 'center' }}>
+      <Text style={{ ...theme.font.body, color: theme.colors.ink }}>{t('common.noResults')}</Text>
+      <AppButton variant="outline" label={t('common.resetSearch')} onPress={onReset} />
     </View>
   );
 }
