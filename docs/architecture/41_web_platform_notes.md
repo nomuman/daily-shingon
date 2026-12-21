@@ -1,69 +1,15 @@
-# Web対応メモ（iOS / Android / Web 共通設計の“差分”）
+# Web版とGitHub Pages
 
-このアーキテクチャは iOS/Android/Web を同一のバックエンド（Supabase Auth + Postgres + RLS）で成立させる。
-差分が出るのは主に「ローカル永続化」「認証リダイレクト/セッション保存」「通知」。
+[サイトの準備](../../scripts/prepare-pages.mjs)で日英の紹介・問い合わせ・プライバシーの6ページと共有素材を `page-dist/` にコピーします。続いて Expo が `page-dist/app/` を出力します。出力先に別のファイルが残っている場合は停止するので、再作成時は前回のフォルダを退避してください。
 
-## 1. ローカル永続化（Offline-first）のWeb差分
+```sh
+npm run test:pages
+npm run build:pages
+```
 
-### 結論
+- 配置先は [app.json](../../app.json) の `experiments.baseUrl` で決まります。ドメイン直下で確認すると、画像やスクリプトのパスが合いません。
+- 確認メールの戻り先は `/daily-shingon/app/auth/callback` です。配信先で拡張子なしのURLから `auth/callback.html` が開けることも確認してください。
+- ブラウザはサイトのオリジン単位でデータを保管します。共通のホスト名に複数のアプリを置くと、パスを変えてもブラウザの保存領域は共有されます。同期を有効にする前に、同じオリジンで配信する他のコードと、専用ドメインの必要性を確認してください。
+- Web版では朝と夜の通知を予約しません。端末内にだけある記録は、ブラウザのサイトデータを消すと失われます。
 
-- **Mobile（iOS/Android）:** `expo-sqlite` を第一候補
-- **Web:** `expo-sqlite` は **Web support が alpha** で、WASM と `SharedArrayBuffer` 設定が必要。安定性要件が高い場合は **IndexedDB** か **SQLite WASM（OPFS）** を検討する。 :contentReference[oaicite:0]{index=0}
-
-### Webで expo-sqlite を使う場合の要点
-
-- Expo公式: Web support は alpha（不安定な可能性あり）
-- Web用には Metro の wasm 対応設定が必要
-- `SharedArrayBuffer` を使うために HTTP header（cross-origin isolation）が必要 :contentReference[oaicite:1]{index=1}
-
-### 代替案（推奨度順）
-
-A) IndexedDB（最も現実的）
-
-- 実装は増えるが、Webの互換性が高い
-- Sync Engine はそのまま、LocalStore 実装だけ差し替える
-
-B) SQLite WASM + OPFS（高速・ただしブラウザ要件）
-
-- Chrome などの OPFS（Origin Private File System）で永続化できる選択肢がある :contentReference[oaicite:2]{index=2}
-- ただしブラウザ差・ヘッダ要件・Worker構成など、実装/運用コストが上がる
-
-## 2. Auth（PKCE）とリダイレクトのWeb差分
-
-### 共通の前提（iOS/Android/Web）
-
-- Supabase Auth は **PKCE flow** が標準的（モバイル/SPAでも基本はPKCE） :contentReference[oaicite:3]{index=3}
-
-### Web（SPA）の基本
-
-- OAuthログインでは `redirectTo` を指定し、**Redirect Allow List** に登録する必要がある :contentReference[oaicite:4]{index=4}
-- リダイレクトで `code` が返り、`exchangeCodeForSession` でセッションに交換する（PKCE） :contentReference[oaicite:5]{index=5}
-
-### よくある落とし穴（運用）
-
-- 許可済みURL/環境変数の不整合で localhost に飛ぶ等が起こりうるため、環境（dev/stg/prd）ごとの Allow List を明確に分ける :contentReference[oaicite:6]{index=6}
-
-## 3. セッション保存（Storage）のWeb差分
-
-- Web: localStorage などブラウザ標準ストレージを使える
-- React Native: localStorage が無いので、Supabase側のガイドに従い RN用のストレージを指定する（指定しないと localStorage エラーになりがち） :contentReference[oaicite:7]{index=7}
-
-## 4. 通知のWeb差分
-
-- iOS/Android: Expo Notifications でローカル通知 →（必要なら）リモート通知へ拡張
-- Web: Service Worker と通知権限の設計が別物で、初期コストが高い
-  - MVPでは **Webは通知なし** でも設計破綻しないよう、`NotificationProvider` を差し替え可能にする
-
-## 5. 推奨インターフェース分離（重要）
-
-共通ロジック（同期/ドメイン）からプラットフォーム差分を隔離する。
-
-- `LocalStore`
-  - mobile: SQLite
-  - web: IndexedDB（or SQLite wasm）
-- `AuthSessionStore`
-  - mobile: SecureStore/AsyncStorage（方針に沿って）
-  - web: localStorage
-- `NotificationProvider`
-  - mobile: expo-notifications
-  - web: no-op（MVP）/web-push（将来）
+配信が始まる条件は[ワークフロー一覧](../11_release_eas.md)を参照してください。

@@ -1,9 +1,3 @@
-/**
- * Purpose: Inline glossary term with expandable short explanation. / 目的: タップで短い解説が展開されるインライン用語コンポーネント。
- * Responsibilities: fetch glossary entry by termId and toggle explanation visibility. / 役割: termIdで用語を引き、解説の表示/非表示を切り替える。
- * Inputs: termId, display text (children string), optional textStyle. / 入力: termId、表示テキスト、任意のテキストスタイル。
- * Outputs: tappable label + expandable definition bubble. / 出力: タップ可能なラベル＋展開可能な定義バブル。
- */
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
@@ -32,6 +26,8 @@ export default function InlineTerm({ termId, children, textStyle }: Props) {
   return (
     <View style={styles.wrap}>
       <Pressable
+        accessibilityRole="button"
+        aria-expanded={expanded}
         onPress={() => setExpanded((v) => !v)}
         style={styles.row}
         hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -78,12 +74,12 @@ const createStyles = (theme: Theme) =>
     },
     bubbleText: {
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     reading: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
       marginTop: 4,
     },

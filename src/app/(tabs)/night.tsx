@@ -1,12 +1,3 @@
-/**
- * Purpose: Night reflection screen (repent / vow / dedicate + note). / 目的: 夜のしめ画面（懺悔/発願/回向＋メモ）。
- * Responsibilities: load day context, capture semantic night choices, and save/reset logs. / 役割: 当日文脈の読込、意味付きの夜選択取得、ログ保存/リセット。
- * Inputs: optional date param, program day info, saved night log, translations. / 入力: 任意の日付パラメータ、当日日数情報、保存済み夜ログ、翻訳文言。
- * Outputs: choice-based reflection UI and persistence actions. / 出力: 選択式の振り返りUIと保存アクション。
- * Dependencies: night log storage, curriculum content, Expo Router, i18n. / 依存: 夜ログストレージ、カリキュラム内容、Expo Router、i18n。
- * Side effects: reads/writes storage; navigation back to home. / 副作用: ストレージ読書き、ホームへの遷移。
- * Edge cases: legacy boolean-only logs keep completion state but lack detailed selections. / 例外: 旧booleanログは完了状態のみ保持し、詳細選択は欠ける。
- */
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -16,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -23,7 +15,8 @@ import {
 
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
-import AppButton from '../../components/AppButton';
+import AppButton, { selectionProps } from '../../components/AppButton';
+import DeleteEntryButton from '../../components/DeleteEntryButton';
 import { AppIcon } from '../../components/AppIcon';
 import BackButton from '../../components/BackButton';
 import InlineTerm from '../../components/InlineTerm';
@@ -32,9 +25,11 @@ import SurfaceCard from '../../components/SurfaceCard';
 import ErrorState from '../../components/ErrorState';
 import { getDayCard } from '../../content/curriculum30';
 import { useContentLang } from '../../content/useContentLang';
-import { saveEntry, softDeleteEntry } from '../../features/entries/saveEntry';
-import { parseISODateLocal, toISODateLocal } from '../../lib/date';
+import { activeAccount, requireActive } from '../../storage/account';
+import { isDayKey, parseISODateLocal, toISODateLocal } from '../../lib/date';
 import { clearNightLog, getNightLog, isNightComplete, setNightLog } from '../../lib/nightLog';
+import { savedAction } from '../../lib/actionChoices';
+import { getTodayActionSelection } from '../../lib/todayLog';
 import { getProgramDayInfo } from '../../lib/programDay';
 import type { EntryEko, EntryPick } from '../../storage/entryStore.types';
 import { useResponsiveLayout } from '../../ui/responsive';
@@ -61,7 +56,7 @@ const ChoiceChip = ({
   <Pressable
     onPress={onPress}
     accessibilityRole="button"
-    accessibilityState={{ selected }}
+    {...selectionProps(selected)}
     style={({ pressed }) => [
       styles.choiceChip,
       selected && styles.choiceChipSelected,
@@ -74,6 +69,8 @@ const ChoiceChip = ({
 
 export default function NightScreen() {
   const router = useRouter();
+  const [account] = useState(activeAccount);
+  const [saving, setSaving] = useState(false);
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -81,8 +78,15 @@ export default function NightScreen() {
   const contentLang = useContentLang();
   const { date } = useLocalSearchParams<{ date?: string }>();
 
-  const dateParam = useMemo(() => (date ? parseISODateLocal(date) : null), [date]);
-  const getTargetDate = useCallback(() => dateParam ?? new Date(), [dateParam]);
+  const dateParam = useMemo(
+    () => (date === undefined ? new Date() : isDayKey(date) ? parseISODateLocal(date) : null),
+    [date],
+  );
+  const [writeError, setWriteError] = useState<string | null>(null);
+  const getTargetDate = useCallback(() => {
+    if (!dateParam) throw new Error('Invalid entry date');
+    return dateParam;
+  }, [dateParam]);
 
   const [loading, setLoading] = useState(true);
   const [dayTitle, setDayTitle] = useState('');
@@ -92,11 +96,12 @@ export default function NightScreen() {
   const [ekou, setEkou] = useState<EntryEko>(null);
   const [legacySelectionMissing, setLegacySelectionMissing] = useState(false);
   const [note, setNote] = useState('');
+  const [syncNote, setSyncNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const triggerHaptic = () => {
     if (Platform.OS === 'web') return;
-    void Haptics.selectionAsync();
+    void Haptics.selectionAsync().catch(() => undefined);
   };
 
   const goBackOrHome = () => {
@@ -111,42 +116,52 @@ export default function NightScreen() {
     router.back();
   };
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const info = await getProgramDayInfo(getTargetDate());
-      const card = getDayCard(contentLang, info.dayNumber);
-      setDayTitle(card.title);
-      setNightQuestion(card.nightQuestion);
-
-      const saved = await getNightLog(getTargetDate());
-      if (saved) {
-        setSange(saved.sange ?? null);
-        setHotsugan(saved.hotsugan ?? null);
-        setEkou(saved.ekou ?? null);
-        setLegacySelectionMissing(
-          isNightComplete(saved) && (!saved.sange || !saved.hotsugan || !saved.ekou),
-        );
-        setNote(saved.note ?? '');
-      } else {
-        setSange(null);
-        setHotsugan(null);
-        setEkou(null);
-        setLegacySelectionMissing(false);
-        setNote('');
-      }
-    } catch (err) {
-      console.error('Failed to load night log.', err);
-      setError(t('errors.nightLoadFail'));
-    } finally {
-      setLoading(false);
-    }
-  }, [contentLang, getTargetDate, t]);
-
+  const [reload, setReload] = useState(0);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!dateParam) return;
+    let active = true;
+    const date = getTargetDate();
+    Promise.all([getProgramDayInfo(date), getNightLog(date), getTodayActionSelection(date)])
+      .then(([info, saved, selection]) => {
+        if (!active) return;
+        const card = getDayCard(contentLang, info.dayNumber);
+        setDayTitle(savedAction(card, selection)?.text ?? '');
+        setNightQuestion(card.nightQuestion);
+
+        if (saved) {
+          setSange(saved.sange ?? null);
+          setHotsugan(saved.hotsugan ?? null);
+          setEkou(saved.ekou ?? null);
+          setLegacySelectionMissing(
+            isNightComplete(saved) && (!saved.sange || !saved.hotsugan || !saved.ekou),
+          );
+          setNote(saved.note ?? '');
+          setSyncNote(saved.syncNote ?? false);
+        } else {
+          setSange(null);
+          setHotsugan(null);
+          setEkou(null);
+          setLegacySelectionMissing(false);
+          setNote('');
+          setSyncNote(false);
+        }
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError(t('errors.nightLoadFail'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [contentLang, dateParam, getTargetDate, t, reload]);
+
+  const retry = () => {
+    setLoading(true);
+    setReload((value) => value + 1);
+  };
 
   const complete = useMemo(() => {
     return isNightComplete({
@@ -162,6 +177,7 @@ export default function NightScreen() {
     });
   }, [dateParam, ekou, hotsugan, note, sange]);
 
+  if (!dateParam) return <ErrorState message={t('errors.invalidDate')} showBack />;
   if (loading) {
     return (
       <Screen edges={['top']}>
@@ -176,7 +192,7 @@ export default function NightScreen() {
   }
 
   if (error) {
-    return <ErrorState message={error} onRetry={load} showBack />;
+    return <ErrorState message={error} onRetry={retry} showBack />;
   }
 
   return (
@@ -187,183 +203,218 @@ export default function NightScreen() {
       >
         <ScrollView
           style={styles.screen}
-          contentContainerStyle={[styles.content, responsive.contentStyle]}
+          contentContainerStyle={[responsive.contentStyle, styles.content]}
         >
-        <BackButton />
-        <Text style={styles.title}>{t('night.title')}</Text>
+          <BackButton />
+          <Text accessibilityRole="header" style={styles.title}>
+            {t('night.title')}
+          </Text>
+          <Text style={styles.entryDate}>
+            {dateParam.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              weekday: 'short',
+            })}
+          </Text>
 
-        <SurfaceCard style={styles.card} elevated={false} variant="muted">
-          <Text style={styles.kicker}>{t('night.todayLearn')}</Text>
-          <Text style={styles.cardTitle}>{dayTitle}</Text>
+          <SurfaceCard style={styles.card} elevated={false} variant="muted">
+            {dayTitle ? (
+              <>
+                <Text style={styles.mutedText}>{t('home.todayAction')}</Text>
+                <Text style={styles.cardTitle}>{dayTitle}</Text>
+              </>
+            ) : null}
 
-          <Text style={styles.sectionTitle}>{t('night.nightQuestion')}</Text>
-          <Text style={styles.bodyText}>{nightQuestion}</Text>
+            <Text style={styles.sectionTitle}>{t('night.nightQuestion')}</Text>
+            <Text style={styles.bodyText}>{nightQuestion}</Text>
 
-          <View style={styles.statusRow}>
-            <Text style={styles.statusText}>
-              {t('common.statusWithValue', {
-                value: complete ? t('common.done') : t('common.incomplete'),
-              })}
+            <View style={styles.statusRow}>
+              <Text style={styles.statusText}>
+                {t('common.statusWithValue', {
+                  value: complete ? t('common.done') : t('common.incomplete'),
+                })}
+              </Text>
+              <AppIcon
+                name={complete ? 'check' : 'uncheck'}
+                size={16}
+                color={complete ? theme.colors.accentDark : theme.colors.inkMuted}
+              />
+            </View>
+
+            {legacySelectionMissing && (
+              <SurfaceCard style={styles.legacyCard} elevated={false} padding="sm">
+                <Text style={styles.legacyText}>{t('night.legacyNote')}</Text>
+              </SurfaceCard>
+            )}
+          </SurfaceCard>
+
+          <SurfaceCard style={styles.card}>
+            <Text style={styles.sectionTitle}>{t('night.stepsTitle')}</Text>
+
+            <View style={styles.stepBlock}>
+              <InlineTerm termId="practice.zange" textStyle={styles.fieldTitle}>
+                {t('night.steps.sange.title')}
+              </InlineTerm>
+              <Text style={styles.fieldPrompt}>{t('night.fields.sangePrompt')}</Text>
+              <View style={styles.choiceWrap}>
+                {sanmitsuChoices.map((choice) => (
+                  <ChoiceChip
+                    key={choice}
+                    label={t(`night.choices.${choice}`)}
+                    selected={sange === choice}
+                    onPress={() => {
+                      triggerHaptic();
+                      setSange((current) => (current === choice ? null : choice));
+                      setLegacySelectionMissing(false);
+                    }}
+                    styles={styles}
+                  />
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.stepBlock}>
+              <InlineTerm termId="practice.hotsugan" textStyle={styles.fieldTitle}>
+                {t('night.steps.hotsugan.title')}
+              </InlineTerm>
+              <Text style={styles.fieldPrompt}>{t('night.fields.hotsuganPrompt')}</Text>
+              <View style={styles.choiceWrap}>
+                {sanmitsuChoices.map((choice) => (
+                  <ChoiceChip
+                    key={choice}
+                    label={t(`night.choices.${choice}`)}
+                    selected={hotsugan === choice}
+                    onPress={() => {
+                      triggerHaptic();
+                      setHotsugan((current) => (current === choice ? null : choice));
+                      setLegacySelectionMissing(false);
+                    }}
+                    styles={styles}
+                  />
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.stepBlock}>
+              <InlineTerm termId="practice.ekou" textStyle={styles.fieldTitle}>
+                {t('night.steps.ekou.title')}
+              </InlineTerm>
+              <Text style={styles.fieldPrompt}>{t('night.fields.ekouPrompt')}</Text>
+              <View style={styles.choiceWrap}>
+                {ekoChoices.map((choice) => (
+                  <ChoiceChip
+                    key={choice}
+                    label={t(`night.choices.${choice}`)}
+                    selected={ekou === choice}
+                    onPress={() => {
+                      triggerHaptic();
+                      setEkou((current) => (current === choice ? null : choice));
+                      setLegacySelectionMissing(false);
+                    }}
+                    styles={styles}
+                  />
+                ))}
+              </View>
+            </View>
+          </SurfaceCard>
+
+          <SurfaceCard style={styles.card} elevated={false} variant="muted">
+            <Text style={styles.sectionTitle}>{t('night.noteTitle')}</Text>
+            {account.userId && (
+              <View style={styles.syncRow}>
+                <Text style={styles.syncLabel}>{t('night.syncNote')}</Text>
+                <Switch
+                  accessibilityLabel={t('night.syncNote')}
+                  value={syncNote}
+                  onValueChange={setSyncNote}
+                  disabled={saving}
+                />
+              </View>
+            )}
+            <Text style={styles.mutedText}>
+              {t(
+                !account.userId
+                  ? 'night.noteHint'
+                  : syncNote
+                    ? 'night.noteSynced'
+                    : 'night.noteLocal',
+              )}
             </Text>
-            <AppIcon
-              name={complete ? 'check' : 'uncheck'}
-              size={16}
-              color={complete ? theme.colors.accentDark : theme.colors.inkMuted}
+            <TextInput
+              accessibilityLabel={t('night.noteTitle')}
+              value={note}
+              editable={!saving}
+              onChangeText={setNote}
+              placeholder={t('night.notePlaceholder')}
+              placeholderTextColor={theme.colors.inkMuted}
+              multiline
+              style={styles.noteInput}
             />
-          </View>
+          </SurfaceCard>
 
-          {legacySelectionMissing && (
-            <SurfaceCard style={styles.legacyCard} elevated={false} variant="outlined" padding="sm">
-              <Text style={styles.legacyText}>{t('night.legacyNote')}</Text>
-            </SurfaceCard>
+          {writeError && (
+            <Text accessibilityRole="alert" style={styles.writeError}>
+              {writeError}
+            </Text>
           )}
-        </SurfaceCard>
+          <AppButton
+            label={t('night.saveButton')}
+            loading={saving}
+            variant="primary"
+            size="lg"
+            onPress={async () => {
+              if (saving) return;
+              setSaving(true);
+              setWriteError(null);
+              try {
+                const targetDate = getTargetDate();
+                await setNightLog(
+                  {
+                    sange,
+                    hotsugan,
+                    ekou,
+                    note,
+                    syncNote,
+                    date: targetDate,
+                  },
+                  account,
+                );
+                requireActive(account);
 
-        <SurfaceCard style={styles.card}>
-          <View style={styles.ritualBar} />
-          <Text style={styles.sectionTitle}>{t('night.stepsTitle')}</Text>
-
-          <View style={styles.stepBlock}>
-            <InlineTerm termId="practice.zange" textStyle={styles.fieldTitle}>
-              {t('night.steps.sange.title')}
-            </InlineTerm>
-            <Text style={styles.fieldPrompt}>{t('night.fields.sangePrompt')}</Text>
-            <View style={styles.choiceWrap}>
-              {sanmitsuChoices.map((choice) => (
-                <ChoiceChip
-                  key={choice}
-                  label={t(`night.choices.${choice}`)}
-                  selected={sange === choice}
-                  onPress={() => {
-                    triggerHaptic();
-                    setSange(choice);
-                    setLegacySelectionMissing(false);
-                  }}
-                  styles={styles}
-                />
-              ))}
-            </View>
-            <Text style={styles.mutedText}>{t('night.steps.sange.desc')}</Text>
-          </View>
-
-          <View style={styles.stepBlock}>
-            <InlineTerm termId="practice.hotsugan" textStyle={styles.fieldTitle}>
-              {t('night.steps.hotsugan.title')}
-            </InlineTerm>
-            <Text style={styles.fieldPrompt}>{t('night.fields.hotsuganPrompt')}</Text>
-            <View style={styles.choiceWrap}>
-              {sanmitsuChoices.map((choice) => (
-                <ChoiceChip
-                  key={choice}
-                  label={t(`night.choices.${choice}`)}
-                  selected={hotsugan === choice}
-                  onPress={() => {
-                    triggerHaptic();
-                    setHotsugan(choice);
-                    setLegacySelectionMissing(false);
-                  }}
-                  styles={styles}
-                />
-              ))}
-            </View>
-            <Text style={styles.mutedText}>{t('night.steps.hotsugan.desc')}</Text>
-          </View>
-
-          <View style={styles.stepBlock}>
-            <InlineTerm termId="practice.ekou" textStyle={styles.fieldTitle}>
-              {t('night.steps.ekou.title')}
-            </InlineTerm>
-            <Text style={styles.fieldPrompt}>{t('night.fields.ekouPrompt')}</Text>
-            <View style={styles.choiceWrap}>
-              {ekoChoices.map((choice) => (
-                <ChoiceChip
-                  key={choice}
-                  label={t(`night.choices.${choice}`)}
-                  selected={ekou === choice}
-                  onPress={() => {
-                    triggerHaptic();
-                    setEkou(choice);
-                    setLegacySelectionMissing(false);
-                  }}
-                  styles={styles}
-                />
-              ))}
-            </View>
-            <Text style={styles.mutedText}>{t('night.steps.ekou.desc')}</Text>
-          </View>
-        </SurfaceCard>
-
-        <SurfaceCard style={styles.card} elevated={false} variant="muted">
-          <Text style={styles.sectionTitle}>{t('night.noteTitle')}</Text>
-          <Text style={styles.mutedText}>{t('night.noteHint')}</Text>
-          <TextInput
-            value={note}
-            onChangeText={setNote}
-            placeholder={t('night.notePlaceholder')}
-            placeholderTextColor={theme.colors.inkMuted}
-            multiline
-            style={styles.noteInput}
+                goBackOrHome();
+              } catch {
+                if (account === activeAccount()) setWriteError(t('errors.saveFail'));
+              } finally {
+                setSaving(false);
+              }
+            }}
           />
-        </SurfaceCard>
 
-        <AppButton
-          label={t('night.saveButton')}
-          variant="primary"
-          size="lg"
-          onPress={async () => {
-            try {
-              const entryDate = toISODateLocal(getTargetDate());
-              const noteCiphertext = note.trim() ? note.trim() : null;
-              await setNightLog({
-                sange,
-                hotsugan,
-                ekou,
-                note,
-                date: getTargetDate(),
-              });
-              void saveEntry({
-                date: entryDate,
-                slot: 'night',
-                bodyDone: !!sange,
-                speechDone: !!hotsugan,
-                mindDone: !!ekou,
-                sange,
-                hatsugan: hotsugan,
-                eko: ekou,
-                noteCiphertext,
-                noteVersion: 1,
-              }).catch((err) => {
-                console.warn('Failed to sync night entry.', err);
-              });
-              goBackOrHome();
-            } catch (err) {
-              console.error('Failed to save night log.', err);
-              setError(t('errors.saveFail'));
-            }
-          }}
-        />
-
-        <AppButton
-          label={t('night.resetButton')}
-          variant="ghost"
-          onPress={async () => {
-            try {
-              const entryDate = toISODateLocal(getTargetDate());
-              await clearNightLog(getTargetDate());
-              setSange(null);
-              setHotsugan(null);
-              setEkou(null);
-              setLegacySelectionMissing(false);
-              setNote('');
-              void softDeleteEntry(entryDate, 'night').catch((err) => {
-                console.warn('Failed to sync night deletion.', err);
-              });
-            } catch (err) {
-              console.error('Failed to reset night log.', err);
-              setError(t('errors.updateFail'));
-            }
-          }}
-        />
+          <DeleteEntryButton
+            label={t('night.resetButton')}
+            detail={t('night.deletePrompt')}
+            disabled={saving}
+            onDelete={async () => {
+              if (saving) return;
+              setSaving(true);
+              setWriteError(null);
+              try {
+                const targetDate = getTargetDate();
+                await clearNightLog(targetDate, account);
+                setSange(null);
+                setHotsugan(null);
+                setEkou(null);
+                setLegacySelectionMissing(false);
+                setNote('');
+                setSyncNote(false);
+              } catch {
+                if (account === activeAccount()) setWriteError(t('errors.updateFail'));
+              } finally {
+                setSaving(false);
+              }
+            }}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
@@ -372,11 +423,24 @@ export default function NightScreen() {
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
+    entryDate: {
+      ...theme.font.bodyMedium,
+      fontSize: 15,
+      color: theme.colors.inkMuted,
+      marginTop: -6,
+    },
+    writeError: {
+      color: theme.colors.danger,
+      ...theme.font.bodyBold,
+      fontSize: 15,
+      lineHeight: 22,
+    },
     screen: {
       flex: 1,
       backgroundColor: 'transparent',
     },
     content: {
+      maxWidth: 720,
       padding: theme.spacing.lg,
       paddingBottom: 74,
       gap: theme.spacing.md,
@@ -394,16 +458,16 @@ const createStyles = (theme: Theme) =>
       justifyContent: 'center',
     },
     title: {
-      fontSize: 20,
-      fontFamily: theme.font.display,
+      fontSize: 24,
+      ...theme.font.displayBold,
       color: theme.colors.ink,
       letterSpacing: 0.4,
-      lineHeight: 28,
+      lineHeight: 34,
     },
     kicker: {
       fontSize: 12,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     card: {
       borderRadius: theme.radius.lg,
@@ -414,43 +478,43 @@ const createStyles = (theme: Theme) =>
     },
     legacyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     cardTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       lineHeight: 22,
     },
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     fieldTitle: {
       fontSize: 15,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     fieldPrompt: {
       color: theme.colors.ink,
       lineHeight: 22,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     bodyText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     mutedText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     statusText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     statusRow: {
       marginTop: 6,
@@ -468,6 +532,7 @@ const createStyles = (theme: Theme) =>
       gap: theme.spacing.xs,
     },
     choiceChip: {
+      minWidth: 44,
       minHeight: 44,
       paddingHorizontal: 12,
       paddingVertical: 10,
@@ -488,18 +553,13 @@ const createStyles = (theme: Theme) =>
     },
     choiceText: {
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
     },
     choiceTextSelected: {
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
-    ritualBar: {
-      height: 3,
-      width: 56,
-      borderRadius: 999,
-      backgroundColor: theme.colors.accentSoft,
-      alignSelf: 'flex-start',
-    },
+    syncRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
+    syncLabel: { flex: 1, color: theme.colors.ink, ...theme.font.body },
     noteInput: {
       minHeight: 90,
       borderWidth: 1,
@@ -509,6 +569,6 @@ const createStyles = (theme: Theme) =>
       textAlignVertical: 'top',
       backgroundColor: theme.colors.surfaceMuted,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
   });

@@ -1,314 +1,282 @@
-/**
- * Purpose: History screen with a 365-day contribution heatmap and legend. / 目的: 365日ヒートマップと凡例の履歴画面。
- * Responsibilities: load heatmap values, render chart, handle day navigation, and show tooltips. / 役割: ヒートマップ読込、描画、日別遷移、ツールチップ表示。
- * Inputs: stored history data, theme tokens, translations. / 入力: 保存履歴データ、テーマトークン、翻訳文言。
- * Outputs: chart UI + navigation to per-day detail. / 出力: チャートUIと日別詳細への遷移。
- * Dependencies: react-native-chart-kit, heatmap data loader, Expo Router, i18n. / 依存: react-native-chart-kit、ヒートマップローダー、Expo Router、i18n。
- * Side effects: data load from storage; navigation on day press. / 副作用: ストレージ読込、日付タップで遷移。
- * Edge cases: empty data, invalid tooltip data, screen width changes. / 例外: データなし、ツールチップ不正、画面幅変化。
- */
-import { useFocusEffect } from '@react-navigation/native';
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ContributionGraph } from 'react-native-chart-kit';
+import { useFocusEffect, useRouter } from 'expo-router';
+import type { TFunction } from 'i18next';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 import BackButton from '../components/BackButton';
 import ErrorState from '../components/ErrorState';
 import Screen from '../components/Screen';
-import SurfaceCard from '../components/SurfaceCard';
-import { toISODateLocal } from '../lib/date';
-import { getHeatmap365Values, type HeatmapValue } from '../lib/heatmap365';
-import { getLastNDaysStatus, type DailyStatus } from '../lib/history';
+import AppButton, { selectionProps } from '../components/AppButton';
+import { AppIcon } from '../components/AppIcon';
+import { parseISODateLocal } from '../lib/date';
+import { chartValue, getLastNDaysStatusBatched, monthGrid, yearSummary } from '../lib/heatmap365';
+import { type DailyStatus } from '../lib/history';
 import { useResponsiveLayout } from '../ui/responsive';
 import { useTheme, useThemedStyles, type Theme } from '../ui/theme';
 
-// Layout constants for the contribution graph. / ヒートマップレイアウト定数。
-const chartDays = 365;
-const chartSquareSize = 12;
-const chartGutterSize = 2;
-const chartPaddingLeft = 32;
-const chartDaysInWeek = 7;
-const chartMonthLabelGutter = 8;
-const chartSquareRadius = 3;
-const chartHeight =
-  chartDaysInWeek * (chartSquareSize + chartGutterSize) +
-  (chartSquareSize + chartMonthLabelGutter - chartGutterSize) +
-  36;
-
-// Compute required graph width so all weeks fit without clipping. / 週表示が欠けない幅を算出。
-const getContributionGraphWidth = (endDate: Date) => {
-  const startDate = new Date(endDate);
-  startDate.setDate(endDate.getDate() - (chartDays - 1));
-  const startEmptyDays = startDate.getDay();
-  const endEmptyDays = 6 - endDate.getDay();
-  const weekCount = Math.ceil((chartDays + startEmptyDays + endEmptyDays) / 7);
-  const squareSizeWithGutter = chartSquareSize + chartGutterSize;
-  return chartPaddingLeft + weekCount * squareSizeWithGutter - chartGutterSize;
-};
-
-// Map practice count to human-friendly label. / 実践回数をラベル化。
-const labelForCount = (
-  t: (key: string, options?: Record<string, unknown>) => string,
-  count: number,
-) => {
+const labelForCount = (t: TFunction<'common'>, count: number) => {
   if (count >= 3) return t('history.count3');
   if (count === 2) return t('history.count2');
   if (count === 1) return t('history.count1');
   return t('common.none');
 };
 
-// Normalize date input into a label for tooltips. / ツールチップ用の日付表記へ正規化。
-const formatDateLabel = (t: (key: string) => string, date: string | Date | null | undefined) => {
-  if (!date) return t('common.unknownDate');
-  if (date instanceof Date) return toISODateLocal(date);
-  if (typeof date === 'string') return date;
-  return t('common.unknownDate');
-};
-
-// Build tooltip string for chart accessibility + long-press. / アクセシビリティと長押し用のツールチップ文言。
-const buildTooltipLabel = (
-  t: (key: string, options?: Record<string, unknown>) => string,
-  value: unknown,
-) => {
-  if (!value || typeof value !== 'object') return t('history.tooltipUnknown');
-  const raw = value as { date?: string | Date; count?: number; value?: number };
-  const count =
-    typeof raw.count === 'number' ? raw.count : typeof raw.value === 'number' ? raw.value : 0;
-  const dateLabel = formatDateLabel(t, raw.date);
-  return t('history.tooltipLabel', { date: dateLabel, status: labelForCount(t, count) });
-};
-
-// Match chart colors to legend steps. / 凡例の色段階に合わせる。
-const resolveHeatmapColor = (theme: Theme, opacity = 1) => {
-  if (opacity <= 0.2) return theme.colors.border;
-  if (opacity < 0.6) return `${theme.colors.accent}55`;
-  if (opacity < 0.85) return `${theme.colors.accent}99`;
-  return theme.colors.accent;
-};
-
-// Shared entrance animation for sections. / セクション共通の登場アニメーション。
-const entranceStyle = (anim: Animated.Value) => ({
-  opacity: anim,
-  transform: [
-    {
-      translateY: anim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [14, 0],
-      }),
-    },
-  ],
-});
-
 export default function HistoryScreen() {
   const router = useRouter();
-  const { t } = useTranslation('common');
-  const { width } = useWindowDimensions();
+  const { t, i18n } = useTranslation('common');
+  const locale = i18n.language.startsWith('ja') ? 'ja-JP' : 'en-US';
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const responsive = useResponsiveLayout();
+  const { width, contentStyle } = useResponsiveLayout();
+  const [days, setDays] = useState<DailyStatus[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [mode, setMode] = useState<'month' | 'notes' | 'year'>('month');
 
-  const [values, setValues] = useState<HeatmapValue[]>([]);
-  const [recent, setRecent] = useState<DailyStatus[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [tooltipLabel, setTooltipLabel] = useState<string | null>(null);
-  const endDate = new Date();
-  const containerWidth = Math.min(width, responsive.maxWidth ?? width);
-  const graphWidth = Math.max(
-    containerWidth - theme.spacing.lg * 2,
-    getContributionGraphWidth(endDate),
-  );
-
-  const headerAnim = useRef(new Animated.Value(0)).current;
-  const graphAnim = useRef(new Animated.Value(0)).current;
-  const legendAnim = useRef(new Animated.Value(0)).current;
-  const scrollRef = useRef<ScrollView>(null);
-  const scrollOffset = useRef(0);
-  const pendingRestore = useRef(false);
-
-  // Load heatmap values when focused or refreshed. / フォーカス時・更新時に値を読込。
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [v, r] = await Promise.all([getHeatmap365Values(), getLastNDaysStatus(7)]);
-      setValues(v);
-      setRecent(r);
-    } catch {
-      setError(t('errors.historyLoadFail'));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
-  const recentSummary = useMemo(() => {
-    return recent.reduce(
-      (acc, item) => ({
-        morning: acc.morning + (item.morningDone ? 1 : 0),
-        learn: acc.learn + (item.learnDone ? 1 : 0),
-        night: acc.night + (item.nightDone ? 1 : 0),
-      }),
-      { morning: 0, learn: 0, night: 0 },
-    );
-  }, [recent]);
-
-  // Refresh on focus to reflect recent changes. / フォーカス時に最新状態へ更新。
   useFocusEffect(
     useCallback(() => {
-      pendingRestore.current = true;
-      void refresh();
-    }, [refresh]),
+      if (failed) return;
+      let mounted = true;
+      void getLastNDaysStatusBatched(365, 60)
+        .then((rows) => {
+          if (mounted) setDays(rows);
+        })
+        .catch(() => {
+          if (mounted) setFailed(true);
+        });
+      return () => {
+        mounted = false;
+      };
+    }, [failed]),
   );
 
-  // Stagger in header/graph/legend visuals. / ヘッダー・グラフ・凡例を順次表示。
-  useEffect(() => {
-    const anim = Animated.stagger(140, [
-      Animated.timing(headerAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.timing(graphAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.timing(legendAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-    ]);
-    anim.start();
-    return () => anim.stop();
-  }, [graphAnim, headerAnim, legendAnim]);
+  if (failed)
+    return (
+      <ErrorState
+        message={t('errors.historyLoadFail')}
+        onRetry={() => {
+          setFailed(false);
+        }}
+        showBack
+      />
+    );
+  if (!days.length)
+    return (
+      <Screen>
+        <ActivityIndicator style={styles.loading} color={theme.colors.accentDark} />
+      </Screen>
+    );
 
-  useEffect(() => {
-    if (loading || !pendingRestore.current) return;
-    pendingRestore.current = false;
-    if (scrollOffset.current <= 0) return;
-    requestAnimationFrame(() => {
-      scrollRef.current?.scrollTo({ y: scrollOffset.current, animated: false });
+  const { months, daysSaved } = yearSummary(days);
+  const month = months[Math.min(index, months.length - 1)].month;
+  const grid = monthGrid(days, month);
+  const notes = days.filter((day) => day.nightHasNote);
+  const recent = days.slice(0, 7);
+  const openDay = (date: string) => router.push({ pathname: '/day/[date]', params: { date } });
+  const monthLabel = parseISODateLocal(month + '-01').toLocaleDateString(locale, {
+    month: 'long',
+    year: 'numeric',
+  });
+  const labelOf = (iso: string) =>
+    parseISODateLocal(iso).toLocaleDateString(locale, {
+      month: 'short',
+      day: 'numeric',
+      weekday: 'short',
+      year: 'numeric',
     });
-  }, [loading]);
-
-  if (error) {
-    return <ErrorState message={error} onRetry={refresh} showBack />;
-  }
+  const color = [styles.none, styles.logged, styles.both, styles.withNote];
 
   return (
-    <Screen edges={['top', 'bottom']}>
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={[styles.content, responsive.contentStyle]}
-        ref={scrollRef}
-        onScroll={(event) => {
-          scrollOffset.current = event.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={16}
-      >
+    <Screen>
+      <ScrollView contentContainerStyle={[contentStyle, styles.page]}>
         <BackButton />
-        <Animated.View style={entranceStyle(headerAnim)}>
-          <SurfaceCard style={styles.headerCard}>
-            <View style={styles.headerRow}>
-              <Text style={styles.headerTitle}>{t('history.title')}</Text>
-            </View>
-            <Text style={styles.headerBody}>{t('history.headerBody')}</Text>
-          </SurfaceCard>
-        </Animated.View>
+        <Text accessibilityRole="header" style={styles.title}>
+          {t('history.title')}
+        </Text>
+        <Text style={styles.caption}>{t('history.headerBody')}</Text>
+        <View style={styles.tabs}>
+          {(['month', 'notes', 'year'] as const).map((key) => (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              {...selectionProps(key === mode)}
+              onPress={() => setMode(key)}
+              style={({ pressed }) => [
+                styles.tab,
+                mode === key && styles.selected,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={[styles.tabLabel, mode === key && styles.selectedText]}>
+                {t(`history.${key}`)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
-        <Animated.View style={entranceStyle(headerAnim)}>
-          <SurfaceCard style={styles.summaryCard} elevated={false} variant="muted">
-            <Text style={styles.summaryTitle}>{t('history.weekTitle')}</Text>
-            <Text style={styles.summaryBody}>{t('history.weekBody')}</Text>
-            <View style={styles.summaryRow}>
-              <View style={styles.summaryItem}>
-                <Text style={styles.summaryValue}>{recentSummary.morning}</Text>
-                <Text style={styles.summaryLabel}>{t('history.weekMorning')}</Text>
-              </View>
-              <View style={styles.summaryItem}>
-                <Text style={styles.summaryValue}>{recentSummary.learn}</Text>
-                <Text style={styles.summaryLabel}>{t('history.weekLearn')}</Text>
-              </View>
-              <View style={styles.summaryItem}>
-                <Text style={styles.summaryValue}>{recentSummary.night}</Text>
-                <Text style={styles.summaryLabel}>{t('history.weekNight')}</Text>
-              </View>
+        {mode === 'month' && (
+          <>
+            <View style={styles.nav}>
+              <AppButton
+                size="sm"
+                variant="link"
+                label={t('history.previous')}
+                onPress={() => setIndex((i) => Math.min(i + 1, months.length - 1))}
+                disabled={index >= months.length - 1}
+              />
+              <Text accessibilityLiveRegion="polite" style={styles.monthLabel}>
+                {monthLabel}
+              </Text>
+              <AppButton
+                size="sm"
+                variant="link"
+                label={t('history.next')}
+                onPress={() => setIndex((i) => Math.max(i - 1, 0))}
+                disabled={index === 0}
+              />
             </View>
-          </SurfaceCard>
-        </Animated.View>
-
-        <Animated.View style={entranceStyle(graphAnim)}>
-          <SurfaceCard style={styles.graphCard} padding="md">
-            {loading ? (
-              <Text style={styles.loadingText}>{t('common.loading')}</Text>
-            ) : (
-              <ScrollView
-                horizontal
-                contentContainerStyle={styles.graphScrollContent}
-                showsHorizontalScrollIndicator={false}
-              >
-                <ContributionGraph
-                  values={values}
-                  endDate={endDate}
-                  numDays={chartDays}
-                  width={graphWidth}
-                  height={chartHeight}
-                  gutterSize={chartGutterSize}
-                  squareSize={chartSquareSize}
-                  showMonthLabels
-                  // Navigate to day detail only when a date is available. / 日付がある場合のみ詳細へ遷移。
-                  onDayPress={(item: { date?: string | Date; count?: number }) => {
-                    if (!item?.date) return;
-                    const dateLabel =
-                      item.date instanceof Date ? toISODateLocal(item.date) : item.date;
-                    router.push(`/day/${dateLabel}`);
-                  }}
-                  titleForValue={(value) => buildTooltipLabel(t, value)}
-                  chartConfig={{
-                    backgroundGradientFrom: theme.colors.surface,
-                    backgroundGradientTo: theme.colors.surface,
-                    backgroundGradientFromOpacity: 0,
-                    backgroundGradientToOpacity: 0,
-                    decimalPlaces: 0,
-                    color: (opacity = 1) => resolveHeatmapColor(theme, opacity),
-                    labelColor: () => theme.colors.inkMuted,
-                  }}
-                  // Enable accessibility label + long-press tooltip. / アクセシビリティと長押しツールチップを設定。
-                  tooltipDataAttrs={(value) => ({
-                    accessibilityLabel: buildTooltipLabel(t, value),
-                    onLongPress: () => setTooltipLabel(buildTooltipLabel(t, value)),
-                    delayLongPress: 150,
-                    rx: chartSquareRadius,
-                    ry: chartSquareRadius,
+            <View style={styles.week}>
+              {Array.from({ length: 7 }, (_, i) => (
+                <Text key={i} style={styles.weekday}>
+                  {new Date(2025, 0, 5 + i).toLocaleDateString(locale, {
+                    weekday: width < 500 ? 'narrow' : 'short',
                   })}
+                </Text>
+              ))}
+            </View>
+            {Array.from({ length: grid.length / 7 }, (_, row) => (
+              <View key={row} style={styles.week}>
+                {grid.slice(row * 7, row * 7 + 7).map((day, i) => {
+                  if (!day) return <View key={i} style={styles.blank} />;
+                  const { count } = chartValue(day);
+                  const today = days[0].dateISO === day.dateISO;
+                  return (
+                    <Pressable
+                      key={day.dateISO}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${labelOf(day.dateISO)}, ${labelForCount(t, count)}${day.nightHasNote ? ', ' + t('home.savedNote') : ''}`}
+                      onPress={() => openDay(day.dateISO)}
+                      style={({ pressed }) => [
+                        styles.day,
+                        today && styles.today,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={[styles.dateNumber, today && styles.todayText]}>
+                        {Number(day.dateISO.slice(-2))}
+                      </Text>
+                      <View style={styles.dotRow}>
+                        <View style={[styles.dot, color[count]]} />
+                        {day.nightHasNote && (
+                          <AppIcon name="memo" size={13} color={theme.colors.ink} />
+                        )}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
+            <View style={styles.nav}>
+              <Text style={[styles.caption, styles.grow]}>{t('history.legendNote')}</Text>
+              {index > 0 && (
+                <AppButton
+                  variant="link"
+                  label={t('history.current')}
+                  onPress={() => setIndex(0)}
                 />
-              </ScrollView>
-            )}
-          </SurfaceCard>
-        </Animated.View>
+              )}
+            </View>
+          </>
+        )}
+        {mode === 'notes' && (
+          <View>
+            {!notes.length && <Text style={styles.caption}>{t('history.noNotes')}</Text>}
+            {notes.map((day) => (
+              <Pressable
+                key={day.dateISO}
+                accessibilityRole="button"
+                onPress={() => openDay(day.dateISO)}
+                style={({ pressed }) => [styles.note, pressed && styles.pressed]}
+              >
+                <AppIcon name="memo" color={theme.colors.accentDark} size={18} />
+                <Text style={[styles.body, styles.grow]}>{labelOf(day.dateISO)}</Text>
+                <AppIcon name="arrow-forward" size={18} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {mode === 'year' && (
+          <View>
+            <Text style={styles.monthLabel}>{t('history.recordedDays', { days: daysSaved })}</Text>
+            <Text style={[styles.caption, styles.yearHint]}>{t('history.yearHint')}</Text>
+            {months.map((row, i) => {
+              const first = parseISODateLocal(row.month + '-01');
+              const monthText = first.toLocaleDateString(locale, { month: 'short' });
+              const monthName = first.toLocaleDateString(locale, {
+                month: 'long',
+                year: 'numeric',
+              });
+              const count = t('history.days', { days: row.daysSaved });
+              return (
+                <View key={row.month}>
+                  {(i === 0 || row.month.slice(0, 4) !== months[i - 1].month.slice(0, 4)) && (
+                    <Text style={styles.yearLabel} accessibilityRole="header">
+                      {first.toLocaleDateString(locale, { year: 'numeric' })}
+                    </Text>
+                  )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={monthName + ', ' + count}
+                    onPress={() => {
+                      setIndex(i);
+                      setMode('month');
+                    }}
+                    style={({ pressed }) => [styles.yearRow, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.body}>{monthText}</Text>
+                    <View style={styles.track}>
+                      {row.values.map((level, d) => (
+                        <View key={d} style={[styles.bar, level !== null && color[level]]} />
+                      ))}
+                    </View>
+                    <Text style={styles.caption}>{count}</Text>
+                    <AppIcon name="arrow-forward" size={15} />
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        )}
 
-        <Animated.View style={[styles.metaStack, entranceStyle(legendAnim)]}>
-          {tooltipLabel ? (
-            <SurfaceCard style={styles.tooltipCard} padding="sm" elevated={false} variant="muted">
-              <Text style={styles.tooltipLabel}>{t('history.tooltipTitle')}</Text>
-              <Text style={styles.tooltipValue}>{tooltipLabel}</Text>
-            </SurfaceCard>
-          ) : (
-            <Text style={styles.helperText}>{t('history.tooltipHint')}</Text>
-          )}
-
-          <SurfaceCard style={styles.legendCard} padding="md" elevated={false} variant="outlined">
-            <Text style={styles.legendTitle}>{t('history.legendTitle')}</Text>
-            <View style={styles.legendRow}>
-              <View style={[styles.legendSwatch, styles.legendSwatch0]} />
-              <Text style={styles.legendText}>{t('history.legend0')}</Text>
+        {mode !== 'notes' && (
+          <View style={styles.legend}>
+            {color.map((swatch, i) => (
+              <View style={styles.key} key={i}>
+                <View style={[styles.dot, swatch]} />
+                <Text style={styles.caption}>{t(`history.legend${i}`)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {mode !== 'notes' && (
+          <View style={styles.summary}>
+            <Text accessibilityRole="header" style={styles.subtitle}>
+              {t('history.weekTitle')}
+            </Text>
+            <Text style={styles.caption}>{t('history.weekBody')}</Text>
+            <View style={styles.week}>
+              {(['morning', 'learn', 'night'] as const).map((slot) => (
+                <View key={slot} style={styles.total}>
+                  <Text style={styles.caption}>{t(`nav.${slot}`)}</Text>
+                  <Text style={styles.body}>
+                    {recent.filter((day) => day[`${slot}Done` as const]).length} / 7
+                  </Text>
+                </View>
+              ))}
             </View>
-            <View style={styles.legendRow}>
-              <View style={[styles.legendSwatch, styles.legendSwatch1]} />
-              <Text style={styles.legendText}>{t('history.legend1')}</Text>
-            </View>
-            <View style={styles.legendRow}>
-              <View style={[styles.legendSwatch, styles.legendSwatch2]} />
-              <Text style={styles.legendText}>{t('history.legend2')}</Text>
-            </View>
-            <View style={styles.legendRow}>
-              <View style={[styles.legendSwatch, styles.legendSwatch3]} />
-              <Text style={styles.legendText}>{t('history.legend3')}</Text>
-            </View>
-            <Text style={styles.legendNote}>{t('history.legendNote')}</Text>
-          </SurfaceCard>
-        </Animated.View>
+          </View>
+        )}
       </ScrollView>
     </Screen>
   );
@@ -316,140 +284,120 @@ export default function HistoryScreen() {
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: 'transparent',
-    },
-    content: {
-      padding: theme.spacing.lg,
-      paddingBottom: 74,
-      gap: theme.spacing.md,
-    },
-    headerCard: {
-      borderRadius: theme.radius.xl,
-      gap: theme.spacing.sm,
-    },
-    headerRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
-    headerTitle: {
-      fontSize: 22,
-      fontFamily: theme.font.display,
+    page: { paddingHorizontal: 16, paddingVertical: 14, paddingBottom: 56, maxWidth: 760 },
+    title: {
+      ...theme.font.displayBold,
+      fontSize: 26,
       color: theme.colors.ink,
-      letterSpacing: 0.4,
-      lineHeight: 28,
+      marginBottom: 8,
     },
-    headerBody: {
+    loading: { flex: 1 },
+    body: {
+      ...theme.font.bodyMedium,
+      color: theme.colors.ink,
+      fontSize: 16,
+      lineHeight: 24,
+    },
+    caption: {
+      ...theme.font.body,
       color: theme.colors.inkMuted,
+      fontSize: 14,
       lineHeight: 22,
-      fontFamily: theme.font.body,
+      flexShrink: 1,
     },
-    summaryCard: {
-      gap: theme.spacing.sm,
-    },
-    summaryTitle: {
-      color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
-    },
-    summaryBody: {
-      color: theme.colors.inkMuted,
-      lineHeight: 20,
-      fontFamily: theme.font.body,
-    },
-    summaryRow: {
-      flexDirection: 'row',
-      gap: theme.spacing.sm,
-    },
-    summaryItem: {
-      flex: 1,
-      paddingVertical: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.sm,
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.surface,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      gap: 4,
-    },
-    summaryValue: {
-      color: theme.colors.ink,
-      fontFamily: theme.font.display,
-      fontSize: 24,
-      lineHeight: 28,
-    },
-    summaryLabel: {
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-      fontSize: 12,
-    },
-    graphCard: {
-    },
-    graphScrollContent: {
-      paddingHorizontal: 12,
+    tabs: { flexDirection: 'row', marginVertical: 19, gap: 5, flexWrap: 'wrap' },
+    tab: {
       flexGrow: 1,
+      minHeight: 46,
       justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 11,
+      paddingVertical: 8,
+      borderRadius: 10,
+      backgroundColor: theme.colors.surfaceMuted,
     },
-    loadingText: {
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-    },
-    metaStack: {
-      gap: theme.spacing.sm,
-    },
-    tooltipCard: {
-    },
-    tooltipLabel: {
-      fontSize: 11,
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-    },
-    tooltipValue: {
-      color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
-    },
-    helperText: {
-      fontSize: 12,
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-    },
-    legendCard: {
-      gap: theme.spacing.xs,
-    },
-    legendTitle: {
-      color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
-    },
-    legendRow: {
+    tabLabel: { ...theme.font.bodyBold, color: theme.colors.ink, fontSize: 15 },
+    selected: { backgroundColor: theme.colors.ink },
+    selectedText: { color: theme.colors.surface },
+    pressed: { opacity: 0.7 },
+    nav: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'space-between',
       gap: 8,
+      flexWrap: 'wrap',
+      marginVertical: 7,
     },
-    legendSwatch: {
-      width: 12,
-      height: 12,
-      borderRadius: 3,
-    },
-    legendSwatch0: {
-      backgroundColor: theme.colors.border,
-    },
-    legendSwatch1: {
-      backgroundColor: `${theme.colors.accent}55`,
-    },
-    legendSwatch2: {
-      backgroundColor: `${theme.colors.accent}99`,
-    },
-    legendSwatch3: {
-      backgroundColor: theme.colors.accent,
-    },
-    legendText: {
+    monthLabel: { ...theme.font.bodyBold, fontSize: 18, color: theme.colors.ink },
+    week: { flexDirection: 'row', alignItems: 'stretch' },
+    weekday: {
+      flex: 1,
+      textAlign: 'center',
+      ...theme.font.bodyMedium,
+      fontSize: 14,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      paddingVertical: 8,
     },
-    legendNote: {
-      fontSize: 12,
-      color: theme.colors.inkMuted,
-      marginTop: 4,
-      fontFamily: theme.font.body,
+    blank: { flex: 1 },
+    day: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 54,
+      gap: 3,
+      borderRadius: 10,
+      paddingVertical: 4,
     },
+    dateNumber: {
+      fontVariant: ['tabular-nums'],
+      fontSize: 17,
+      ...theme.font.bodyMedium,
+      color: theme.colors.ink,
+    },
+    today: { backgroundColor: theme.colors.accentSoft },
+    todayText: { ...theme.font.bodyBold, color: theme.colors.accentDark },
+    dotRow: { height: 14, flexDirection: 'row', alignItems: 'center', gap: 2 },
+    dot: { width: 9, height: 9, borderRadius: 5 },
+    none: { borderWidth: 1, borderColor: theme.colors.border },
+    logged: { backgroundColor: theme.colors.accent },
+    both: { backgroundColor: theme.colors.ink },
+    withNote: { backgroundColor: theme.colors.success },
+    yearHint: { marginTop: 5 },
+    yearLabel: {
+      ...theme.font.bodyBold,
+      fontSize: 16,
+      color: theme.colors.ink,
+      marginTop: 18,
+    },
+    yearRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 49,
+      paddingVertical: 8,
+      gap: 9,
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: 1,
+    },
+    track: { flex: 1, flexDirection: 'row', gap: 2, alignItems: 'center' },
+    bar: { height: 16, flex: 1, borderRadius: 2 },
+    grow: { flex: 1 },
+    note: {
+      flexDirection: 'row',
+      gap: 14,
+      alignItems: 'center',
+      paddingVertical: 17,
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: 1,
+    },
+    legend: { flexDirection: 'row', gap: 12, marginTop: 14, flexWrap: 'wrap' },
+    key: { flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 },
+    summary: {
+      marginTop: 24,
+      gap: 9,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: theme.colors.border,
+    },
+    subtitle: { ...theme.font.bodyBold, fontSize: 18, color: theme.colors.ink },
+    total: { flex: 1, alignItems: 'center', gap: 4 },
   });

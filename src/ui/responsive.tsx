@@ -1,11 +1,3 @@
-/**
- * Purpose: Shared responsive layout helpers for web/tablet layouts. / 目的: Web/タブレット向けの共通レスポンシブヘルパー。
- * Responsibilities: provide max content width and centered container styles. / 役割: 最大幅とセンタリングのスタイル提供。
- * Inputs: current window dimensions. / 入力: 現在の画面幅。
- * Outputs: responsive flags and content container style. / 出力: レスポンシブ情報とコンテナスタイル。
- * Dependencies: react-native dimension hooks. / 依存: RNの画面幅フック。
- * Side effects: none. / 副作用: なし。
- */
 import { useWindowDimensions } from 'react-native';
 
 const BREAKPOINT_MD = 768;

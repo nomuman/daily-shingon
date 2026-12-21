@@ -1,14 +1,4 @@
 {
-  "_comment": {
-    "Purpose": "EN translation strings for the \"common\" namespace. / 目的: common名前空間の英語翻訳文字列。",
-    "Responsibilities": "Provide UI copy grouped by feature/area for i18n. / 役割: i18n用に機能/領域別の文言を提供。",
-    "Inputs": "String keys referenced by screens and components. / 入力: 画面/コンポーネントで参照されるキー。",
-    "Outputs": "Translation map consumed by i18next. / 出力: i18nextで利用される翻訳マップ。",
-    "Dependencies": "i18next initialization in lib/i18n. / 依存: lib/i18nの初期化。",
-    "SideEffects": "None. / 副作用: なし。",
-    "EdgeCases": "Missing keys fall back to the key string. / 例外: 欠けたキーはキー文字列にフォールバック。",
-    "TopLevelKeys": "app, nav, common, errors, notFound, home, onboarding, learn, learnCards, glossary, morning, night, settings, updates, licenses, history, dayDetail, notifications / トップレベルキー: app, nav, common, errors, notFound, home, onboarding, learn, learnCards, glossary, morning, night, settings, updates, licenses, history, dayDetail, notifications"
-  },
   "app": {
     "name": "Daily Shingon"
   },
@@ -45,18 +35,23 @@
     "dash": "—",
     "morning": "Morning",
     "night": "Night",
-    "daytime": "Daytime"
+    "daytime": "Daytime",
+    "confirmDelete": "Delete entry",
+    "saved": "Partly saved",
+    "skip": "Skip guide",
+    "today": "Today"
   },
   "errors": {
     "defaultTitle": "Failed to load",
     "learnLoadFail": "Failed to load learning data. If retrying doesn't fix it, please restart the app.",
-    "saveFail": "Failed to save. If retrying doesn't fix it, please restart the app.",
+    "saveFail": "Could not save. Review your entry and try again.",
     "dataLoadFail": "Failed to load saved data. If retrying doesn't fix it, please restart the app.",
     "updateFail": "Failed to update saved data. If retrying doesn't fix it, please restart the app.",
     "morningLoadFail": "Failed to load morning log. If retrying doesn't fix it, please restart the app.",
     "nightLoadFail": "Failed to load night log. If retrying doesn't fix it, please restart the app.",
     "settingsLoadFail": "Failed to load settings. If retrying doesn't fix it, please restart the app.",
-    "historyLoadFail": "Failed to load history data. If retrying doesn't fix it, please restart the app."
+    "historyLoadFail": "Failed to load history data. If retrying doesn't fix it, please restart the app.",
+    "invalidDate": "This date is unavailable. Choose a day from History."
   },
   "notFound": {
     "title": "Page not found",
@@ -68,102 +63,116 @@
     "dayLabel": "Day {{day}}",
     "badgeComplete": "Completed",
     "badgeOngoing": "In progress",
-    "statusComplete": "You've completed 30 days. Reset in Settings to start another round.",
-    "statusReturn": "Welcome back. Returning is enough. Keep it short today.",
+    "statusComplete": "You’ve reached day 30. Open History to read your entries.",
+    "statusReturn": "It’s been a while. You can start with today’s entry.",
     "resetFromSettings": "Reset in Settings",
     "nextAction": {
-      "morning": "Align the morning",
-      "learn": "View learning",
-      "night": "Close the night",
+      "morning": "Morning check-in",
+      "learn": "Read today’s lesson",
+      "night": "Evening reflection",
       "done": "That's enough for today"
     },
-    "primaryDone": "You've done enough today",
-    "yearTitle": "365 Days (Quiet Accumulation)",
-    "yearSubtitle": "On days you finish, the colors quietly add up.",
+    "primaryDone": "Today’s entries are saved",
+    "yearTitle": "The past 365 days",
+    "yearSubtitle": "Colored squares show days with entries.",
     "yearBadge": "Progress",
-    "yearBody": "Even with gaps, coming back keeps the line going. Add one quiet step today.",
+    "yearBody": "See which days have a morning entry, an evening entry or a note.",
     "yearView": "View 365 days",
     "yearDetail": "Details",
     "flowTitle": "Today's flow",
-    "flowMorningTitle": "Morning alignment (Body / Speech / Mind)",
-    "flowMorningBody": "Align posture and breath in about 3 minutes.",
-    "flowLearnTitle": "Today's action",
+    "flowMorningTitle": "Morning entry",
+    "flowMorningBody": "Check in with your body, speech and mind.",
+    "flowLearnTitle": "Lesson",
     "selectionDone": "Selected",
     "selectionNone": "Not selected",
-    "selectionDetail": "• [{{key}}] {{text}}",
-    "selectionEmpty": "Not chosen yet. Pick today's one focus in Morning.",
-    "learnCta": "Go to Learn",
+    "selectionEmpty": "Choose an action in the morning or during today’s lesson.",
+    "learnCta": "Read today’s lesson",
     "selectionClear": "Clear selection",
-    "flowNightTitle": "Night close (Repent -> Vow -> Dedicate)",
-    "flowNightBody": "Close the day in 45 seconds.",
-    "recentTitle": "Last 7 days (Morning / Night)",
-    "recentCta": "Go to 365",
+    "flowNightTitle": "Evening entry",
+    "flowNightBody": "Look back on a moment from today.",
+    "recentTitle": "Last 7 days",
+    "recentCta": "History",
     "historyDate": "Date",
     "historyMemo": "Memo",
-    "historyFootnote": "This isn't a score - just a scaffold for reflection. Gaps are fine."
+    "historyFootnote": "Dots mark morning, lesson and evening entries, in that order. Tap a date to see the day.",
+    "nextHistory": "Review today",
+    "dayCount": "Day {{day}} of 30",
+    "dayDetail": "Entry for {{date}}",
+    "daySummary": "Morning {{morning}}, lesson {{lesson}}, evening {{night}}",
+    "unsaved": "No entry",
+    "todayAction": "Your choice",
+    "more": "Explore",
+    "savedNote": "Note saved"
   },
   "onboarding": {
     "kicker": "Before you begin",
-    "intro": "First, a short grounding in how this app is meant to be used.",
+    "intro": "Here’s how to keep a morning and evening journal.",
     "progress": "{{current}} / {{total}}",
     "saveFail": "Couldn't finish setup. Please try again.",
     "steps": {
       "concept": {
-        "kicker": "Entry point",
-        "title": "This app is a support wheel for learning and daily practice",
-        "body": "It is not a substitute for religion. It only supports a short daily entry point for practice in ordinary life.",
-        "note": "The goal is not correctness. The goal is to have a form you can return to."
+        "kicker": "Morning",
+        "title": "Choose one thing to try today",
+        "body": "For example, take a breath before replying. Choose an action on the morning screen.",
+        "note": "You can find your choice on the home screen."
       },
       "sanmitsu": {
         "kicker": "Sanmitsu",
-        "title": "Body, speech, and mind are aligned together, briefly",
-        "body": "Morning alignment, today's learning, and the night close all stay anchored to these three axes so the flow stays simple.",
-        "note": "Short repeatable rhythm comes before difficult procedures."
+        "title": "Body, speech and mind",
+        "body": "Imagine greeting someone in the morning.",
+        "note": "You can change your choice after reading the example in the daily lesson."
       },
       "return": {
-        "kicker": "Return",
-        "title": "If you miss a day, that is still okay",
-        "body": "A day you return is still part of the practice. This app values return more than streaks.",
-        "note": "Even a short day is enough."
+        "kicker": "Evening",
+        "title": "Reflect on today and plan for tomorrow",
+        "body": "Choose what stood out today and what to try tomorrow. You can add a short note.",
+        "note": "New notes stay on this device unless you choose to sync them."
       }
     },
     "sanmitsu": {
       "body": {
         "title": "Body",
-        "body": "Settle posture and conduct"
+        "body": "Turn toward the other person."
       },
       "speech": {
         "title": "Speech",
-        "body": "Choose words with care"
+        "body": "Say good morning."
       },
       "mind": {
         "title": "Mind",
-        "body": "Settle where attention rests"
+        "body": "Notice how the person seems."
       }
     }
   },
   "learn": {
     "dayLabel": "Day {{day}} / {{total}}",
-    "completeNotice": "You've completed 30 days. From here, keep it light and steady. Reset the start date if you want another round.",
+    "completeNotice": "You’ve reached the end of the 30 days. Your entries are available in History.",
     "example": "Example: {{text}}",
     "actionTitle": "Today's action (choose one)",
     "selectedActionTitle": "Today's one focus",
-    "selectedActionBody": "This is the one you set in Morning. You can revise it here if needed.",
-    "actionOption": "• [{{key}}] {{text}}",
-    "actionFootnote": "Recommended is only a guide. Choose what feels right today.",
+    "selectedActionBody": "Choose one action to try for this day.",
+    "actionFootnote": "You can change the action you chose in the morning here.",
     "nightQuestion": "Night question",
     "sources": "Sources",
     "moreTitle": "Learn more",
     "moreBody": "Browse cards and the glossary.",
     "moreCards": "Learning cards",
     "moreGlossary": "Glossary",
-    "completeButton": "Close today's learning",
-    "confirmAction": "I'll go with this today",
-    "emptyCard": "Couldn't load today's card."
+    "completeButton": "Save lesson",
+    "confirmAction": "Choose this action",
+    "emptyCard": "Couldn't load today's card.",
+    "references": {
+      "SRC_KOYASAN_PAMPHLET": "A guide to Koyasan (PDF)",
+      "SRC_CHISAN_AJIKAN": "Ajikan meditation in the Chisan tradition",
+      "SRC_KOYASAN_EXPERIENCE_AJIKAN": "Experiences at Koyasan",
+      "SRC_NINNAJI_GO_SHIN": "The five attitudes of daily life at Ninna-ji (Japanese)"
+    },
+    "sourceUnavailable": "Could not open this link.",
+    "saveAgain": "Save changes"
   },
   "learnCards": {
     "title": "Learning Cards",
-    "subtitle": "Short learning, action, and a question",
+    "subtitle": "Choose a topic to read a short lesson and a question for the day.",
     "count": "{{total}} cards",
     "search": "Search cards",
     "packNotFound": "Pack not found: {{packId}}",
@@ -177,9 +186,9 @@
     },
     "cardNotFound": "Card not found: {{packId}}/{{cardId}}",
     "summary": "Summary",
-    "body": "Text",
+    "body": "In more detail",
     "tags": "Tags",
-    "microPractice": "Micro practice",
+    "microPractice": "Try this in daily life",
     "questions": "Questions",
     "sources": "Sources"
   },
@@ -201,13 +210,13 @@
     }
   },
   "morning": {
-    "title": "Morning (Align)",
-    "policyTitle": "Today's intention",
-    "policyBody": "Align body, speech, and mind. It doesn't need to be perfect - just what you can do.",
-    "checkTitle": "Checklist (3)",
-    "actionTitle": "Today's one focus",
-    "actionBody": "Choose one way of carrying yourself before the day starts.",
-    "actionFootnote": "You can still change it later from Learn.",
+    "title": "Morning entry",
+    "policyTitle": "A morning check-in",
+    "policyBody": "Check the actions you tried. You can save a partial entry.",
+    "checkTitle": "Body, speech and mind",
+    "actionTitle": "Choose an action",
+    "actionBody": "Pick one to recall tonight.",
+    "actionFootnote": "You can change this choice in the lesson.",
     "check": {
       "body": {
         "title": "Body",
@@ -222,14 +231,16 @@
         "desc": "Set aside urgency. Place attention on the next step."
       }
     },
-    "saveButton": "Save morning check and return",
-    "resetButton": "Reset today's morning check"
+    "saveButton": "Save morning entry",
+    "resetButton": "Clear morning entry",
+    "deletePrompt": "Delete this morning entry? The lesson and evening entry will remain.",
+    "explain": "About {{term}}"
   },
   "night": {
-    "title": "Night (Close)",
+    "title": "Evening entry",
     "todayLearn": "Today's learning",
     "nightQuestion": "Night question",
-    "stepsTitle": "3 steps (short is OK)",
+    "stepsTitle": "Today’s reflection",
     "legacyNote": "Entries from older versions only kept completion state. Re-save if you want detailed choices.",
     "fields": {
       "sangePrompt": "Where did things feel most misaligned today?",
@@ -247,28 +258,27 @@
     },
     "steps": {
       "sange": {
-        "title": "Repent",
-        "desc": "Acknowledge one misalignment today - no excuses, no blame."
+        "title": "Repent"
       },
       "hotsugan": {
-        "title": "Vow",
-        "desc": "Decide one concrete step for tomorrow - small and specific."
+        "title": "Vow"
       },
       "ekou": {
-        "title": "Dedicate",
-        "desc": "Pass today's good beyond yourself - wish someone well."
+        "title": "Dedicate"
       }
     },
     "noteTitle": "One line (optional)",
-    "noteHint": "No long text needed. One line is fine. Empty is OK.",
+    "noteHint": "This note stays on this device. Signing in later won’t upload it.",
     "notePlaceholder": "e.g., I spoke too sharply. Tomorrow I'll pause and breathe.",
-    "saveButton": "Save night close and return",
-    "resetButton": "Reset today's night check"
+    "saveButton": "Save evening entry",
+    "resetButton": "Clear evening entry and note",
+    "syncNote": "Sync this note",
+    "noteSynced": "Saving sends this note to Supabase. The app does not encrypt the text before sending it.",
+    "noteLocal": "This note stays on this device. If you turned sync off for a synced note, saving removes its server copy on the next sync.",
+    "deletePrompt": "Delete this evening entry and its note? This cannot be undone."
   },
   "settings": {
-    "kicker": "Settings",
-    "headerTitle": "Quiet support for your daily alignment",
-    "headerBody": "Adjust notifications and the start date here when you need to.",
+    "headerTitle": "Settings",
     "language": {
       "title": "Language",
       "description": "Choose the language used in the app.",
@@ -277,17 +287,17 @@
       "english": "English",
       "note": "Some screens update after reopening."
     },
-  "theme": {
-    "title": "Theme",
-    "description": "Choose the app appearance.",
-    "system": "Match system",
-    "light": "Light",
-    "dark": "Dark"
-  },
+    "theme": {
+      "title": "Theme",
+      "description": "Choose the app appearance.",
+      "system": "Match system",
+      "light": "Light",
+      "dark": "Dark"
+    },
     "sync": {
       "title": "Sync & account",
-      "description": "Sign in to sync your entries across devices.",
-      "signedOut": "Not signed in.",
+      "description": "After you sign in, your morning and evening choices sync when you save. Note text is sent only when you enable sync for that note. Guest entries stay on this device.",
+      "signedOut": "Signed out.",
       "signedIn": "Signed in as {{email}}.",
       "signedInNoEmail": "Signed in.",
       "emailPlaceholder": "name@example.com",
@@ -311,37 +321,47 @@
       "sessionFail": "Failed to load session.",
       "deleteAccount": "Delete account",
       "deleteAccountTitle": "Delete your account?",
-      "deleteAccountBody": "Your account and all data will be permanently deleted. This cannot be undone.",
+      "deleteAccountBody": "This permanently deletes your account, synced entries and this account’s local records. Guest entries and other accounts are unaffected.",
       "deleteAccountConfirm": "Delete",
-      "deleteAccountFail": "Failed to delete account."
+      "deleteAccountFail": "Failed to delete account.",
+      "localOnly": "This version saves entries on this device only.",
+      "working": "Syncing…",
+      "pending": "Changes are saved on this device and waiting to sync.",
+      "removing": "We could not confirm that the note was removed from the server. Sync again when you are online.",
+      "unknown": "Unable to check sync status.",
+      "open": "Open sync settings"
     },
-  "notifications": {
+    "notifications": {
       "title": "Notifications",
       "toggle": "Morning/Night reminders",
       "on": "Notifications ON",
       "off": "Notifications OFF",
-      "permissionDenied": "Notification permission is denied. Please allow it in Settings.",
+      "permissionDenied": "Allow notifications in your device settings, then turn reminders on here.",
+      "missing": "One or both reminders were missing. Turn reminders back on to schedule both.",
+      "checkFail": "Could not check notifications. Showing your last saved settings.",
       "openSettings": "Open Settings app",
       "rescheduleFail": "Failed to reschedule notifications. Please try again.",
       "stopFail": "Failed to stop notifications.",
       "permissionRequired": "Notification permission is required. Please allow it in Settings.",
-      "scheduleFail": "Failed to schedule notifications."
+      "scheduleFail": "Failed to schedule notifications.",
+      "retryCancellation": "An old reminder may still be active. Tap to retry cancellation."
     },
     "time": {
       "title": "Notification time",
-      "morning": "Morning (HH:mm)",
-      "night": "Night (HH:mm)",
-      "invalid": "Time must be in 24-hour HH:mm format."
+      "morning": "Morning reminder",
+      "night": "Evening reminder"
     },
     "systemSettingsFail": "Couldn't open the Settings app.",
     "reset": {
-      "title": "Reset start date",
-      "body": "This will delete the start date, today's action, morning/night logs, and return status. Continue?",
-      "confirm": "Reset",
-      "fail": "Failed to reset.",
+      "title": "Clear entries for all dates?",
+      "body": "All guest progress, entries and notes on this device will be erased. This cannot be undone.",
+      "confirm": "Clear all",
+      "fail": "Couldn’t finish clearing your entries. Check your connection and device storage.",
       "sectionTitle": "Reset",
-      "sectionBody": "Deletes the start date and today's records. This cannot be undone.",
-      "button": "Reset start date"
+      "sectionBody": "This clears your start date and all entries. If signed in, it also clears synced records.",
+      "button": "Clear all entries",
+      "signedInBody": "This clears synced entries and this account’s start date, history and notes on this device. This cannot be undone.",
+      "success": "Entries cleared."
     },
     "updates": {
       "title": "Roadmap & changelog",
@@ -369,14 +389,14 @@
     }
   },
   "updates": {
-    "title": "Roadmap & Changelog",
-    "subtitle": "A quick view of what's coming and what just improved.",
+    "title": "Changes and ideas",
+    "subtitle": "See what changed in this version and which ideas are under consideration.",
     "roadmap": {
-      "title": "Roadmap",
-      "body": "Items in progress or under consideration, updated as we go.",
+      "title": "Ideas",
+      "body": "These ideas have no scheduled release.",
       "empty": "Roadmap is being prepared.",
-      "detailTitle": "Design notes",
-      "detailHint": "Tap an item to view the current design idea.",
+      "detailTitle": "Details",
+      "detailHint": "Tap an item to read more.",
       "status": {
         "wip": "WIP",
         "beta": "Beta",
@@ -385,38 +405,45 @@
       }
     },
     "changelog": {
-      "title": "Changelog",
-      "body": "Recent improvements and fixes.",
+      "title": "In this version",
+      "body": "Review these changes before saving an entry.",
       "empty": "No updates yet."
     }
   },
   "licenses": {
     "title": "Open Source Licenses",
-    "subtitle": "Primary open source software used in this app.",
+    "subtitle": "Package versions and licenses, excluding development-only dependencies.",
     "version": "v{{v}}",
-    "empty": "No licenses are available yet."
+    "empty": "No licenses are available yet.",
+    "fonts": "Font license"
   },
   "history": {
-    "title": "365 Days",
-    "headerBody": "A quiet accumulation of completed days (morning/night/both/memo).",
+    "title": "History",
+    "headerBody": "Choose a date to see what you recorded.",
     "weekTitle": "Last 7 days",
-    "weekBody": "A short check of the morning, learning, and night flow.",
+    "weekBody": "Completed entries over the past seven days.",
     "weekMorning": "Morning",
     "weekLearn": "Learn",
     "weekNight": "Night",
-    "count1": "Morning or Night",
+    "count1": "Entry saved",
     "count2": "Morning + Night",
     "count3": "Morning + Night + Memo",
-    "tooltipUnknown": "Unknown date: none",
-    "tooltipLabel": "{{date}}: {{status}}",
-    "tooltipTitle": "Details",
-    "tooltipHint": "Long-press to show the date label",
     "legendTitle": "Legend",
-    "legend0": "0: None",
-    "legend1": "1: Morning or Night",
-    "legend2": "2: Morning + Night",
-    "legend3": "3: Morning + Night + Memo",
-    "legendNote": "No streaks shown. You can return even with gaps."
+    "legend0": "No entry",
+    "legend1": "Entry saved",
+    "legend2": "Morning and evening complete",
+    "legend3": "Both complete with a note",
+    "legendNote": "A notebook marks a day with a note.",
+    "month": "Month",
+    "notes": "Notes",
+    "year": "Year",
+    "previous": "Previous",
+    "next": "Next",
+    "current": "This month",
+    "noNotes": "No notes in the past year. Save an evening note to see its date here.",
+    "yearHint": "Each mark represents a day. Choose a month to open its calendar.",
+    "recordedDays": "Days with entries in the last year · {{days}}",
+    "days": "{{days}}"
   },
   "dayDetail": {
     "statusTitle": "Status",

@@ -52,14 +52,5 @@ void i18n.use(initReactI18next).init({
   ns: ['common'],
   defaultNS: 'common',
   interpolation: { escapeValue: false },
-  initImmediate: false,
+  initAsync: false,
 });
-
-const originalWarn = console.warn;
-console.warn = (...args) => {
-  const message = args[0];
-  if (typeof message === 'string' && message.includes('[curriculum] invalid data; using sanitized fallback')) {
-    return;
-  }
-  originalWarn(...args);
-};

@@ -1,3 +1,5 @@
+import { buildCurriculum30 } from '../src/content/curriculum30.normalize';
+
 const mockRaw = {
   schemaVersion: '',
   locale: '',
@@ -19,18 +21,23 @@ const mockRaw = {
 
 describe('curriculum normalization', () => {
   afterEach(() => {
-    jest.resetModules();
+    jest.restoreAllMocks();
   });
 
-  it('fills missing days with fallback cards', () => {
-    jest.doMock('../content/curriculum/30days.ja.json', () => mockRaw, { virtual: false });
-
-    const mod = require('../src/content/curriculum30.ja');
-    const curriculum = mod.curriculum30Ja;
-
+  it.each(['ja', 'en'] as const)('keeps valid lessons and fills gaps in %s', (lang) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const curriculum = buildCurriculum30(mockRaw, lang);
     expect(curriculum.days).toHaveLength(30);
     expect(curriculum.days[0].id).toBe('day-1');
     expect(curriculum.days[1].id).toBe('fallback-day-2');
+    expect(curriculum.days[1].title).toBe(lang === 'ja' ? '今日の学び' : "Today's lesson");
     expect(curriculum.schemaVersion).toBe('unknown');
+    expect(curriculum.locale).toBe(lang);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('invalid data'),
+      expect.objectContaining({
+        errors: expect.arrayContaining(['day 2 is missing']),
+      }),
+    );
   });
 });

@@ -3,109 +3,105 @@
     "version": "1.0.0",
     "language": "en",
     "pack_id": "mandala",
-    "title": "Mandala (Learning Through Symbols)",
-    "description": "Cards that follow official explanations and connect mandala study to practice without getting lost in iconography details.",
-    "generated_at": "2025-12-27"
+    "title": "Reading a mandala",
+    "description": "Compare two painted mandalas with the arrangement of statues in Tō-ji’s Lecture Hall.",
+    "generated_at": "2026-12-20"
   },
   "cards": [
     {
       "id": "mandala.what_is_mandala",
       "type": "learn",
       "level": "beginner",
-      "title": "Mandala: a clear expression of esoteric teachings (official)",
-      "summary": "Toji (official) states that a mandala expresses esoteric teachings in an easy-to-understand form.",
-      "body_md": "Toji (official) explains that a mandala expresses esoteric teachings in a clear, accessible form.\n\nIn this app, it's not about memorizing images, but about asking what today's actions express.",
+      "title": "Where to look first",
+      "summary": "The placement of figures is part of a mandala’s meaning.",
+      "body_md": "Choose one figure in a painting on Tō-ji’s page. Look outward from it to see how circles or panels group the surrounding figures.",
       "micro_practice": {
-        "morning": "Read one learning point -> choose one action (see -> do).",
-        "day": "Align the invisible mind through words (speech) and posture (body).",
-        "night": "Write one line: what did today's actions express?"
+        "morning": "Choose one painting in the guide.",
+        "day": "Find a shape that appears several times.",
+        "night": "Recall the first place your eye landed."
       },
-      "reflection_questions": ["What teaching did today's actions express?"],
-      "tags": ["mandala", "basics", "Toji"],
+      "reflection_questions": ["Was it the color, shape or position that caught your attention?"],
+      "tags": ["mandala", "composition"],
       "sources": ["S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.taizo_kongo",
       "type": "learn",
       "level": "beginner",
-      "title": "Womb Realm and Diamond Realm: conveying principle and wisdom (official)",
-      "summary": "Toji (official) explains that the two mandalas convey the teachings of principle and wisdom.",
-      "body_md": "Toji (official) explains that the mandalas include the Womb Realm Mandala and the Diamond Realm Mandala, and that they convey the teachings of principle and wisdom, respectively.\n\nIn the app, translate Womb to nurture (keep going gently), Diamond to pierce through (do the chosen step).",
+      "title": "The Womb and Diamond Realms",
+      "summary": "The two mandalas express principle and wisdom.",
+      "body_md": "Look for Dainichi Nyorai at the center of the Womb Realm and for the nine panels in the Diamond Realm painting. Dainichi appears in both works.",
       "micro_practice": {
-        "morning": "Womb: shape it so you can continue gently.",
-        "day": "Diamond: do the chosen step once, without skipping.",
-        "night": "Choose and write which was lacking today: Womb or Diamond."
+        "morning": "Find the center of the Womb Realm.",
+        "day": "Count the panels in the Diamond Realm.",
+        "night": "Picture both compositions."
       },
-      "reflection_questions": [
-        "Which was stronger today: Womb (nurture) or Diamond (pierce through)?"
-      ],
-      "tags": ["mandala", "womb realm", "diamond realm"],
-      "sources": ["S_TOJI_MANDALA"]
+      "reflection_questions": ["Which feature helps you tell the two apart?"],
+      "tags": ["Womb Realm", "Diamond Realm"],
+      "sources": ["S_TOJI_MANDALA", "S_KONGOHIN_MANDALA"]
     },
     {
       "id": "mandala.ryobu_mandala",
       "type": "learn",
       "level": "intermediate",
-      "title": "Ryobu Mandala: learn the two as a pair",
-      "summary": "Based on the official Toji explanation, design learning in pairs to avoid bias.",
-      "body_md": "Toji (official) explains the mandala as the Womb Realm and the Diamond Realm.\n\nIn the app, we avoid focusing on only one side by pairing cards (to prevent bias).",
+      "title": "Reading the pair together",
+      "summary": "The two paintings form the mandalas of the Two Realms.",
+      "body_md": "Kongō-in describes the compassion of the Womb Realm and the wisdom of the Diamond Realm as inseparable. The Japanese term for this relationship is kontai funi.",
       "micro_practice": {
-        "morning": "Decide whether to emphasize nurture or pierce-through today.",
-        "day": "Do the other side once as well (balance).",
-        "night": "Reflect on both in one line each."
+        "morning": "Look at the two paintings side by side.",
+        "day": "Find a figure that appears in both.",
+        "night": "Look up kontai funi in the glossary."
       },
-      "reflection_questions": ["Which side did you lean toward, and why?"],
-      "tags": ["mandala", "two realms", "balance"],
-      "sources": ["S_TOJI_MANDALA"]
+      "reflection_questions": ["What did you notice only after seeing the pair?"],
+      "tags": ["Two Realms", "kontai funi"],
+      "sources": ["S_TOJI_MANDALA", "S_KONGOHIN_MANDALA"]
     },
     {
       "id": "mandala.katsuma_mandala",
       "type": "learn",
       "level": "intermediate",
-      "title": "Karma Mandala (Three-dimensional Mandala): a plan to embody the teaching (official)",
-      "summary": "Toji (official) explains the Karma Mandala as a three-dimensional mandala.",
-      "body_md": "Toji (official) explains that the plan to embody the mandala more realistically is the Karma Mandala (commonly called a three-dimensional mandala).\n\nIn the app, the heatmap (coloring in) can serve as a way to visualize and embody the teaching.",
+      "title": "A mandala built from statues",
+      "summary": "In Tō-ji’s Lecture Hall the figures occupy real space.",
+      "body_md": "The temple guide introduces twenty-one statues. Look closely at two expressions, then return to the whole group. Notice which way each figure faces and how far apart they stand.",
       "micro_practice": {
-        "morning": "Make today's practice visible (check it).",
-        "day": "Record one action (visualize it).",
-        "night": "Close the day with the experience of a color filling in."
+        "morning": "View the full group.",
+        "day": "Find two different hand gestures.",
+        "night": "Recall where those two figures stood."
       },
-      "reflection_questions": ["Did visualization help you keep going?"],
-      "tags": ["mandala", "three-dimensional mandala", "visualization"],
+      "reflection_questions": ["Which groups were visible from the front?"],
+      "tags": ["karma mandala", "To-ji"],
       "sources": ["S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.dainichi_center",
       "type": "learn",
       "level": "beginner",
-      "title": "Centering on Dainichi Nyorai (official explanation)",
-      "summary": "Toji (official) mentions placing Dainichi at the center in the three-dimensional mandala.",
-      "body_md": "Toji (official) explains that the lecture hall's platform presents 21 Buddhas with Dainichi Nyorai at the center (in the context of the three-dimensional mandala).\n\nIn the app, fix the center as the daily form (morning/night), and swap the surrounding pieces (learning/action) to maintain continuity.",
+      "title": "At the center of the hall",
+      "summary": "Dainichi Nyorai occupies the center of the sculptural mandala.",
+      "body_md": "Tō-ji’s guide also draws attention to the position of the Lecture Hall within the temple grounds. Move from the arrangement of the statues to a map of the whole complex.",
       "micro_practice": {
-        "morning": "Do not break the center (morning form).",
-        "day": "Swap only the surrounding action each day.",
-        "night": "Close with the center (night form)."
+        "morning": "Locate Dainichi Nyorai.",
+        "day": "Find the Lecture Hall on the map.",
+        "night": "Recall how the two centers relate."
       },
-      "reflection_questions": [
-        "Where do you draw the line between the center (form) and the surroundings (variation)?"
-      ],
-      "tags": ["mandala", "Dainichi", "design"],
+      "reflection_questions": ["Where would you stand to take in the grounds?"],
+      "tags": ["Dainichi", "Lecture Hall"],
       "sources": ["S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.safe_handling",
       "type": "practice",
       "level": "beginner",
-      "title": "Safety rules for handling mandalas (app policy)",
-      "summary": "Avoid assertive iconography details and stay close to official explanations.",
-      "body_md": "This card is an app operation rule.\n\n- Keep iconography details within the scope of official sources\n- If you include images, clearly state the source, rights, and credit\n- Prefer source-based explanations over overly assertive wording\n\nNot a doctrinal claim, but a content production guide.",
+      "title": "Looking before reading",
+      "summary": "Keep an observation and a fact from the guide in separate sentences.",
+      "body_md": "You might see a seated figure at the center. The guide identifies that figure as Dainichi Nyorai. Write down what you saw and what you learned so that you can find the figure again.",
       "micro_practice": {
-        "morning": "Always check source links.",
-        "day": "Do not make cards from uncertain information.",
-        "night": "Review sources for any cards you added."
+        "morning": "Remember one distinctive shape.",
+        "day": "Look up its name in the guide.",
+        "night": "Record one observation and one fact."
       },
-      "reflection_questions": ["Where is this explanation written?"],
-      "tags": ["operations", "sources", "safety"],
+      "reflection_questions": ["What will you look for when you return to the image?"],
+      "tags": ["observation", "sources"],
       "sources": ["S_TOJI_MANDALA"]
     }
   ],
@@ -115,6 +111,12 @@
       "publisher": "Toji Temple (official)",
       "url": "https://toji.or.jp/smp/mandala/",
       "accessed": "2025-12-27"
+    },
+    "S_KONGOHIN_MANDALA": {
+      "title": "The two mandalas",
+      "url": "https://www.kongohin.or.jp/mandara.html",
+      "publisher": "Kongō-in",
+      "accessed": "2026-12-20"
     }
   }
 }

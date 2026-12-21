@@ -1,4 +1,3 @@
-Project: daily-shingon (Expo + Expo Router).
-Purpose: Daily practice support app for Shingon Buddhism "三密" (morning check-in, learn card, night close, logs). Not a religion replacement; supports daily practice.
-Tech stack: Expo SDK (RN), Expo Router file-based routing (app root: src/app), TypeScript, i18next, AsyncStorage, expo-notifications.
-Structure: src/app (routes), src/components (UI), src/lib (domain logic: storage, date math, notifications), src/content (content loaders + typed data), src/types, src/ui/theme.tsx. content/ holds raw curriculum JSON. docs/ contains product/UX docs (see docs/00_summary.md).
+Daily Shingon is an Expo Router app in TypeScript. It records a morning action, a short lesson and an evening reflection. The screens are in `src/app`. Bilingual lessons live in `content` and UI strings in `src/locales`.
+
+See the [source map](../../docs/dev/src_map.md) and [storage boundaries](../../docs/architecture/README.md) for account separation, local notes and optional Supabase sync.

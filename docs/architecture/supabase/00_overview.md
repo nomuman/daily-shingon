@@ -1,23 +1,8 @@
-# Supabase対応 全体設計（iOS / Android / Web）
+# 同期機能を試す前に
 
-## ゴール
-- 既存MVP（端末内保存: Entry/Settings）を維持しつつ、マルチデバイス同期を追加する
-- ID管理は Supabase Auth、ユーザーデータは Postgres（RLS必須）で保持する
+1. テスト専用のSupabaseプロジェクトで[テーブルと権限](02_database_schema.md)を確認します。クライアントで管理者用のキーは使いません。
+2. [認証の戻り先](01_auth_identity.md)と[削除用の関数](../50_edge_functions.md)を確認します。
+3. `.env.example` を参考に接続先と公開用キーを設定し、Expoを起動し直します。
+4. 架空のテストアカウントで朝と夜を保存し、別の端末で同じアカウントの「今すぐ同期」を実行します。選択は両端末で、同期を選ばなかったメモは作成端末だけで読めることを確認します。
 
-## アーキテクチャ（Local-first + Sync）
-- Client（Expo: iOS/Android/Web）
-  - ローカルDB（native: SQLite / web: IndexedDB）
-  - 同期エンジン（push/pull）
-- Supabase
-  - Auth（メール/ソーシャル）
-  - Postgres（profiles, entries, user_settings ほか）
-  - Realtime（将来、任意）
-
-## 正(SoT)の定義
-- 日々の入力体験の正: ローカルDB（即反映）
-- マルチデバイス整合の正: サーバー（同期で収束）
-
-## 最小ユースケース
-- サインイン
-- 今日の朝/夜ログを記録
-- 別端末でログが見える（pull）
+接続先を設定しなくても、`npm run test:database` と `npm test -- --runInBand` で保存と権限のテストを実行できます。

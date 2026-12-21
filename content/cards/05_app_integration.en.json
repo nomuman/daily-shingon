@@ -3,107 +3,105 @@
     "version": "1.0.0",
     "language": "en",
     "pack_id": "app_integration",
-    "title": "Translation to App Implementation (Design Cards)",
-    "description": "Design cards that translate teachings into daily app practice. Not doctrinal assertions, but implementation guidance.",
-    "generated_at": "2025-12-27"
+    "title": "Using the journal",
+    "description": "Choose a morning practice, review an evening entry and find a day in History.",
+    "generated_at": "2026-12-20"
   },
   "cards": [
     {
       "id": "ux.loop_sanmitsu",
       "type": "practice",
       "level": "beginner",
-      "title": "Daily flow design: morning (align) -> day (action) -> night (reflect)",
-      "summary": "Assign body, speech, and mind to the morning/day/night flow.",
-      "body_md": "App design rule:\n- Morning: align the body (posture, movement)\n- Day: align speech (words) / choose an action\n- Night: reflect on mind\n\nFixing this structure keeps content clear even as it grows.",
+      "title": "Choose in the morning and look back at night",
+      "summary": "Pick one action involving body, speech or mind.",
+      "body_md": "Read the three choices in the morning entry. You can change your mind in the lesson later. When evening comes, recall a moment when you had a chance to try it.",
       "micro_practice": {
-        "morning": "Do only the aligning part (short is fine).",
-        "day": "Choose only one action.",
-        "night": "Keep only one question."
+        "morning": "Choose a practice.",
+        "day": "Try it once.",
+        "night": "Write a sentence about what happened."
       },
-      "reflection_questions": ["Where did today's loop break? What can you shorten next time?"],
-      "tags": ["design", "flow", "habit"],
+      "reflection_questions": ["When did you remember your choice?"],
+      "tags": ["body", "speech", "mind"],
       "sources": ["S_MUSUBIDAISHI_SANMITSU"]
     },
     {
       "id": "ux.heatmap_as_visible_merit",
       "type": "practice",
       "level": "beginner",
-      "title": "365-day calendar: use it as a scaffold, not a score",
-      "summary": "Color is not a score; it is a place to return to.",
-      "body_md": "Design policy:\n- Do not emphasize consecutive-day counts\n- Do not blame gaps\n- Tap to return to that day's record\n\nStay focused on visualization that supports continuation.",
+      "title": "Find an earlier entry",
+      "summary": "Open a colored day in History to read what you recorded.",
+      "body_md": "The color depends on the entries you saved that day. Pick a date and compare what you chose in the morning with what you wrote at night.",
       "micro_practice": {
-        "morning": "Prioritize returning over increasing color.",
-        "day": "If you miss a day, simply return the next day.",
-        "night": "When a color fills in, affirm today's one step and close out."
+        "morning": "Choose an earlier date.",
+        "day": "Try that day’s action.",
+        "night": "Compare the two entries."
       },
-      "reflection_questions": ["What does a colored square signal to you?"],
-      "tags": ["design", "calendar", "continuity"],
+      "reflection_questions": ["What made you remember that day?"],
+      "tags": ["history", "dates", "reflection"],
       "sources": ["S_KOTOBANK_KONGYO"]
     },
     {
       "id": "ux.one_action_rule",
       "type": "practice",
       "level": "beginner",
-      "title": "One action per day: restraint sustains",
-      "summary": "Choose one action to reduce decision fatigue.",
-      "body_md": "Design policy:\n- One action for today\n- Translate it into the smallest step\n- Record when done\n\n(Not a doctrinal claim, but a continuity design.)",
+      "title": "Turn a wish into an action",
+      "summary": "Choose a practice that fits today’s plans.",
+      "body_md": "Suppose you want to speak more thoughtfully. On your next call, let the other person finish before you reply. That call gives you a particular moment to revisit tonight.",
       "micro_practice": {
-        "morning": "Decide on just one action for today.",
-        "day": "Do only the smallest step (even one minute is OK).",
-        "night": "Write one line about why it did or didn't happen without blame."
+        "morning": "Think of one event on your calendar.",
+        "day": "Try your practice then.",
+        "night": "Record what you actually said."
       },
-      "reflection_questions": ["Did you narrow it to one action? If not, why?"],
-      "tags": ["design", "action", "continuity"],
+      "reflection_questions": ["What would you try on another call?"],
+      "tags": ["intention", "practice"],
       "sources": ["S_KOTOBANK_HOTSUGAN"]
     },
     {
       "id": "ux.night_as_zange_hotsugan_ekou",
       "type": "practice",
       "level": "beginner",
-      "title": "Night form: one line each for repentance -> vow -> dedication",
-      "summary": "Split night input into three parts to reduce confusion.",
-      "body_md": "Design policy:\n1) Repentance: facts (no blame)\n2) Vow: one step for tomorrow\n3) Dedication: direct toward someone\n\nBased on dictionary definitions, keep input minimal.",
+      "title": "Three evening prompts",
+      "summary": "Look back on a regret, a vow and a dedication.",
+      "body_md": "Choose what you would change today, what you hope to do tomorrow and whom you have in mind. The note field below is optional.",
       "micro_practice": {
-        "morning": "Review yesterday's vow (tomorrow's step).",
-        "day": "Execute the step exactly once.",
-        "night": "Write one line each: repentance -> vow -> dedication."
+        "morning": "Read yesterday’s vow.",
+        "day": "Try it when the moment arises.",
+        "night": "Save your evening entry."
       },
-      "reflection_questions": ["Is repentance turning into self-denial? Is it grounded in facts?"],
-      "tags": ["design", "night", "input design"],
+      "reflection_questions": ["Who came to mind today?"],
+      "tags": ["reflection", "vow", "dedication"],
       "sources": ["S_KOTOBANK_ZANGE"]
     },
     {
       "id": "ux.source_first",
       "type": "practice",
       "level": "beginner",
-      "title": "Sources first: every card needs a basis",
-      "summary": "A minimum quality rule for clear attribution.",
-      "body_md": "Operational rule:\n- Always attach sources when creating new cards\n- Choose sources in order: official -> dictionary -> academic\n- Avoid overly assertive wording\n\n(This is a content quality rule.)",
+      "title": "Follow a reference",
+      "summary": "Find the source links below each card.",
+      "body_md": "When a term catches your eye, follow the link to see how the author uses it. Read the surrounding sentences, too. Some references are in Japanese.",
       "micro_practice": {
-        "morning": "Find sources first for any cards you add today.",
-        "day": "Fill in sources before writing the body.",
-        "night": "Check that source links are still live."
+        "morning": "Pick a term.",
+        "day": "Look for it in the source.",
+        "night": "Read the card again."
       },
-      "reflection_questions": ["Where can you point to for this explanation?"],
-      "tags": ["operations", "sources", "quality"],
+      "reflection_questions": ["What did you notice in the original explanation?"],
+      "tags": ["references", "reading"],
       "sources": ["S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "ux.respect_without_gatekeeping",
       "type": "practice",
       "level": "beginner",
-      "title": "Keep the entry open: protect beginners",
-      "summary": "Move difficult terms to the glossary so practice does not stop.",
-      "body_md": "Design policy:\n- When a difficult term appears, keep reading and supplement via the glossary\n- The glossary holds short definitions and sources\n- Prioritize practice (action)\n\n(Not a doctrinal claim, but a design policy.)",
+      "title": "Start with the glossary",
+      "summary": "Use the glossary to look up a term or its reading.",
+      "body_md": "Try looking up “Three Mysteries.” Read the entry and return to your card. If a related term interests you, follow its entry too.",
       "micro_practice": {
-        "morning": "Do not stop when a difficult term appears (use the glossary).",
-        "day": "Do not assume you understand; return to action.",
-        "night": "Check one difficult term in the glossary."
+        "morning": "Choose a term from today’s card.",
+        "day": "Read its definition.",
+        "night": "Explain it in your own words."
       },
-      "reflection_questions": [
-        "When you encountered a difficult term, did practice stop or continue?"
-      ],
-      "tags": ["design", "beginners", "glossary"],
+      "reflection_questions": ["What would you like to look up next?"],
+      "tags": ["glossary", "sanmitsu"],
       "sources": ["S_KOYASAN_SHINGONSHU"]
     }
   ],

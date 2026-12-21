@@ -1,12 +1,3 @@
-/**
- * Purpose: Roadmap & changelog screen. / 目的: ロードマップと更新情報をまとめて表示する画面。
- * Responsibilities: render roadmap chips, changelog entries, and back navigation. / 役割: ロードマップ/更新情報の表示と戻る操作。
- * Inputs: updates content, theme tokens, translations. / 入力: 更新データ、テーマトークン、翻訳文言。
- * Outputs: roadmap/changelog UI. / 出力: ロードマップ/更新情報UI。
- * Dependencies: content loader, Expo Router, theme system, i18n. / 依存: コンテンツローダー、Expo Router、テーマ、i18n。
- * Side effects: none (navigation only). / 副作用: なし（遷移のみ）。
- * Edge cases: empty lists render placeholders. / 例外: データなし時は空状態を表示。
- */
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -112,7 +103,9 @@ export default function UpdatesScreen() {
                 <Text style={styles.detailTitle}>{t('updates.roadmap.detailTitle')}</Text>
                 {!!selectedRoadmap.status && (
                   <View style={[styles.detailStatus, statusBadgeStyle(selectedRoadmap.status)]}>
-                    <Text style={[styles.detailStatusText, statusTextStyle(selectedRoadmap.status)]}>
+                    <Text
+                      style={[styles.detailStatusText, statusTextStyle(selectedRoadmap.status)]}
+                    >
                       {statusLabel(selectedRoadmap.status)}
                     </Text>
                   </View>
@@ -198,7 +191,7 @@ const createStyles = (theme: Theme) =>
     headerTitle: {
       flex: 1,
       fontSize: 18,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       lineHeight: 26,
       letterSpacing: 0.3,
@@ -206,7 +199,7 @@ const createStyles = (theme: Theme) =>
     headerBody: {
       color: theme.colors.inkMuted,
       lineHeight: 22,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     sectionCard: {
       gap: theme.spacing.sm,
@@ -214,16 +207,16 @@ const createStyles = (theme: Theme) =>
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.displayBold,
+      ...theme.font.displayBold,
     },
     sectionSubtitle: {
       color: theme.colors.inkMuted,
       lineHeight: 20,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     emptyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       paddingTop: theme.spacing.sm,
     },
     roadmapWrap: {
@@ -269,7 +262,7 @@ const createStyles = (theme: Theme) =>
     roadmapChipText: {
       fontSize: 13,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     roadmapChipTextDone: {
       color: theme.colors.inkMuted,
@@ -298,7 +291,7 @@ const createStyles = (theme: Theme) =>
     },
     roadmapStatusText: {
       fontSize: 11,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     roadmapStatusTextWip: {
       color: theme.colors.accentDark,
@@ -323,7 +316,7 @@ const createStyles = (theme: Theme) =>
     detailTitle: {
       fontSize: 13,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     detailStatus: {
       paddingHorizontal: 6,
@@ -332,22 +325,22 @@ const createStyles = (theme: Theme) =>
     },
     detailStatusText: {
       fontSize: 11,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     detailItemTitle: {
       fontSize: 15,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     detailBody: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     detailHint: {
       marginTop: theme.spacing.sm,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     roadmapStatusTextDone: {
       color: theme.colors.success,
@@ -388,12 +381,12 @@ const createStyles = (theme: Theme) =>
     },
     changelogDate: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       fontSize: 12,
     },
     changelogTag: {
       color: theme.colors.accentDark,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
       fontSize: 12,
     },
     changelogCard: {
@@ -403,11 +396,11 @@ const createStyles = (theme: Theme) =>
     changelogTitle: {
       fontSize: 15,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
     changelogBody: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
       lineHeight: 20,
     },
     changelogBadgeRow: {
@@ -424,6 +417,6 @@ const createStyles = (theme: Theme) =>
     changelogBadgeText: {
       fontSize: 11,
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.bodyMedium,
+      ...theme.font.bodyMedium,
     },
   });

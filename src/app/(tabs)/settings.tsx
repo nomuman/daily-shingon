@@ -1,21 +1,11 @@
-/**
- * Purpose: Settings screen for preferences, notifications, language, theme, legal links, and reset. / 目的: 設定（通知/言語/テーマ/法務/リセット）画面。
- * Responsibilities: load/persist settings, schedule/cancel reminders, and expose system/legal actions. / 役割: 設定読込/保存、通知スケジュール、システム/法務アクションの提供。
- * Inputs: stored settings + language preference, app config URLs, and translated copy. / 入力: 保存済み設定/言語設定、アプリ設定URL、翻訳文言。
- * Outputs: settings UI sections and user-triggered actions (navigation, scheduling, reset). / 出力: 設定UIとユーザー操作（遷移/通知/リセット）。
- * Dependencies: i18n, AsyncStorage-backed settings, expo-notifications, expo-web-browser, router. / 依存: i18n、AsyncStorage設定、expo-notifications、expo-web-browser、router。
- * Side effects: storage writes, notification scheduling, opening system settings/browser, reset progress. / 副作用: ストレージ書込、通知予約、設定/ブラウザ起動、進捗リセット。
- * Edge cases: permission denied, invalid time input, missing URLs, load/save failures. / 例外: 権限拒否、時間入力不正、URL欠落、読込/保存失敗。
- */
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import type { User } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   Alert,
-  Animated,
+  AppState,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -32,50 +22,39 @@ import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '../../lib/auth/deleteAccount';
 import { signInWithEmailPassword, signUpWithEmailPassword } from '../../auth/signInWithEmail';
 import { AppIcon } from '../../components/AppIcon';
+import CheckedOption from '../../components/CheckedOption';
 import BackButton from '../../components/BackButton';
 import ErrorState from '../../components/ErrorState';
+import SyncNotice from '../../components/SyncNotice';
+import ReminderTime from '../../components/ReminderTime';
 import Screen from '../../components/Screen';
 import { getLanguagePreference, setLanguagePreference } from '../../lib/i18n';
 import type { LanguagePreference } from '../../lib/i18n/storage';
-import {
-  cancelDailyReminders,
-  ensureNotificationPermission,
-  scheduleDailyReminders,
-} from '../../lib/notifications';
+import { refreshReminders, updateReminders } from '../../lib/notifications';
+
 import { resetAllProgress } from '../../lib/reset';
-import { DEFAULT_SETTINGS, getSettings, setSettings } from '../../lib/settings';
+import { DEFAULT_SETTINGS, getSettings } from '../../lib/settings';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { activeAccount, requireActive } from '../../storage/account';
 import { syncNow } from '../../sync/syncNow';
 import { useResponsiveLayout } from '../../ui/responsive';
 import { useTheme, useThemedStyles } from '../../ui/theme';
 
-type TimeField = 'morning' | 'night';
-
-// Shared entrance animation for card sections (staggered on mount). / カードセクションの登場アニメ（順次表示）。
-const entranceStyle = (anim: Animated.Value) => ({
-  opacity: anim,
-  transform: [
-    {
-      translateY: anim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [14, 0],
-      }),
-    },
-  ],
-});
-
 export default function SettingsScreen() {
   const router = useRouter();
+  const [account] = useState(activeAccount);
+  const optionsId = useId();
   const { t } = useTranslation('common');
   const { theme, preference, setPreference } = useTheme();
   const responsive = useResponsiveLayout();
-  const styles = useThemedStyles((theme, cardShadow) =>
+  const styles = useThemedStyles((theme) =>
     StyleSheet.create({
       screen: {
         flex: 1,
         backgroundColor: 'transparent',
       },
       content: {
+        maxWidth: 720,
         padding: theme.spacing.lg,
         paddingBottom: 74,
         gap: theme.spacing.md,
@@ -95,50 +74,15 @@ export default function SettingsScreen() {
       },
       loadingText: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
-      },
-      headerCard: {
-        padding: theme.spacing.lg,
-        borderRadius: theme.radius.xl,
-        backgroundColor: theme.colors.surface,
-        gap: theme.spacing.sm,
-        ...cardShadow,
-      },
-      kicker: {
-        fontSize: 11,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-        color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
-      },
-      headerRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: theme.spacing.sm,
+        ...theme.font.body,
       },
       headerTitle: {
-        flex: 1,
-        fontSize: 18,
-        fontFamily: theme.font.display,
+        fontSize: 24,
+        lineHeight: 36,
         color: theme.colors.ink,
-        lineHeight: 24,
+        ...theme.font.displayBold,
       },
-      headerBody: {
-        color: theme.colors.inkMuted,
-        lineHeight: 20,
-        fontFamily: theme.font.body,
-      },
-      badge: {
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 999,
-        backgroundColor: theme.colors.accentSoft,
-      },
-      badgeText: {
-        color: theme.colors.accentDark,
-        fontFamily: theme.font.bodyBold,
-      },
+
       noticeCard: {
         padding: theme.spacing.sm,
         borderRadius: theme.radius.md,
@@ -146,38 +90,40 @@ export default function SettingsScreen() {
       },
       noticeText: {
         color: theme.colors.danger,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       card: {
         padding: theme.spacing.lg,
         borderRadius: theme.radius.lg,
         backgroundColor: theme.colors.surface,
         gap: theme.spacing.sm,
-        ...cardShadow,
       },
       sectionTitle: {
         fontSize: 16,
         color: theme.colors.ink,
-        fontFamily: theme.font.displayBold,
+        ...theme.font.displayBold,
       },
       sectionSubtitle: {
         color: theme.colors.inkMuted,
         lineHeight: 20,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       sectionHint: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
         marginTop: theme.spacing.sm,
       },
       switchRow: {
+        minHeight: 48,
+        gap: theme.spacing.md,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
       },
       switchLabel: {
+        flex: 1,
         color: theme.colors.ink,
-        fontFamily: theme.font.bodyMedium,
+        ...theme.font.bodyMedium,
       },
       inlineNotice: {
         gap: theme.spacing.sm,
@@ -185,7 +131,7 @@ export default function SettingsScreen() {
       },
       inlineNoticeText: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       optionList: {
         marginTop: theme.spacing.sm,
@@ -196,6 +142,7 @@ export default function SettingsScreen() {
         overflow: 'hidden',
       },
       optionRow: {
+        minHeight: 48,
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: theme.spacing.md,
@@ -209,9 +156,10 @@ export default function SettingsScreen() {
         opacity: 0.85,
       },
       optionText: {
+        flex: 1,
         fontSize: 15,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       linkList: {
         marginTop: theme.spacing.sm,
@@ -237,9 +185,10 @@ export default function SettingsScreen() {
         opacity: 0.85,
       },
       linkText: {
+        flexShrink: 1,
         fontSize: 15,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       radioOuter: {
         width: 22,
@@ -271,7 +220,7 @@ export default function SettingsScreen() {
       },
       ghostButtonText: {
         color: theme.colors.ink,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       actionRow: {
         flexDirection: 'row',
@@ -280,7 +229,7 @@ export default function SettingsScreen() {
         marginTop: theme.spacing.sm,
       },
       actionButton: {
-        minHeight: 40,
+        minHeight: 46,
         paddingHorizontal: 14,
         borderRadius: theme.radius.md,
         alignItems: 'center',
@@ -292,10 +241,10 @@ export default function SettingsScreen() {
       },
       actionButtonText: {
         color: theme.colors.accentDark,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       actionButtonOutline: {
-        minHeight: 40,
+        minHeight: 46,
         paddingHorizontal: 14,
         borderRadius: theme.radius.md,
         alignItems: 'center',
@@ -306,7 +255,7 @@ export default function SettingsScreen() {
       },
       actionButtonOutlineText: {
         color: theme.colors.ink,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
       authInput: {
         minHeight: 44,
@@ -316,37 +265,14 @@ export default function SettingsScreen() {
         paddingHorizontal: 12,
         backgroundColor: theme.colors.surface,
         color: theme.colors.ink,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
       },
       authStatus: {
         color: theme.colors.inkMuted,
-        fontFamily: theme.font.body,
+        ...theme.font.body,
         marginTop: theme.spacing.sm,
       },
-      timeBlock: {
-        gap: theme.spacing.xs,
-      },
-      timeLabel: {
-        color: theme.colors.ink,
-        fontFamily: theme.font.bodyMedium,
-      },
-      timeInput: {
-        minHeight: 44,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
-        paddingHorizontal: 12,
-        justifyContent: 'center',
-        backgroundColor: theme.colors.surface,
-      },
-      timeInputPressed: {
-        opacity: 0.85,
-      },
-      timeValue: {
-        fontSize: 16,
-        color: theme.colors.ink,
-        fontFamily: theme.font.body,
-      },
+
       dangerButton: {
         minHeight: 46,
         paddingHorizontal: 14,
@@ -362,16 +288,16 @@ export default function SettingsScreen() {
       },
       dangerButtonText: {
         color: theme.colors.danger,
-        fontFamily: theme.font.bodyBold,
+        ...theme.font.bodyBold,
       },
     }),
   );
   const [loading, setLoading] = useState(true);
   const [settings, setLocalSettings] = useState(DEFAULT_SETTINGS);
-  const [morningInput, setMorningInput] = useState(DEFAULT_SETTINGS.notifications.morningTime);
-  const [nightInput, setNightInput] = useState(DEFAULT_SETTINGS.notifications.nightTime);
-  const [showMorningPicker, setShowMorningPicker] = useState(false);
-  const [showNightPicker, setShowNightPicker] = useState(false);
+
+  const [reminderNotice, setReminderNotice] = useState<string | null>(null);
+  const [reminderBusy, setReminderBusy] = useState(false);
+
   const [fatalError, setFatalError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<User | null>(null);
@@ -382,83 +308,57 @@ export default function SettingsScreen() {
   const [authPassword, setAuthPassword] = useState('');
   const [languagePref, setLanguagePref] = useState<LanguagePreference>('system');
 
-  const headerAnim = useRef(new Animated.Value(0)).current;
-  const notifyAnim = useRef(new Animated.Value(0)).current;
-  const timeAnim = useRef(new Animated.Value(0)).current;
-  const resetAnim = useRef(new Animated.Value(0)).current;
-
-  // Load settings and normalize local editable state. / 設定を読み込みローカル編集状態へ反映。
-  const load = useCallback(async () => {
-    setLoading(true);
-    setFatalError(null);
-    setNotice(null);
-    try {
-      const saved = await getSettings();
-      setLocalSettings(saved);
-      setMorningInput(saved.notifications.morningTime);
-      setNightInput(saved.notifications.nightTime);
-    } catch {
-      setFatalError(t('errors.settingsLoadFail'));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
-  // Initial data fetch for settings. / 設定の初回取得。
+  const [reload, setReload] = useState(0);
   useEffect(() => {
-    void load();
-  }, [load]);
+    let revision = 0;
+    const refresh = async () => {
+      const request = ++revision;
+      let verifyFailed = false;
+      try {
+        const saved = await refreshReminders().catch(() => {
+          verifyFailed = true;
+          return getSettings();
+        });
+        if (request !== revision) return;
+        setLocalSettings(saved);
 
-  // Load language preference separately (for local selection UI). / 言語設定を別途取得。
+        setReminderNotice(verifyFailed ? t('settings.notifications.checkFail') : null);
+        setFatalError(null);
+      } catch {
+        if (request === revision) setFatalError(t('errors.settingsLoadFail'));
+      } finally {
+        if (request === revision) setLoading(false);
+      }
+    };
+    void refresh();
+    const listener =
+      Platform.OS === 'web'
+        ? undefined
+        : AppState.addEventListener('change', (state) => {
+            if (state === 'active') void refresh();
+          });
+    return () => {
+      revision++;
+      listener?.remove();
+    };
+  }, [t, reload]);
+
+  const retry = () => {
+    setLoading(true);
+    setReload((value) => value + 1);
+  };
+
   useEffect(() => {
     getLanguagePreference().then(setLanguagePref);
   }, []);
 
-  // Track Supabase auth session for sync UI. / Supabase認証セッションを監視。
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setAuthUser(null);
-      setAuthNotice(t('settings.sync.sessionFail'));
-      return;
-    }
-
-    let mounted = true;
-    supabase.auth
-      .getUser()
-      .then(({ data, error }) => {
-        if (!mounted) return;
-        if (error) {
-          setAuthNotice(t('settings.sync.sessionFail'));
-          return;
-        }
-        setAuthUser(data.user ?? null);
-      })
-      .catch(() => {
-        if (!mounted) return;
-        setAuthNotice(t('settings.sync.sessionFail'));
-      });
-
+    if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setAuthUser(session?.user ?? null);
     });
-
-    return () => {
-      mounted = false;
-      data.subscription.unsubscribe();
-    };
-  }, [t]);
-
-  // Stagger in header/sections once on mount. / ヘッダー/セクションの順次表示。
-  useEffect(() => {
-    const anim = Animated.stagger(140, [
-      Animated.timing(headerAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.timing(notifyAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.timing(timeAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.timing(resetAnim, { toValue: 1, duration: 520, useNativeDriver: true }),
-    ]);
-    anim.start();
-    return () => anim.stop();
-  }, [headerAnim, notifyAnim, resetAnim, timeAnim]);
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   const reminderEnabled = settings.notifications.enabled;
   const permissionStatus = settings.notifications.permissionStatus;
@@ -469,153 +369,37 @@ export default function SettingsScreen() {
   const privacyPolicyUrl = appExtra.privacyPolicyUrl ?? '';
   const contactUrl = appExtra.contactUrl ?? '';
 
-  // Validate "HH:mm" time input from manual edits/pickers. / "HH:mm"形式の検証。
-  const validateTime = (value: string) => {
-    return /^([01]\d|2[0-3]):([0-5]\d)$/.test(value);
-  };
-
-  // Convert Date -> "HH:mm" for display and storage. / Dateから"HH:mm"へ変換。
-  const toTimeString = (date: Date) => {
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${hours}:${minutes}`;
-  };
-
-  // Convert "HH:mm" -> Date (today), with fallback for invalid values. / "HH:mm"を今日の日付へ変換（不正はフォールバック）。
-  const timeToDate = (time: string) => {
-    if (!validateTime(time)) return new Date();
-    const [h, m] = time.split(':').map(Number);
-    const date = new Date();
-    date.setHours(h, m, 0, 0);
-    return date;
-  };
-
-  // Persist settings locally and in storage. / ローカルとストレージに設定を保存。
-  const persistSettings = async (next: typeof settings) => {
-    setLocalSettings(next);
-    await setSettings(next);
-  };
-
-  // Apply time change and reschedule reminders if enabled. / 時刻変更を適用し、必要なら通知再予約。
-  const applyTime = async (field: TimeField, value: string) => {
-    if (!validateTime(value)) {
-      setNotice(t('settings.time.invalid'));
-      return;
-    }
-
-    const prevIds = {
-      morningId: settings.notifications.morningId,
-      nightId: settings.notifications.nightId,
-    };
-
-    const next = {
-      ...settings,
-      notifications: {
-        ...settings.notifications,
-        morningTime: field === 'morning' ? value : settings.notifications.morningTime,
-        nightTime: field === 'night' ? value : settings.notifications.nightTime,
-      },
-    };
-
-    setNotice(null);
-    if (next.notifications.enabled) {
-      try {
-        await cancelDailyReminders(prevIds);
-        const ids = await scheduleDailyReminders(
-          next.notifications.morningTime,
-          next.notifications.nightTime,
-        );
-        await persistSettings({
-          ...next,
-          notifications: { ...next.notifications, ...ids },
-        });
-      } catch {
-        setNotice(t('settings.notifications.rescheduleFail'));
-      }
-    } else {
-      await persistSettings(next);
-    }
-  };
-
-  // Wire picker changes to state and persistence. / ピッカー変更を状態/保存に反映。
-  const handleTimeChange = (field: TimeField) => (event: DateTimePickerEvent, date?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowMorningPicker(false);
-      setShowNightPicker(false);
-    }
-
-    if (event.type === 'dismissed' || !date) return;
-
-    const value = toTimeString(date);
-    if (field === 'morning') setMorningInput(value);
-    if (field === 'night') setNightInput(value);
-    void applyTime(field, value);
-  };
-
-  // Turn reminders on/off and sync with OS permission state. / 通知ON/OFFと権限状態の同期。
-  const toggleReminders = async (nextEnabled: boolean) => {
-    setNotice(null);
-    if (!nextEnabled) {
-      try {
-        await cancelDailyReminders(settings.notifications);
-        await persistSettings({
-          ...settings,
-          notifications: {
-            ...settings.notifications,
-            enabled: false,
-            morningId: undefined,
-            nightId: undefined,
-          },
-        });
-      } catch {
-        setNotice(t('settings.notifications.stopFail'));
-      }
-      return;
-    }
-
-    const status = await ensureNotificationPermission();
-    if (status !== 'granted') {
-      await persistSettings({
-        ...settings,
-        notifications: {
-          ...settings.notifications,
-          enabled: false,
-          permissionStatus: status,
-        },
-      });
-      setNotice(t('settings.notifications.permissionRequired'));
-      return;
-    }
-
+  const saveReminderChange = async (change: Parameters<typeof updateReminders>[0]) => {
+    setReminderBusy(true);
+    setReminderNotice(null);
     try {
-      const ids = await scheduleDailyReminders(
-        settings.notifications.morningTime,
-        settings.notifications.nightTime,
-      );
-      await persistSettings({
-        ...settings,
-        notifications: {
-          ...settings.notifications,
-          enabled: true,
-          permissionStatus: status,
-          ...ids,
-        },
-      });
+      const saved = await updateReminders(change);
+      setLocalSettings(saved);
+      if (
+        change.enabled &&
+        !saved.notifications.enabled &&
+        saved.notifications.permissionStatus !== 'denied'
+      )
+        setReminderNotice(t('settings.notifications.permissionRequired'));
     } catch {
-      setNotice(t('settings.notifications.scheduleFail'));
+      const saved = await getSettings().catch(() => settings);
+      setLocalSettings(saved);
+      const key =
+        change.enabled === false ? 'stopFail' : change.enabled ? 'scheduleFail' : 'rescheduleFail';
+      setReminderNotice(t(`settings.notifications.${key}`));
+    } finally {
+      setReminderBusy(false);
     }
   };
 
-  // Deep-link to app settings for permission recovery. / 権限復旧のため設定画面へ。
   const openSystemSettings = async () => {
     try {
       await Linking.openSettings();
     } catch {
-      setNotice(t('settings.systemSettingsFail'));
+      setReminderNotice(t('settings.systemSettingsFail'));
     }
   };
 
-  // Open privacy policy in an in-app browser. / プライバシーポリシーをブラウザで開く。
   const openPrivacyPolicy = async () => {
     if (!privacyPolicyUrl) {
       setNotice(t('settings.legal.missingUrl'));
@@ -628,7 +412,6 @@ export default function SettingsScreen() {
     }
   };
 
-  // Open external contact page in an in-app browser. / お問い合わせページをブラウザで開く。
   const openContactPage = async () => {
     if (!contactUrl) {
       setNotice(t('settings.contact.missingUrl'));
@@ -664,8 +447,7 @@ export default function SettingsScreen() {
     try {
       await signInWithEmailPassword(email, authPassword);
       setAuthNotice(t('settings.sync.signInSuccess'));
-    } catch (err) {
-      console.error('Failed to sign in.', err);
+    } catch {
       setAuthNotice(t('settings.sync.signInFail'));
     } finally {
       setAuthBusy(false);
@@ -695,8 +477,7 @@ export default function SettingsScreen() {
     try {
       await signUpWithEmailPassword(email, authPassword);
       setAuthNotice(t('settings.sync.signUpSuccess'));
-    } catch (err) {
-      console.error('Failed to sign up.', err);
+    } catch {
       setAuthNotice(t('settings.sync.signUpFail'));
     } finally {
       setAuthBusy(false);
@@ -711,40 +492,51 @@ export default function SettingsScreen() {
     }
     setAuthBusy(true);
     try {
+      requireActive(account);
+      if (!supabase) return;
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-    } catch (err) {
-      console.error('Failed to sign out.', err);
+    } catch {
       setAuthNotice(t('settings.sync.signOutFail'));
     } finally {
       setAuthBusy(false);
     }
   };
 
-  const handleDeleteAccount = () => {
-    Alert.alert(t('settings.sync.deleteAccountTitle'), t('settings.sync.deleteAccountBody'), [
+  const confirmAction = (
+    title: string,
+    body: string,
+    confirm: string,
+    action: () => Promise<void>,
+  ) => {
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${body}`)) void action();
+      return;
+    }
+    Alert.alert(title, body, [
       { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('settings.sync.deleteAccountConfirm'),
-        style: 'destructive',
-        onPress: async () => {
-          if (!isSupabaseConfigured) {
-            setAuthNotice(t('settings.sync.sessionFail'));
-            return;
-          }
-          setAuthBusy(true);
-          setAuthNotice(null);
-          try {
-            await deleteAccount();
-          } catch (err) {
-            console.error('Failed to delete account.', err);
-            setAuthNotice(t('settings.sync.deleteAccountFail'));
-          } finally {
-            setAuthBusy(false);
-          }
-        },
-      },
+      { text: confirm, style: 'destructive', onPress: action },
     ]);
+  };
+
+  const handleDeleteAccount = () => {
+    if (authBusy || syncBusy || !account.userId) return;
+    confirmAction(
+      t('settings.sync.deleteAccountTitle'),
+      t('settings.sync.deleteAccountBody'),
+      t('settings.sync.deleteAccountConfirm'),
+      async () => {
+        setAuthBusy(true);
+        setAuthNotice(null);
+        try {
+          await deleteAccount(account);
+        } catch {
+          setAuthNotice(t('settings.sync.deleteAccountFail'));
+        } finally {
+          setAuthBusy(false);
+        }
+      },
+    );
   };
 
   const handleSyncNow = async () => {
@@ -759,35 +551,36 @@ export default function SettingsScreen() {
     }
     setSyncBusy(true);
     try {
-      await syncNow();
+      requireActive(account);
+      await syncNow(account);
       setAuthNotice(t('settings.sync.syncSuccess'));
-    } catch (err) {
-      console.error('Failed to sync.', err);
+    } catch {
       setAuthNotice(t('settings.sync.syncFail'));
     } finally {
       setSyncBusy(false);
     }
   };
 
-  // Confirm and execute a full progress reset. / 進捗の全リセット確認と実行。
   const handleReset = () => {
-    Alert.alert(t('settings.reset.title'), t('settings.reset.body'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('settings.reset.confirm'),
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await resetAllProgress();
-          } catch {
-            setNotice(t('settings.reset.fail'));
-          }
-        },
+    if (authBusy || syncBusy) return;
+    confirmAction(
+      t('settings.reset.title'),
+      t(account.userId ? 'settings.reset.signedInBody' : 'settings.reset.body'),
+      t('settings.reset.confirm'),
+      async () => {
+        setAuthBusy(true);
+        try {
+          await resetAllProgress(account);
+          setNotice(t('settings.reset.success'));
+        } catch {
+          setNotice(t('settings.reset.fail'));
+        } finally {
+          setAuthBusy(false);
+        }
       },
-    ]);
+    );
   };
 
-  // Derived labels for status chips and rows. / ステータス表示用ラベル。
   const settingsSummary = useMemo(() => {
     return reminderEnabled ? t('settings.notifications.on') : t('settings.notifications.off');
   }, [reminderEnabled, t]);
@@ -798,7 +591,6 @@ export default function SettingsScreen() {
     return t('settings.sync.signedInNoEmail');
   }, [authUser, t]);
 
-  // Display options for language selection. / 言語選択の表示オプション。
   const languageOptions = useMemo(
     () => [
       { value: 'system' as const, label: t('settings.language.system') },
@@ -808,7 +600,6 @@ export default function SettingsScreen() {
     [t],
   );
 
-  // Display options for theme selection. / テーマ選択の表示オプション。
   const themeOptions = useMemo(
     () => [
       { value: 'system' as const, label: t('settings.theme.system') },
@@ -818,13 +609,11 @@ export default function SettingsScreen() {
     [t],
   );
 
-  // Save language preference and switch i18n locale. / 言語設定を保存してi18n切替。
   const handleLanguageSelect = async (value: LanguagePreference) => {
     setLanguagePref(value);
     await setLanguagePreference(value);
   };
 
-  // Load-state and error-state gates before main UI. / ロード/エラー状態の分岐。
   if (loading) {
     return (
       <Screen edges={['top']}>
@@ -839,7 +628,7 @@ export default function SettingsScreen() {
   }
 
   if (fatalError) {
-    return <ErrorState message={fatalError} onRetry={load} showBack />;
+    return <ErrorState message={fatalError} onRetry={retry} showBack />;
   }
 
   return (
@@ -850,336 +639,399 @@ export default function SettingsScreen() {
       >
         <ScrollView
           style={styles.screen}
-          contentContainerStyle={[styles.content, responsive.contentStyle]}
+          contentContainerStyle={[responsive.contentStyle, styles.content]}
         >
-        <BackButton />
-        <Animated.View style={[styles.headerCard, entranceStyle(headerAnim)]}>
-          <Text style={styles.kicker}>{t('settings.kicker')}</Text>
-          <View style={styles.headerRow}>
-            <Text style={styles.headerTitle}>{t('settings.headerTitle')}</Text>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{settingsSummary}</Text>
-            </View>
-          </View>
-          <Text style={styles.headerBody}>{t('settings.headerBody')}</Text>
-        </Animated.View>
-
-        {!!notice && (
-          <Animated.View style={[styles.noticeCard, entranceStyle(notifyAnim)]}>
-            <Text style={styles.noticeText}>{notice}</Text>
-          </Animated.View>
-        )}
-
-        <Animated.View style={[styles.card, entranceStyle(notifyAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.language.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.language.description')}</Text>
-
-          <View style={styles.optionList}>
-            {languageOptions.map((option, index) => (
-              <Pressable
-                key={option.value}
-                onPress={() => handleLanguageSelect(option.value)}
-                style={({ pressed }) => [
-                  styles.optionRow,
-                  index > 0 && styles.optionRowDivider,
-                  pressed && styles.optionRowPressed,
-                ]}
-              >
-                <View style={styles.radioOuter}>
-                  {languagePref === option.value && <View style={styles.radioInner} />}
-                </View>
-                <Text style={styles.optionText}>{option.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.sectionHint}>{t('settings.language.note')}</Text>
-        </Animated.View>
-
-        <Animated.View style={[styles.card, entranceStyle(notifyAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.theme.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.theme.description')}</Text>
-
-          <View style={styles.optionList}>
-            {themeOptions.map((option, index) => (
-              <Pressable
-                key={option.value}
-                onPress={() => setPreference(option.value)}
-                style={({ pressed }) => [
-                  styles.optionRow,
-                  index > 0 && styles.optionRowDivider,
-                  pressed && styles.optionRowPressed,
-                ]}
-              >
-                <View style={styles.radioOuter}>
-                  {preference === option.value && <View style={styles.radioInner} />}
-                </View>
-                <Text style={styles.optionText}>{option.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Animated.View>
-
-        <Animated.View style={[styles.card, entranceStyle(notifyAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.notifications.title')}</Text>
-          <Text style={styles.sectionSubtitle}>
-            {t('common.statusWithValue', { value: settingsSummary })}
+          <BackButton />
+          <Text accessibilityRole="header" style={styles.headerTitle}>
+            {t('settings.headerTitle')}
           </Text>
 
-          <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>{t('settings.notifications.toggle')}</Text>
-            <Switch
-              value={reminderEnabled}
-              onValueChange={toggleReminders}
-              trackColor={{
-                false: theme.colors.border,
-                true: theme.colors.accentSoft,
-              }}
-              thumbColor={reminderEnabled ? theme.colors.accent : theme.colors.surface}
-              ios_backgroundColor={theme.colors.surfaceMuted}
-            />
-          </View>
-
-          {permissionStatus === 'denied' && (
-            <View style={styles.inlineNotice}>
-              <Text style={styles.inlineNoticeText}>
-                {t('settings.notifications.permissionDenied')}
+          {!!notice && (
+            <View style={styles.noticeCard}>
+              <Text accessibilityRole="alert" style={styles.noticeText}>
+                {notice}
               </Text>
-              <Pressable
-                onPress={openSystemSettings}
-                style={({ pressed }) => [styles.ghostButton, pressed && styles.ghostButtonPressed]}
-              >
-                <Text style={styles.ghostButtonText}>
-                  {t('settings.notifications.openSettings')}
-                </Text>
-              </Pressable>
             </View>
           )}
-        </Animated.View>
 
-        <Animated.View style={[styles.card, entranceStyle(timeAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.time.title')}</Text>
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.language.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.language.description')}</Text>
 
-          <View style={styles.timeBlock}>
-            <Text style={styles.timeLabel}>{t('settings.time.morning')}</Text>
-            <Pressable
-              onPress={() => setShowMorningPicker(true)}
-              style={({ pressed }) => [styles.timeInput, pressed && styles.timeInputPressed]}
+            <View
+              style={styles.optionList}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('settings.language.title')}
             >
-              <Text style={styles.timeValue}>{morningInput}</Text>
-            </Pressable>
-            {showMorningPicker && (
-              <DateTimePicker
-                mode="time"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                value={timeToDate(morningInput)}
-                onChange={handleTimeChange('morning')}
-              />
-            )}
-            {showMorningPicker && Platform.OS === 'ios' && (
-              <Pressable
-                onPress={() => setShowMorningPicker(false)}
-                style={({ pressed }) => [styles.ghostButton, pressed && styles.ghostButtonPressed]}
-              >
-                <Text style={styles.ghostButtonText}>{t('common.done')}</Text>
-              </Pressable>
-            )}
-          </View>
-
-          <View style={styles.timeBlock}>
-            <Text style={styles.timeLabel}>{t('settings.time.night')}</Text>
-            <Pressable
-              onPress={() => setShowNightPicker(true)}
-              style={({ pressed }) => [styles.timeInput, pressed && styles.timeInputPressed]}
-            >
-              <Text style={styles.timeValue}>{nightInput}</Text>
-            </Pressable>
-            {showNightPicker && (
-              <DateTimePicker
-                mode="time"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                value={timeToDate(nightInput)}
-                onChange={handleTimeChange('night')}
-              />
-            )}
-            {showNightPicker && Platform.OS === 'ios' && (
-              <Pressable
-                onPress={() => setShowNightPicker(false)}
-                style={({ pressed }) => [styles.ghostButton, pressed && styles.ghostButtonPressed]}
-              >
-                <Text style={styles.ghostButtonText}>{t('common.done')}</Text>
-              </Pressable>
-            )}
-          </View>
-        </Animated.View>
-
-        <Animated.View style={[styles.card, entranceStyle(notifyAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.sync.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.sync.description')}</Text>
-          <Text style={styles.authStatus}>{authStatus}</Text>
-          {!!authNotice && <Text style={styles.sectionHint}>{authNotice}</Text>}
-
-          <View style={styles.actionRow}>
-            {!authUser ? (
-              <View style={{ flex: 1 }}>
-                <TextInput
-                  value={authEmail}
-                  onChangeText={setAuthEmail}
-                  placeholder={t('settings.sync.emailPlaceholder')}
-                  placeholderTextColor={theme.colors.inkMuted}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  editable={isSupabaseConfigured}
-                  style={styles.authInput}
-                />
-                <TextInput
-                  value={authPassword}
-                  onChangeText={setAuthPassword}
-                  placeholder={t('settings.sync.passwordPlaceholder')}
-                  placeholderTextColor={theme.colors.inkMuted}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  editable={isSupabaseConfigured}
-                  style={[styles.authInput, { marginTop: theme.spacing.sm }]}
-                />
-                <Pressable
-                  onPress={handleSignIn}
-                  disabled={authBusy || !isSupabaseConfigured}
+              {languageOptions.map((option, index) => (
+                <CheckedOption
+                  key={option.value}
+                  group={optionsId + '-language'}
+                  accessibilityLabel={option.label}
+                  checked={languagePref === option.value}
+                  onPress={() => handleLanguageSelect(option.value)}
                   style={({ pressed }) => [
-                    styles.actionButton,
-                    pressed && styles.actionButtonPressed,
-                    (authBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                    { marginTop: theme.spacing.sm },
+                    styles.optionRow,
+                    index > 0 && styles.optionRowDivider,
+                    pressed && styles.optionRowPressed,
                   ]}
                 >
-                  <Text style={styles.actionButtonText}>{t('settings.sync.signIn')}</Text>
+                  <View style={styles.radioOuter}>
+                    {languagePref === option.value && <View style={styles.radioInner} />}
+                  </View>
+                  <Text style={styles.optionText}>{option.label}</Text>
+                </CheckedOption>
+              ))}
+            </View>
+
+            <Text style={styles.sectionHint}>{t('settings.language.note')}</Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.theme.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.theme.description')}</Text>
+
+            <View
+              style={styles.optionList}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('settings.theme.title')}
+            >
+              {themeOptions.map((option, index) => (
+                <CheckedOption
+                  key={option.value}
+                  group={optionsId + '-theme'}
+                  accessibilityLabel={option.label}
+                  checked={preference === option.value}
+                  onPress={() => setPreference(option.value)}
+                  style={({ pressed }) => [
+                    styles.optionRow,
+                    index > 0 && styles.optionRowDivider,
+                    pressed && styles.optionRowPressed,
+                  ]}
+                >
+                  <View style={styles.radioOuter}>
+                    {preference === option.value && <View style={styles.radioInner} />}
+                  </View>
+                  <Text style={styles.optionText}>{option.label}</Text>
+                </CheckedOption>
+              ))}
+            </View>
+          </View>
+
+          {Platform.OS !== 'web' && (
+            <>
+              <View style={styles.card}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
+                  {t('settings.notifications.title')}
+                </Text>
+                {settings.notifications.pendingCancellation && (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={reminderBusy}
+                    onPress={() => void saveReminderChange({})}
+                    style={styles.inlineNotice}
+                  >
+                    <Text style={styles.inlineNoticeText}>
+                      {t('settings.notifications.retryCancellation')}
+                    </Text>
+                  </Pressable>
+                )}
+                <Text style={styles.sectionSubtitle}>
+                  {t('common.statusWithValue', { value: settingsSummary })}
+                </Text>
+
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityLabel={t('settings.notifications.toggle')}
+                  accessibilityState={{
+                    checked: reminderEnabled,
+                    disabled: reminderBusy,
+                    busy: reminderBusy,
+                  }}
+                  disabled={reminderBusy}
+                  style={styles.switchRow}
+                  onPress={() => void saveReminderChange({ enabled: !reminderEnabled })}
+                >
+                  <Text style={styles.switchLabel}>{t('settings.notifications.toggle')}</Text>
+                  <Switch
+                    accessible={false}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    pointerEvents="none"
+                    value={reminderEnabled}
+                    disabled={reminderBusy}
+                    trackColor={{
+                      false: theme.colors.border,
+                      true: theme.colors.accentSoft,
+                    }}
+                    thumbColor={reminderEnabled ? theme.colors.accent : theme.colors.surface}
+                    ios_backgroundColor={theme.colors.surfaceMuted}
+                  />
                 </Pressable>
-                <Pressable
-                  onPress={handleSignUp}
-                  disabled={authBusy || !isSupabaseConfigured}
-                  style={({ pressed }) => [
-                    styles.actionButtonOutline,
-                    pressed && styles.actionButtonPressed,
-                    (authBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                    { marginTop: theme.spacing.sm },
-                  ]}
-                >
-                  <Text style={styles.actionButtonOutlineText}>
-                    {t('settings.sync.signUp')}
+                {reminderNotice && (
+                  <Text accessibilityRole="alert" style={styles.noticeText}>
+                    {reminderNotice}
                   </Text>
-                </Pressable>
+                )}
+                {!reminderNotice &&
+                  permissionStatus !== 'denied' &&
+                  settings.notifications.missingSchedule && (
+                    <Text accessibilityRole="alert" style={styles.inlineNoticeText}>
+                      {t('settings.notifications.missing')}
+                    </Text>
+                  )}
+
+                {permissionStatus === 'denied' && (
+                  <View style={styles.inlineNotice}>
+                    <Text style={styles.inlineNoticeText}>
+                      {t('settings.notifications.permissionDenied')}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={openSystemSettings}
+                      style={({ pressed }) => [
+                        styles.ghostButton,
+                        pressed && styles.ghostButtonPressed,
+                      ]}
+                    >
+                      <Text style={styles.ghostButtonText}>
+                        {t('settings.notifications.openSettings')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
-            ) : (
-              <View style={{ flex: 1, gap: theme.spacing.sm }}>
-                <Pressable
-                  onPress={handleSignOut}
-                  disabled={authBusy || !isSupabaseConfigured}
-                  style={({ pressed }) => [
-                    styles.actionButtonOutline,
-                    pressed && styles.actionButtonPressed,
-                    (authBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                  ]}
-                >
-                  <Text style={styles.actionButtonOutlineText}>{t('settings.sync.signOut')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleDeleteAccount}
-                  disabled={authBusy || !isSupabaseConfigured}
-                  style={({ pressed }) => [
-                    styles.dangerButton,
-                    pressed && styles.dangerButtonPressed,
-                    (authBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                  ]}
-                >
-                  <Text style={styles.dangerButtonText}>{t('settings.sync.deleteAccount')}</Text>
-                </Pressable>
+
+              <View style={styles.card}>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
+                  {t('settings.time.title')}
+                </Text>
+
+                <ReminderTime
+                  label={t('settings.time.morning')}
+                  time={settings.notifications.morningTime}
+                  disabled={reminderBusy}
+                  onConfirm={(morningTime) => void saveReminderChange({ morningTime })}
+                />
+                <ReminderTime
+                  label={t('settings.time.night')}
+                  time={settings.notifications.nightTime}
+                  disabled={reminderBusy}
+                  onConfirm={(nightTime) => void saveReminderChange({ nightTime })}
+                />
               </View>
+            </>
+          )}
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.sync.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+              {t(isSupabaseConfigured ? 'settings.sync.description' : 'settings.sync.localOnly')}
+            </Text>
+            {isSupabaseConfigured && (
+              <>
+                <Text style={styles.authStatus}>{authStatus}</Text>
+                <SyncNotice />
+                {!!authNotice && (
+                  <Text accessibilityLiveRegion="polite" style={styles.sectionHint}>
+                    {authNotice}
+                  </Text>
+                )}
+
+                <View style={styles.actionRow}>
+                  {!authUser ? (
+                    <View style={{ flex: 1 }}>
+                      <TextInput
+                        value={authEmail}
+                        onChangeText={setAuthEmail}
+                        accessibilityLabel={t('settings.sync.emailPlaceholder')}
+                        placeholder={t('settings.sync.emailPlaceholder')}
+                        placeholderTextColor={theme.colors.inkMuted}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        editable={isSupabaseConfigured}
+                        style={styles.authInput}
+                      />
+                      <TextInput
+                        value={authPassword}
+                        onChangeText={setAuthPassword}
+                        accessibilityLabel={t('settings.sync.passwordPlaceholder')}
+                        placeholder={t('settings.sync.passwordPlaceholder')}
+                        placeholderTextColor={theme.colors.inkMuted}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        editable={isSupabaseConfigured}
+                        style={[styles.authInput, { marginTop: theme.spacing.sm }]}
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={handleSignIn}
+                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                        style={({ pressed }) => [
+                          styles.actionButton,
+                          pressed && styles.actionButtonPressed,
+                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                          { marginTop: theme.spacing.sm },
+                        ]}
+                      >
+                        <Text style={styles.actionButtonText}>{t('settings.sync.signIn')}</Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={handleSignUp}
+                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                        style={({ pressed }) => [
+                          styles.actionButtonOutline,
+                          pressed && styles.actionButtonPressed,
+                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                          { marginTop: theme.spacing.sm },
+                        ]}
+                      >
+                        <Text style={styles.actionButtonOutlineText}>
+                          {t('settings.sync.signUp')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <View style={{ flex: 1, gap: theme.spacing.sm }}>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={handleSyncNow}
+                        disabled={syncBusy || authBusy || !authUser}
+                        style={({ pressed }) => [
+                          styles.actionButton,
+                          pressed && styles.actionButtonPressed,
+                          (syncBusy || authBusy || !authUser) && { opacity: 0.6 },
+                        ]}
+                      >
+                        <Text style={styles.actionButtonText}>{t('settings.sync.syncNow')}</Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={handleSignOut}
+                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                        style={({ pressed }) => [
+                          styles.actionButtonOutline,
+                          pressed && styles.actionButtonPressed,
+                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                        ]}
+                      >
+                        <Text style={styles.actionButtonOutlineText}>
+                          {t('settings.sync.signOut')}
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={handleDeleteAccount}
+                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                        style={({ pressed }) => [
+                          styles.dangerButton,
+                          pressed && styles.dangerButtonPressed,
+                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                        ]}
+                      >
+                        <Text style={styles.dangerButtonText}>
+                          {t('settings.sync.deleteAccount')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </View>
+              </>
             )}
+          </View>
 
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.reset.sectionTitle')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.reset.sectionBody')}</Text>
             <Pressable
-              onPress={handleSyncNow}
-              disabled={syncBusy || authBusy || !isSupabaseConfigured}
-              style={({ pressed }) => [
-                styles.actionButton,
-                pressed && styles.actionButtonPressed,
-                (syncBusy || authBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-              ]}
+              accessibilityRole="button"
+              disabled={authBusy || syncBusy}
+              onPress={handleReset}
+              style={({ pressed }) => [styles.dangerButton, pressed && styles.dangerButtonPressed]}
             >
-              <Text style={styles.actionButtonText}>{t('settings.sync.syncNow')}</Text>
+              <Text style={styles.dangerButtonText}>{t('settings.reset.button')}</Text>
             </Pressable>
           </View>
-        </Animated.View>
 
-        <Animated.View style={[styles.card, entranceStyle(resetAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.reset.sectionTitle')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.reset.sectionBody')}</Text>
-          <Pressable
-            onPress={handleReset}
-            style={({ pressed }) => [styles.dangerButton, pressed && styles.dangerButtonPressed]}
-          >
-            <Text style={styles.dangerButtonText}>{t('settings.reset.button')}</Text>
-          </Pressable>
-        </Animated.View>
-
-        <Animated.View style={[styles.card, entranceStyle(resetAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.updates.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.updates.body')}</Text>
-          <View style={styles.linkList}>
-            <Pressable
-              onPress={() => router.push('/updates')}
-              style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
-            >
-              <Text style={styles.linkText}>{t('settings.updates.open')}</Text>
-              <AppIcon name="arrow-forward" size={18} color={theme.colors.inkMuted} />
-            </Pressable>
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.updates.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.updates.body')}</Text>
+            <View style={styles.linkList}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/updates')}
+                style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
+              >
+                <Text style={styles.linkText}>{t('settings.updates.open')}</Text>
+                <AppIcon name="arrow-forward" size={18} color={theme.colors.inkMuted} />
+              </Pressable>
+            </View>
           </View>
-        </Animated.View>
 
-        <Animated.View style={[styles.card, entranceStyle(resetAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.legal.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.legal.body')}</Text>
-          <View style={styles.linkList}>
-            <Pressable
-              onPress={openPrivacyPolicy}
-              style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
-            >
-              <Text style={styles.linkText}>{t('settings.legal.privacy')}</Text>
-              <AppIcon name="arrow-ne" size={18} color={theme.colors.inkMuted} />
-            </Pressable>
-            <Pressable
-              onPress={() => router.push('/licenses')}
-              style={({ pressed }) => [
-                styles.linkRow,
-                styles.linkRowDivider,
-                pressed && styles.linkRowPressed,
-              ]}
-            >
-              <Text style={styles.linkText}>{t('settings.legal.licenses')}</Text>
-              <AppIcon name="arrow-forward" size={18} color={theme.colors.inkMuted} />
-            </Pressable>
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.legal.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.legal.body')}</Text>
+            <View style={styles.linkList}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={openPrivacyPolicy}
+                style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
+              >
+                <Text style={styles.linkText}>{t('settings.legal.privacy')}</Text>
+                <AppIcon name="arrow-ne" size={18} color={theme.colors.inkMuted} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/licenses')}
+                style={({ pressed }) => [
+                  styles.linkRow,
+                  styles.linkRowDivider,
+                  pressed && styles.linkRowPressed,
+                ]}
+              >
+                <Text style={styles.linkText}>{t('settings.legal.licenses')}</Text>
+                <AppIcon name="arrow-forward" size={18} color={theme.colors.inkMuted} />
+              </Pressable>
+            </View>
           </View>
-        </Animated.View>
 
-        <Animated.View style={[styles.card, entranceStyle(resetAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.contact.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.contact.body')}</Text>
-          <View style={styles.linkList}>
-            <Pressable
-              onPress={openContactPage}
-              style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
-            >
-              <Text style={styles.linkText}>{t('settings.contact.open')}</Text>
-              <AppIcon name="arrow-ne" size={18} color={theme.colors.inkMuted} />
-            </Pressable>
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.contact.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.contact.body')}</Text>
+            <View style={styles.linkList}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={openContactPage}
+                style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
+              >
+                <Text style={styles.linkText}>{t('settings.contact.open')}</Text>
+                <AppIcon name="arrow-ne" size={18} color={theme.colors.inkMuted} />
+              </Pressable>
+            </View>
           </View>
-        </Animated.View>
 
-        <Animated.View style={[styles.card, entranceStyle(resetAnim)]}>
-          <Text style={styles.sectionTitle}>{t('settings.disclaimer.title')}</Text>
-          <Text style={styles.sectionSubtitle}>{t('settings.disclaimer.body')}</Text>
-        </Animated.View>
+          <View style={styles.card}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('settings.disclaimer.title')}
+            </Text>
+            <Text style={styles.sectionSubtitle}>{t('settings.disclaimer.body')}</Text>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

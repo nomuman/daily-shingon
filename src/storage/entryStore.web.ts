@@ -1,86 +1,94 @@
-/**
- * Purpose: IndexedDB-backed EntryStore for web. / 目的: Web向けIndexedDB EntryStore。
- * Responsibilities: persist entries and sync metadata locally. / 役割: エントリと同期メタの永続化。
- * Inputs: Entry payloads, date keys, sync timestamps. / 入力: Entryデータ、日付キー、同期時刻。
- * Outputs: stored entries and metadata. / 出力: 保存済みEntryとメタ。
- * Dependencies: idb. / 依存: idb。
- */
 import { openDB } from 'idb';
-
+import { accountStores } from './account';
 import type { Entry, EntryStore } from './entryStore.types';
 
-let dbPromise: ReturnType<typeof openDB> | null = null;
+function createStore(name: string): EntryStore {
+  let ready: ReturnType<typeof openDB> | undefined;
 
-function getDb() {
-  if (typeof globalThis === 'undefined' || !('indexedDB' in globalThis)) {
-    return null;
-  }
-  if (!dbPromise) {
-    dbPromise = openDB('dailyshingon-web', 1, {
+  function getDb() {
+    if (!globalThis.indexedDB) throw new Error('IndexedDB is unavailable');
+    ready ??= openDB(name, 1, {
       upgrade(db) {
         db.createObjectStore('entries', { keyPath: ['date', 'slot'] });
         db.createObjectStore('meta');
       },
+      terminated() {
+        ready = undefined;
+      },
+    }).catch((error) => {
+      ready = undefined;
+      throw error;
     });
+    return ready;
   }
-  return dbPromise;
+
+  return {
+    async upsertLocal(entry) {
+      const db = await getDb();
+      await db.put('entries', entry);
+    },
+
+    async listByDate(date: string, endDate = date) {
+      const db = await getDb();
+      const range = IDBKeyRange.bound([date, 'morning'], [endDate, 'night']);
+      const entries = (await db.getAll('entries', range)) as Entry[];
+      return entries.filter((entry) => !entry.deletedAt);
+    },
+
+    async listDirty() {
+      const db = await getDb();
+      const all = (await db.getAll('entries')) as Entry[];
+      return all.filter((entry) => entry.isDirty);
+    },
+
+    async applyRemote(entries) {
+      const db = await getDb();
+      const tx = db.transaction('entries', 'readwrite');
+      for (const entry of entries) {
+        const current = (await tx.store.get([entry.date, entry.slot])) as Entry | undefined;
+        if (current?.isDirty) continue;
+        const localNote = current?.localNote ?? null;
+        await tx.store.put({
+          ...entry,
+          localNote,
+          deletedAt: localNote ? null : entry.deletedAt,
+          isDirty: false,
+        });
+      }
+      await tx.done;
+    },
+
+    async markClean(key, serverUpdatedAt) {
+      const db = await getDb();
+      const tx = db.transaction('entries', 'readwrite');
+      const entry = (await tx.store.get([key.date, key.slot])) as Entry | undefined;
+      if (entry?.clientUpdatedAt === key.clientUpdatedAt) {
+        await tx.store.put({ ...entry, isDirty: false, serverUpdatedAt });
+      }
+      await tx.done;
+    },
+
+    async getLastSyncAt() {
+      const db = await getDb();
+      return (await db.get('meta', 'last_sync_at')) ?? null;
+    },
+
+    async setLastSyncAt(value) {
+      const db = await getDb();
+      await db.put('meta', value, 'last_sync_at');
+    },
+
+    async clearAll() {
+      const db = await getDb();
+      const tx = db.transaction(['entries', 'meta'], 'readwrite');
+      await Promise.all([
+        tx.objectStore('entries').clear(),
+        tx.objectStore('meta').clear(),
+        tx.done,
+      ]);
+    },
+  };
 }
 
-export const entryStore: EntryStore = {
-  async upsertLocal(entry) {
-    const db = await getDb();
-    if (!db) return;
-    await db.put('entries', entry);
-  },
-
-  async listByDate(date: string) {
-    const db = await getDb();
-    if (!db) return [];
-    const all = (await db.getAll('entries')) as Entry[];
-    return all
-      .filter((entry) => entry.date === date && !entry.deletedAt)
-      .sort((a, b) => (a.slot < b.slot ? -1 : 1));
-  },
-
-  async listDirty() {
-    const db = await getDb();
-    if (!db) return [];
-    const all = (await db.getAll('entries')) as Entry[];
-    return all.filter((entry) => entry.isDirty);
-  },
-
-  async applyRemote(entries) {
-    const db = await getDb();
-    if (!db) return;
-    for (const entry of entries) {
-      await db.put('entries', { ...entry, isDirty: false });
-    }
-  },
-
-  async markClean(key, serverUpdatedAt) {
-    const db = await getDb();
-    if (!db) return;
-    const entry = (await db.get('entries', [key.date, key.slot])) as Entry | undefined;
-    if (!entry) return;
-    await db.put('entries', { ...entry, isDirty: false, serverUpdatedAt });
-  },
-
-  async getLastSyncAt() {
-    const db = await getDb();
-    if (!db) return null;
-    return (await db.get('meta', 'last_sync_at')) as string | null;
-  },
-
-  async setLastSyncAt(value) {
-    const db = await getDb();
-    if (!db) return;
-    await db.put('meta', value, 'last_sync_at');
-  },
-
-  async clearAll() {
-    const db = await getDb();
-    if (!db) return;
-    await db.clear('entries');
-    await db.clear('meta');
-  },
-};
+export const entryStore = createStore('dailyshingon-web');
+export const entryStoreFor = accountStores((id) => createStore(`dailyshingon-web-${id}`));

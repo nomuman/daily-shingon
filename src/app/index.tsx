@@ -1,12 +1,3 @@
-/**
- * Purpose: Root entry route that sends first-time users through onboarding. / 目的: 初回ユーザーをオンボーディングへ振り分けるルート入口。
- * Responsibilities: read onboarding state and redirect to onboarding or tabs. / 役割: オンボーディング状態を読み取り、オンボーディングまたはタブへ遷移。
- * Inputs: persisted onboarding completion flag. / 入力: 保存済みのオンボーディング完了フラグ。
- * Outputs: redirect destination or a loading screen while resolving. / 出力: リダイレクト先、または読込中画面。
- * Dependencies: Expo Router redirect, onboarding storage helper, theme tokens. / 依存: Expo RouterのRedirect、オンボーディング保存ヘルパー、テーマ。
- * Side effects: AsyncStorage read on mount. / 副作用: マウント時のAsyncStorage読込。
- * Edge cases: storage read failures fall back to showing onboarding. / 例外: 読込失敗時はオンボーディングへフォールバック。
- */
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';

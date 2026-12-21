@@ -212,3 +212,23 @@ describe('content integrity', () => {
     expect(issues).toEqual([]);
   });
 });
+
+it.each(['ja', 'en'])('offers exactly one action for each key on every day in %s', (locale) => {
+  const data = readJson<Curriculum30>(path.join(CURRICULUM_DIR, '30days.' + locale + '.json'));
+  expect(data.days).toHaveLength(30);
+  for (const day of data.days) {
+    const keys = day.actionOptions.map((option) => option.key).sort();
+    expect({ day: day.day, keys }).toEqual({ day: day.day, keys: ['body', 'mind', 'speech'] });
+    expect(keys).toContain(day.recommendedActionKey);
+  }
+});
+
+it.each(['ja', 'en'])('shows a translated title for every curriculum source in %s', (locale) => {
+  const dayBook = readJson<Curriculum30>(path.join(CURRICULUM_DIR, '30days.' + locale + '.json'));
+  const labels = readJson<{ learn: { references: Record<string, string> } }>(
+    path.join(ROOT, 'src', 'locales', locale, 'common.json'),
+  );
+  for (const id of Object.keys(dayBook.sourceIndex)) {
+    expect(labels.learn.references?.[id]?.trim()).toBeTruthy();
+  }
+});

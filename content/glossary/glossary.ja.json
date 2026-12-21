@@ -3,8 +3,8 @@
     "version": "1.0.0",
     "language": "ja",
     "title": "真言密教 用語集",
-    "description": "アプリ内で参照する用語集。各エントリは sources で根拠IDを持ち、bibliography に対応する。",
-    "generated_at": "2025-12-27",
+    "description": "学びの中に出てくる仏や人物、儀礼、経典の名前を調べられます。",
+    "generated_at": "2026-12-20",
     "schema": {
       "entry": {
         "id": "string (stable key)",
@@ -37,14 +37,12 @@
       "reading": "しんごんしゅう",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "日本の主要仏教宗派の一つで、密教（真言密教）の伝統を受け継ぐ。",
-      "definition": "真言宗は、密教（真言密教）の儀礼・実践を中心に据える日本仏教の一派。英語圏の概説では、ヴァジラヤーナ（密教）系統の一枝として説明されることが多い。",
-      "notes": "アプリでは「真言宗」「真言密教」「東密」などの表記揺れが出るので、別名はタグとして扱うと便利。",
-      "see_also": [
-        "core.esoteric_buddhism",
-        "persons.kukai"
-      ],
+      "short": "空海が日本に伝えた密教を受け継ぐ宗派。",
+      "definition": "大日如来を中心に、真言を唱え、手で印を結び、心に仏を思い描く修行を大切にします。「真言」は仏の真実の言葉を指します。",
+      "see_also": ["core.esoteric_buddhism", "persons.kukai"],
       "sources": [
+        "S_KOYASAN_SHINGONSHU",
+        "S_TOJI_SHINGON_ABOUT",
         "S_BRITANNICA_SHINGON",
         "S_WIKI_SHINGON_BUDDHISM"
       ]
@@ -55,16 +53,10 @@
       "reading": "みっきょう（しんごんみっきょう）",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "実践（修法）を通じて“秘密の意味”を体得する仏教の伝統として説明される。",
-      "definition": "高野山真言宗の解説では、密教と顕教の違いの一つとして、隠された秘密の意味を知るための修行のあり方（修法）を挙げ、三密加持（三密瑜伽）などの実践を説明している。",
-      "notes": "「秘密」は“隠すため”というより、体験・実践で理解される側面を指す説明として扱うと誤解が減る。",
-      "see_also": [
-        "core.exoteric_buddhism",
-        "doctrine.sanmitsu_kaji"
-      ],
-      "sources": [
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "short": "印や真言、瞑想を通して仏の教えを学ぶ伝統。",
+      "definition": "真言密教では、師から修法を受け継ぎ、身体の動きと言葉と心をそろえて、仏のはたらきに近づこうとします。",
+      "see_also": ["core.exoteric_buddhism", "doctrine.sanmitsu_kaji"],
+      "sources": ["S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "core.exoteric_buddhism",
@@ -72,15 +64,10 @@
       "reading": "けんぎょう",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "密教に対して、公開の教え（経典の教説）を中心に学ぶ伝統として対比される用語。",
-      "definition": "高野山真言宗の解説では、密教と顕教の違いをいくつか指摘し、密教の修法（三密加持など）を“根本的な違い”の一つとして述べている。",
-      "notes": "宗派間の優劣断定ではなく、比較の語彙として扱う。",
-      "see_also": [
-        "core.esoteric_buddhism"
-      ],
-      "sources": [
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "short": "密教と対にして使われる仏教の分類。",
+      "definition": "空海が教えの伝わり方を論じるときに用いた言葉です。聞く人に応じて、言葉で説き明かされる教えを指します。",
+      "see_also": ["core.esoteric_buddhism"],
+      "sources": ["S_SEP_KUKAI", "S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "persons.kukai",
@@ -88,15 +75,10 @@
       "reading": "くうかい",
       "category": "人物・系譜",
       "level": "beginner",
-      "short": "真言密教を日本で体系化・展開した僧として広く知られる。",
-      "definition": "哲学・思想史の概説では、空海の著作が、真言や陀羅尼など既存の実践に理論的な基礎付けを与え、儀礼実践と教理の橋渡しをした点が述べられる。",
-      "notes": "アプリでは「空海」「弘法大師（追号）」「お大師さま」などの表記を統一ルールで扱うのがおすすめ。",
-      "see_also": [
-        "persons.kobo_daishi"
-      ],
-      "sources": [
-        "S_SEP_KUKAI"
-      ]
+      "short": "唐で密教を学び、日本に伝えた僧。",
+      "definition": "空海は仏教の教えと儀礼のつながりを著作で論じました。高野山を開き、京都の東寺を真言密教の拠点にしました。",
+      "see_also": ["persons.kobo_daishi"],
+      "sources": ["S_KOYASAN_KOBODAISHI", "S_TOJI_MANDALA", "S_SEP_KUKAI"]
     },
     {
       "id": "persons.kobo_daishi",
@@ -104,35 +86,21 @@
       "reading": "こうぼうだいし",
       "category": "人物・系譜",
       "level": "beginner",
-      "short": "空海の追号（おくりな）。",
-      "definition": "高野山真言宗（公式）の人物紹介ページは、弘法大師を「お大師さま」として紹介し、即身成仏の教えに触れている。",
-      "notes": "アプリ文面では敬称・呼び方がUXに直結する。固定の“呼称ポリシー”を別ドキュメント化すると安全。",
-      "see_also": [
-        "persons.kukai",
-        "doctrine.sokushin_jobutsu"
-      ],
-      "sources": [
-        "S_KOYASAN_KOBODAISHI"
-      ]
+      "short": "空海に没後贈られた称号。",
+      "definition": "寺院で「お大師さま」と親しみを込めて呼ばれるのも空海です。寺の由緒や行事の案内では、両方の呼び方が使われます。",
+      "see_also": ["persons.kukai", "doctrine.sokushin_jobutsu"],
+      "sources": ["S_SEP_KUKAI", "S_KOYASAN_KOBODAISHI"]
     },
     {
       "id": "cosmos.dainichi",
-      "term": "大日如来（毘盧遮那仏）",
-      "reading": "だいにちにょらい（びるしゃなぶつ）",
+      "term": "大日如来",
+      "reading": "だいにちにょらい",
       "category": "中心仏・世界観",
       "level": "beginner",
-      "short": "真言宗で中心に据えられる仏として説明される。",
-      "definition": "東寺真言宗（公式）の解説では、真言宗が根本経典（大日経・金剛頂経）を拠り所とし、大日如来を中心の本尊として述べる。また大日如来を“宇宙全体”として説明する記述がある。",
-      "notes": "「中心仏」という説明は宗派・文脈によって表現が変わるので、出典付きで固定する。",
-      "see_also": [
-        "cosmos.hosshinbutsu",
-        "texts.dainichikyo",
-        "texts.kongochokyo"
-      ],
-      "sources": [
-        "S_TOJI_SHINGON_ABOUT",
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "short": "真言密教の中心となる仏。",
+      "definition": "東寺真言宗では、宇宙全体を大日如来の姿と捉えます。曼荼羅や東寺の講堂では、ほかの仏との配置にもその考え方が表れます。",
+      "see_also": ["cosmos.hosshinbutsu", "texts.dainichikyo", "texts.kongochokyo"],
+      "sources": ["S_TOJI_MANDALA", "S_TOJI_SHINGON_ABOUT", "S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "cosmos.hosshinbutsu",
@@ -140,16 +108,10 @@
       "reading": "ほっしんぶつ",
       "category": "中心仏・世界観",
       "level": "intermediate",
-      "short": "宇宙（法界）の真理そのものを仏格化した存在として説明される。",
-      "definition": "高野山真言宗の解説では、密教の仏や菩薩を“宇宙（法界）の真理そのもの（法）”として捉え、身体的イメージとして表された存在を法身仏と呼ぶ旨が述べられる。",
-      "notes": "アプリでは“抽象概念→行い”へ落とす導線が大事（例：今日の言動を三密として整える）。",
-      "see_also": [
-        "cosmos.dainichi",
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "short": "世界にあまねく真理を仏の姿で表したもの。",
+      "definition": "「法」は仏の真理、「身」は身体を意味します。真言密教では大日如来を法身仏と捉え、そのはたらきを身近な世界に見いだします。",
+      "see_also": ["cosmos.dainichi", "doctrine.sanmitsu"],
+      "sources": ["S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "doctrine.shingon_mantra",
@@ -157,16 +119,10 @@
       "reading": "しんごん",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "真言宗の「真言」はマントラを指す、と公式に説明される。",
-      "definition": "東寺真言宗（公式）は、真言宗の「真言」を“古代インドの言葉でマントラ”として説明し、「仏様の言葉／真実の言葉」という意味合いを述べる。",
-      "notes": "アプリ内で具体の真言テキストを載せる場合は、典拠（読誦形）と宗派差・作法差の注意書きが必須。",
-      "see_also": [
-        "practice.sanmitsu_speech",
-        "practice.kongyo"
-      ],
-      "sources": [
-        "S_TOJI_SHINGON_ABOUT"
-      ]
+      "short": "仏の言葉を意味する「マントラ」の訳語。",
+      "definition": "真言を声に出して唱えることは、三密のうちの口密にあたります。真言宗の名もこの言葉に由来します。",
+      "see_also": ["practice.sanmitsu_speech", "practice.kongyo"],
+      "sources": ["S_MUSUBIDAISHI_SANMITSU", "S_TOJI_SHINGON_ABOUT"]
     },
     {
       "id": "doctrine.sanmitsu",
@@ -174,19 +130,15 @@
       "reading": "さんみつ",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "身（動作）・口（言葉）・意（心）をまとめた枠組みとして説明される。",
-      "definition": "総本山金剛峯寺の解説では、動作による身密、言葉による口密、心による意密の三つを合わせて三密とし、これを顕す修行を加持と説明している。高野山真言宗の解説でも、仏（本尊）の身口意と行者の身口意の働きの感応（三密加持）が述べられる。",
-      "notes": "アプリの“毎日の実践”を三密に割り当てる設計にすると、宗教用語が生活導線になる。",
+      "short": "身密・口密・意密という三つのはたらき。",
+      "definition": "印を結ぶ手、真言を唱える声、仏を思う心。密教では、この三つがそろって仏のはたらきに応じることを大切にします。",
       "see_also": [
         "doctrine.sanmitsu_kaji",
         "practice.sanmitsu_body",
         "practice.sanmitsu_speech",
         "practice.sanmitsu_mind"
       ],
-      "sources": [
-        "S_MUSUBIDAISHI_SANMITSU",
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "sources": ["S_KOYASAN_SHINGONSHU", "S_MUSUBIDAISHI_SANMITSU"]
     },
     {
       "id": "doctrine.sanmitsu_kaji",
@@ -194,16 +146,10 @@
       "reading": "さんみつかじ",
       "category": "教理・キーワード",
       "level": "intermediate",
-      "short": "仏（本尊）の三密と行者の三密が感応し一体となる実践として説明される。",
-      "definition": "高野山真言宗の解説では、真言密教の修法を三密加持（三密瑜伽）などと言い、仏（本尊）の身口意の働きと行者の身口意の働きが互いに感応して区別が消え一体となる境地に安住する瞑想として述べる。",
-      "notes": "アプリで扱う場合、儀礼の“再現”ではなく、日常の整え（身口意）として翻訳するのが安全。",
-      "see_also": [
-        "doctrine.nyuga_ganyu",
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "short": "仏と修行者の身・口・意が互いに応じ合うこと。",
+      "definition": "三密瑜伽ともいいます。手で印を結び、口で真言を唱え、心を本尊に向ける修行の中で、仏との一体を観じます。",
+      "see_also": ["doctrine.nyuga_ganyu", "doctrine.sanmitsu"],
+      "sources": ["S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "doctrine.nyuga_ganyu",
@@ -211,16 +157,10 @@
       "reading": "にゅうががにゅう",
       "category": "教理・キーワード",
       "level": "intermediate",
-      "short": "仏が我に入り、我が仏に入る、という意味で説明される。",
-      "definition": "高野山真言宗の解説は、三密加持のあり方を「入我我入」と呼ぶことに触れている。寺院の解説でも、仏と一体となる境地の呼称として説明される。",
-      "notes": "アプリでは“体験の言語化”が難しいので、まずは行動の記録（勤行・所作）と振り返り（意密）で足場を作る。",
-      "see_also": [
-        "doctrine.sanmitsu_kaji"
-      ],
-      "sources": [
-        "S_KOYASAN_SHINGONSHU",
-        "S_MATSUOJI_SANMITSU_KAJI"
-      ]
+      "short": "仏と自分が一体となる境地を示す言葉。",
+      "definition": "「入我」は仏が私の中に入ること、「我入」は私が仏の中に入ること。三密加持で観じる境地を、両方の側から表します。",
+      "see_also": ["doctrine.sanmitsu_kaji"],
+      "sources": ["S_KOYASAN_SHINGONSHU", "S_MATSUOJI_SANMITSU_KAJI"]
     },
     {
       "id": "doctrine.sokushin_jobutsu",
@@ -228,18 +168,10 @@
       "reading": "そくしんじょうぶつ",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "この身のままで仏になる、という真言宗の教えとして公式に説明される。",
-      "definition": "総本山金剛峯寺の解説は、真言宗の教えの特徴として即身成仏を挙げ、弘法大師の『即身成仏義』に触れつつ、六大・四曼・三密と関連づけて述べている。高野山真言宗（公式）の人物紹介も、即身成仏の教えに言及する。",
-      "notes": "アプリでは“結果（悟り）”より“日々の実践の型”に落とすと誤解が減る。",
-      "see_also": [
-        "doctrine.rokudai",
-        "mandala.shiman",
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_MUSUBIDAISHI_SOKUSHIN",
-        "S_KOYASAN_KOBODAISHI"
-      ]
+      "short": "生きているこの身で仏の悟りを開くこと。",
+      "definition": "空海は『即身成仏義』で、世界を成り立たせる六大、その現れを表す四曼、身・口・意の三密を結びつけて説きました。",
+      "see_also": ["doctrine.rokudai", "mandala.shiman", "doctrine.sanmitsu"],
+      "sources": ["S_MUSUBIDAISHI_SOKUSHIN", "S_KOYASAN_KOBODAISHI"]
     },
     {
       "id": "doctrine.rokudai",
@@ -247,16 +179,10 @@
       "reading": "ろくだい",
       "category": "教理・キーワード",
       "level": "intermediate",
-      "short": "地・水・火・風・空・識の六つを宇宙構成の要素として述べる説明がある。",
-      "definition": "総本山金剛峯寺の解説では、六大を地・水・火・風・空（物質）と識（精神）の六つとして述べ、宇宙を構成する要素・すべてのものの本質として説明している。",
-      "notes": "アプリでは“世界観の理解”カードとして、日常の観察（地水火風空＋識）に紐づけると実践になりやすい。",
-      "see_also": [
-        "mandala.shiman",
-        "doctrine.sokushin_jobutsu"
-      ],
-      "sources": [
-        "S_MUSUBIDAISHI_SOKUSHIN"
-      ]
+      "short": "地・水・火・風・空・識の六つ。",
+      "definition": "世界の成り立ちを表す言葉です。地から空までの五つに、ものを認識する心のはたらきである「識」を加えます。",
+      "see_also": ["mandala.shiman", "doctrine.sokushin_jobutsu"],
+      "sources": ["S_MUSUBIDAISHI_SOKUSHIN"]
     },
     {
       "id": "mandala.shiman",
@@ -264,19 +190,15 @@
       "reading": "しまん（ししゅまんだら）",
       "category": "曼荼羅・シンボル",
       "level": "intermediate",
-      "short": "四種曼荼羅（大・三昧耶・法・羯磨）として学術的に説明される。",
-      "definition": "高野山大学の研究紀要（PDF）では、四種曼荼羅が大・三昧耶・法・羯磨の四種類から構成される旨が述べられる。金剛峯寺の解説も、即身成仏の文脈で“四つの曼荼羅（四曼）”に触れる。",
-      "notes": "アプリ設計では、同じ内容を「図（大）」「象徴（三昧耶）」「文字（法）」「動き（羯磨）」の4表現で出すと理解が深まる。",
+      "short": "仏の世界を表す四つの方法。",
+      "definition": "仏の姿を表す大曼荼羅、持ち物や印で示す三昧耶曼荼羅、文字で表す法曼荼羅、動きやはたらきを示す羯磨曼荼羅があります。",
       "see_also": [
         "mandala.mahamandala",
         "mandala.samaya_mandala",
         "mandala.dharma_mandala",
         "mandala.karma_mandala"
       ],
-      "sources": [
-        "S_KOYASAN_U_MANDALA_PDF",
-        "S_MUSUBIDAISHI_SOKUSHIN"
-      ]
+      "sources": ["S_KOYASAN_U_MANDALA_PDF", "S_MUSUBIDAISHI_SOKUSHIN"]
     },
     {
       "id": "mandala.mahamandala",
@@ -284,15 +206,10 @@
       "reading": "だいまんだら",
       "category": "曼荼羅・シンボル",
       "level": "intermediate",
-      "short": "諸尊の形像（姿・形）で示す曼荼羅として説明される。",
-      "definition": "四種曼荼羅の一つとして、大曼荼羅（大マンダラ）が挙げられることが、高野山大学の研究紀要（PDF）で述べられる。",
-      "notes": "UIでは“絵として見せる”領域（画像・配置）に対応。",
-      "see_also": [
-        "mandala.shiman"
-      ],
-      "sources": [
-        "S_KOYASAN_U_MANDALA_PDF"
-      ]
+      "short": "仏や菩薩の姿で表す曼荼羅。",
+      "definition": "四曼の一つです。絵の中で仏がどんな姿をして、どの方角を向き、誰の隣にいるかも見どころです。",
+      "see_also": ["mandala.shiman"],
+      "sources": ["S_KOYASAN_U_MANDALA_PDF"]
     },
     {
       "id": "mandala.samaya_mandala",
@@ -300,16 +217,10 @@
       "reading": "さんまやまんだら",
       "category": "曼荼羅・シンボル",
       "level": "advanced",
-      "short": "四種曼荼羅の一つとして“三昧耶”の曼荼羅が挙げられる。",
-      "definition": "高野山大学の研究紀要（PDF）で、四種曼荼羅の構成要素として三昧耶曼荼羅が挙げられている。",
-      "notes": "アプリでは“象徴（サイン）で理解する”カードに割り当てるのが相性良い。",
-      "see_also": [
-        "mandala.shiman",
-        "doctrine.samaya"
-      ],
-      "sources": [
-        "S_KOYASAN_U_MANDALA_PDF"
-      ]
+      "short": "持ち物や手の印で仏を表す曼荼羅。",
+      "definition": "仏が持つ法具や、指で結ぶ印が手がかりです。それぞれのしるしに、どの仏のどんな誓いが表れているかを読み取ります。",
+      "see_also": ["mandala.shiman", "doctrine.samaya"],
+      "sources": ["S_KOYASAN_U_MANDALA_PDF"]
     },
     {
       "id": "mandala.dharma_mandala",
@@ -317,16 +228,10 @@
       "reading": "ほうまんだら",
       "category": "曼荼羅・シンボル",
       "level": "advanced",
-      "short": "四種曼荼羅の一つとして“法”の曼荼羅が挙げられる。",
-      "definition": "高野山大学の研究紀要（PDF）で、四種曼荼羅の構成要素として法曼荼羅が挙げられている。",
-      "notes": "UIでは“文字（種子・真言）”の領域に対応。",
-      "see_also": [
-        "mandala.shiman",
-        "doctrine.shingon_mantra"
-      ],
-      "sources": [
-        "S_KOYASAN_U_MANDALA_PDF"
-      ]
+      "short": "文字や真言で仏を示す曼荼羅。",
+      "definition": "一字で仏を表す「種字」などが用いられます。仏の姿を描く場合と同じように、一つひとつの文字の位置にも意味があります。",
+      "see_also": ["mandala.shiman", "doctrine.shingon_mantra"],
+      "sources": ["S_KOYASAN_U_MANDALA_PDF"]
     },
     {
       "id": "mandala.karma_mandala",
@@ -334,17 +239,10 @@
       "reading": "かつままんだら",
       "category": "曼荼羅・シンボル",
       "level": "advanced",
-      "short": "四種曼荼羅の一つとして“羯磨”の曼荼羅が挙げられる。",
-      "definition": "高野山大学の研究紀要（PDF）で、四種曼荼羅の構成要素として羯磨曼荼羅が挙げられている。東寺（公式）は、空海が曼荼羅を立体化して伝える構想として羯磨曼荼羅（立体曼荼羅）に触れている。",
-      "notes": "“動き（所作）”が中心。アプリの習慣トラッカー（勤行完了→色が付く）とも相性がいい。",
-      "see_also": [
-        "practice.kongyo",
-        "mandala.ryobu_mandala"
-      ],
-      "sources": [
-        "S_KOYASAN_U_MANDALA_PDF",
-        "S_TOJI_MANDALA"
-      ]
+      "short": "仏の動きやはたらきを表す曼荼羅。",
+      "definition": "東寺の講堂では二十一尊の仏像が立体曼荼羅を構成します。手の動きや姿勢の違いを、像どうしの位置とあわせて見ることができます。",
+      "see_also": ["practice.kongyo", "mandala.ryobu_mandala"],
+      "sources": ["S_KOYASAN_U_MANDALA_PDF", "S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.mandala",
@@ -352,16 +250,10 @@
       "reading": "まんだら",
       "category": "曼荼羅・シンボル",
       "level": "beginner",
-      "short": "密教の教えを表現するものとして公式に説明される。",
-      "definition": "東寺（公式）は、密教の教えをわかりやすく表現したものが曼荼羅であり、胎蔵界曼荼羅と金剛界曼荼羅があると説明している。",
-      "notes": "画像を扱うときは、所蔵元・解説元の権利とクレジットに注意。",
-      "see_also": [
-        "mandala.taizokai",
-        "mandala.kongokai"
-      ],
-      "sources": [
-        "S_TOJI_MANDALA"
-      ]
+      "short": "仏どうしの関係を配置で示す密教の表現。",
+      "definition": "大日如来を中心に多くの仏を描いた図や、仏像を堂内に配した立体曼荼羅があります。全体の構成も教えを伝えます。",
+      "see_also": ["mandala.taizokai", "mandala.kongokai"],
+      "sources": ["S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.ryobu_mandala",
@@ -369,17 +261,10 @@
       "reading": "りょうかいまんだら",
       "category": "曼荼羅・シンボル",
       "level": "intermediate",
-      "short": "胎蔵界と金剛界の二つの曼荼羅を対として扱う枠組み。",
-      "definition": "東寺（公式）は、曼荼羅に胎蔵界と金剛界があり、それぞれが教え（理と智慧）を伝えると説明している。",
-      "notes": "アプリでは“胎蔵（育む）／金剛（貫く）”の二面で今日の実践を振り返る導線が作れる。",
-      "see_also": [
-        "mandala.taizokai",
-        "mandala.kongokai",
-        "doctrine.kontai_funi"
-      ],
-      "sources": [
-        "S_TOJI_MANDALA"
-      ]
+      "short": "胎蔵界と金剛界の二つを対にした曼荼羅。",
+      "definition": "両方に大日如来が描かれています。胎蔵界は慈悲が育む世界を、金剛界は仏の智慧を、それぞれの構図で示します。",
+      "see_also": ["mandala.taizokai", "mandala.kongokai", "doctrine.kontai_funi"],
+      "sources": ["S_KONGOHIN_MANDALA", "S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.taizokai",
@@ -387,15 +272,10 @@
       "reading": "たいぞうかいまんだら",
       "category": "曼荼羅・シンボル",
       "level": "intermediate",
-      "short": "両界曼荼羅の一つ。胎蔵界の曼荼羅。",
-      "definition": "東寺（公式）は、曼荼羅には胎蔵界曼荼羅と金剛界曼荼羅があることを述べる。",
-      "notes": "用語だけを定義し、細部の図像解説は将来の“学びカード”に分離するのが安全。",
-      "see_also": [
-        "mandala.ryobu_mandala"
-      ],
-      "sources": [
-        "S_TOJI_MANDALA"
-      ]
+      "short": "『大日経』の教えを図で表した曼荼羅。",
+      "definition": "中心に大日如来が描かれます。仏の慈悲のもとで、私たちがもともと備えている悟りを求める心が育つ世界を示します。",
+      "see_also": ["mandala.ryobu_mandala"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_KONGOHIN_MANDALA", "S_TOJI_MANDALA"]
     },
     {
       "id": "mandala.kongokai",
@@ -403,15 +283,10 @@
       "reading": "こんごうかいまんだら",
       "category": "曼荼羅・シンボル",
       "level": "intermediate",
-      "short": "両界曼荼羅の一つ。金剛界の曼荼羅。",
-      "definition": "東寺（公式）は、曼荼羅には胎蔵界曼荼羅と金剛界曼荼羅があることを述べる。",
-      "notes": "“金剛界＝智慧”などの説明は出典つきで段階的に追加すると安全。",
-      "see_also": [
-        "mandala.ryobu_mandala"
-      ],
-      "sources": [
-        "S_TOJI_MANDALA"
-      ]
+      "short": "『金剛頂経』に基づき、仏の智慧を表す曼荼羅。",
+      "definition": "よく知られる九会曼荼羅は、全体を九つの区画に分けています。胎蔵界と並べて、大日如来の位置や周りの仏の配置を見比べられます。",
+      "see_also": ["mandala.ryobu_mandala"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_KONGOHIN_MANDALA", "S_TOJI_MANDALA"]
     },
     {
       "id": "doctrine.kontai_funi",
@@ -419,15 +294,10 @@
       "reading": "こんたいふに",
       "category": "教理・キーワード",
       "level": "advanced",
-      "short": "金剛界と胎蔵界が二つではなく一体である、という趣旨の説明がある。",
-      "definition": "総本山金剛峯寺の年中行事ページは、金剛・胎蔵両曼荼羅供養や結縁潅頂の話題の中で金剛界・胎蔵界に触れる。",
-      "notes": "将来、学びコンテンツとして扱うなら、寺院・博物館などの公的解説を追加で紐付けるとより堅い。",
-      "see_also": [
-        "mandala.ryobu_mandala"
-      ],
-      "sources": [
-        "S_KONGOBUJI_EVENT"
-      ]
+      "short": "金剛界と胎蔵界を切り離せないものと見る考え方。",
+      "definition": "「金」は金剛界、「胎」は胎蔵界の略です。二つの曼荼羅が表す智慧と慈悲は、ともに大日如来のはたらきとされます。",
+      "see_also": ["mandala.ryobu_mandala"],
+      "sources": ["S_KONGOHIN_MANDALA", "S_KONGOBUJI_EVENT"]
     },
     {
       "id": "practice.kongyo",
@@ -435,17 +305,10 @@
       "reading": "ごんぎょう",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "仏前で時を定めて読経・礼拝などを行う儀式（おつとめ）。",
-      "definition": "辞書（Kotobank）は、勤行を仏前で時を定めて読経・礼拝・焼香などをする儀式（おつとめ）として説明している。",
-      "notes": "アプリの習慣トラッカーの“1日1マス”は、この勤行完了の可視化として素直に設計できる。",
-      "see_also": [
-        "practice.sanmitsu_body",
-        "practice.sanmitsu_speech",
-        "practice.sanmitsu_mind"
-      ],
-      "sources": [
-        "S_KOTOBANK_KONGYO"
-      ]
+      "short": "仏前で行うおつとめ。",
+      "definition": "朝夕など決まった時刻に、礼拝をしたり、お経を読んだり、香をたいたりします。唱える経文や順序は宗派や寺院によって異なります。",
+      "see_also": ["practice.sanmitsu_body", "practice.sanmitsu_speech", "practice.sanmitsu_mind"],
+      "sources": ["S_KOTOBANK_KONGYO"]
     },
     {
       "id": "practice.sanmitsu_body",
@@ -453,15 +316,10 @@
       "reading": "しんみつ",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "三密のうち“動作（身体）”に関わる側面。",
-      "definition": "金剛峯寺の解説は、三密を動作による身密・言葉による口密・心による意密として説明している。",
-      "notes": "アプリUIでは、所作（合掌/礼/姿勢）など“できた/やった”を記録しやすい。",
-      "see_also": [
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_MUSUBIDAISHI_SANMITSU"
-      ]
+      "short": "三密のうち、体の動きに関わるもの。",
+      "definition": "密教の修行では、手や指で印を結ぶ動きに仏のはたらきを表します。口密と意密とあわせて三密といいます。",
+      "see_also": ["doctrine.sanmitsu"],
+      "sources": ["S_MUSUBIDAISHI_SANMITSU"]
     },
     {
       "id": "practice.sanmitsu_speech",
@@ -469,16 +327,10 @@
       "reading": "くみつ",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "三密のうち“言葉（唱える）”に関わる側面。",
-      "definition": "金剛峯寺の解説は、三密を動作による身密・言葉による口密・心による意密として説明している。",
-      "notes": "真言本文の掲載は作法差が出るので、初期は“唱えたか”の記録だけでも成立する。",
-      "see_also": [
-        "doctrine.shingon_mantra",
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_MUSUBIDAISHI_SANMITSU"
-      ]
+      "short": "三密のうち、声や言葉に関わるもの。",
+      "definition": "修行で真言を唱えることがその一例です。手で結ぶ印と、心に思い描く仏に、声のはたらきが加わります。",
+      "see_also": ["doctrine.shingon_mantra", "doctrine.sanmitsu"],
+      "sources": ["S_MUSUBIDAISHI_SANMITSU"]
     },
     {
       "id": "practice.sanmitsu_mind",
@@ -486,15 +338,10 @@
       "reading": "いみつ",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "三密のうち“心（観想・意識）”に関わる側面。",
-      "definition": "金剛峯寺の解説は、三密を動作による身密・言葉による口密・心による意密として説明している。",
-      "notes": "夜のひと言（内省）を意密として位置づけると、アプリ機能が教理と直結する。",
-      "see_also": [
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_MUSUBIDAISHI_SANMITSU"
-      ]
+      "short": "三密のうち、心のはたらきに関わるもの。",
+      "definition": "たとえば本尊の姿を心に思い描くことです。印を結び、真言を唱えるときに、心をどこに向けるかが関わります。",
+      "see_also": ["doctrine.sanmitsu"],
+      "sources": ["S_MUSUBIDAISHI_SANMITSU"]
     },
     {
       "id": "practice.zange",
@@ -502,16 +349,10 @@
       "reading": "ざんげ（さんげ）",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "過去の罪悪を告白し、ゆるしを請うこと。",
-      "definition": "辞書（Kotobank）は、仏語としての懺悔を、過去に犯した罪悪を告白してゆるしを請うこと等として説明している。",
-      "notes": "“自己否定”に寄せず、振り返り（気づき）→修正（明日の行い）へ繋ぐ設計が安全。",
-      "see_also": [
-        "practice.hotsugan",
-        "practice.ekou"
-      ],
-      "sources": [
-        "S_KOTOBANK_ZANGE"
-      ]
+      "short": "自分の過ちを認め、改めようとすること。",
+      "definition": "仏教では、過去に犯した過ちを仏の前などで告白し、許しを請うことをいいます。仏教の場では「さんげ」とも読みます。",
+      "see_also": ["practice.hotsugan", "practice.ekou"],
+      "sources": ["S_KOTOBANK_ZANGE"]
     },
     {
       "id": "practice.hotsugan",
@@ -519,16 +360,10 @@
       "reading": "ほつがん",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "願いを起こすこと（悟りを得たい・衆生を救う誓いを立てる等）。",
-      "definition": "辞書（Kotobank）は、仏語としての発願を“願をおこすこと（悟りを得たい願い／衆生を救う誓い等）”として説明している。",
-      "notes": "アプリでは「明日の行い（1つ）」を発願として置くと、毎日のループが自然になる。",
-      "see_also": [
-        "practice.zange",
-        "practice.ekou"
-      ],
-      "sources": [
-        "S_KOTOBANK_HOTSUGAN"
-      ]
+      "short": "仏道を歩む願いを起こすこと。",
+      "definition": "悟りを求めることや、生きとし生けるものを助けることを誓います。その願いが、これから何を行うかのよりどころになります。",
+      "see_also": ["practice.zange", "practice.ekou"],
+      "sources": ["S_KOTOBANK_HOTSUGAN"]
     },
     {
       "id": "practice.ekou",
@@ -536,16 +371,10 @@
       "reading": "えこう",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "修めた功徳を他に差し向け、自他ともに悟りの助けとすること等。",
-      "definition": "辞書（Kotobank）は、回向を“功徳を他にも差し向け、自他ともに悟りを得るための助けとすること”などとして説明している。",
-      "notes": "アプリでは「今日の実践を誰かのために回す（祈り/善行）」として表現できる。",
-      "see_also": [
-        "practice.hotsugan",
-        "practice.zange"
-      ],
-      "sources": [
-        "S_KOTOBANK_EKOU"
-      ]
+      "short": "善い行いの功徳をほかの人にも向けること。",
+      "definition": "読経や供養を通して得た功徳が、自分を含む多くの人の悟りの助けとなるよう願います。勤行の終わりに回向文を唱えることがあります。",
+      "see_also": ["practice.hotsugan", "practice.zange"],
+      "sources": ["S_KOTOBANK_EKOU"]
     },
     {
       "id": "practice.goma",
@@ -553,15 +382,10 @@
       "reading": "ごま",
       "category": "実践・儀礼",
       "level": "intermediate",
-      "short": "火を用いる修法として寺院側の解説がある（homa の音訳、火で浄める等）。",
-      "definition": "高野山真言宗系の寺院案内では、護摩を“homa（ホーマ）”に由来し、火をもって煩悩や厄災を焼き浄める修法として説明している。",
-      "notes": "アプリ内で“護摩”を扱うなら、参拝案内・用語解説に留め、作法の断定は避けるのが安全。",
-      "see_also": [
-        "practice.kongyo"
-      ],
-      "sources": [
-        "S_HATTASAN_GOMA"
-      ]
+      "short": "火を用いて祈る密教の修法。",
+      "definition": "語源はサンスクリット語のホーマです。護摩木をたく火には、心を悩ませる煩悩を焼き清める意味が込められています。",
+      "see_also": ["practice.kongyo"],
+      "sources": ["S_HATTASAN_GOMA"]
     },
     {
       "id": "ritual.kanjo",
@@ -569,16 +393,10 @@
       "reading": "かんじょう",
       "category": "実践・儀礼",
       "level": "intermediate",
-      "short": "頭に水をそそぐ等によって段階を示す儀式として寺院が説明する。",
-      "definition": "寺院の説明では、灌頂を“頭に水をそそいで、仏道がある段階にまで進んだことを示す儀式”として説明している。",
-      "notes": "アプリでは“儀式の代替”ではなく、用語理解と参拝体験の補助に留めるのが安全。",
-      "see_also": [
-        "ritual.kechien_kanjo",
-        "ritual.denpo_kanjo"
-      ],
-      "sources": [
-        "S_FUKUSHOJI_KANJO"
-      ]
+      "short": "頭に水を注いで行う密教の儀礼。",
+      "definition": "仏との縁を結ぶ結縁灌頂や、師から弟子へ教えを伝える伝法灌頂などがあります。儀礼の目的によって、参加する人も異なります。",
+      "see_also": ["ritual.kechien_kanjo", "ritual.denpo_kanjo"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_KOTOBANK_DENPO_KANJO", "S_FUKUSHOJI_KANJO"]
     },
     {
       "id": "ritual.kechien_kanjo",
@@ -586,32 +404,21 @@
       "reading": "けちえんかんじょう",
       "category": "実践・儀礼",
       "level": "intermediate",
-      "short": "高野山（公式）が開壇案内を出している灌頂行事。",
-      "definition": "高野山真言宗（公式）は、結縁灌頂（例：金剛界結縁灌頂）の開壇案内を告知している。",
-      "notes": "アプリでは“行事カレンダー”や“用語＋参拝導線”で価値が出る。",
-      "see_also": [
-        "ritual.kanjo",
-        "mandala.kongokai"
-      ],
-      "sources": [
-        "S_KOYASAN_NEWS_KECHIEN"
-      ]
+      "short": "曼荼羅の仏と縁を結ぶための儀礼。",
+      "definition": "高野山では胎蔵界と金剛界の結縁灌頂が行われます。一般の人も参加でき、日程や申し込み方法は寺院が案内しています。",
+      "see_also": ["ritual.kanjo", "mandala.kongokai"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_KOYASAN_NEWS_KECHIEN"]
     },
     {
       "id": "ritual.denpo_kanjo",
       "term": "伝法灌頂",
-      "reading": "でんぼうかんじょう",
+      "reading": "でんぽうかんじょう",
       "category": "実践・儀礼",
       "level": "advanced",
-      "short": "真言密教で、密法を修行した行者に阿闍梨位を継ぐことを許す灌頂（辞書）。",
-      "definition": "辞書（Kotobank）は、伝法灌頂を“真言密教で、密法を修行したすぐれた行者に対して、阿闍梨の位をつぐことを許すための灌頂”として説明している。",
-      "notes": "内部向け（僧侶修行）要素が強いので、一般向けアプリでは“言葉の理解”に留めるのが安全。",
-      "see_also": [
-        "ritual.ajari"
-      ],
-      "sources": [
-        "S_KOTOBANK_DENPO_KANJO"
-      ]
+      "short": "修行を重ねた弟子に、師が密教の教えを伝える儀礼。",
+      "definition": "真言密教では、修行者が阿闍梨の位を受け継ぐ節目となります。一般に参加できる結縁灌頂とは目的が異なります。",
+      "see_also": ["ritual.ajari"],
+      "sources": ["S_FUKUSHOJI_KANJO", "S_KOTOBANK_DENPO_KANJO"]
     },
     {
       "id": "ritual.ajari",
@@ -619,15 +426,10 @@
       "reading": "あじゃり",
       "category": "人物・系譜",
       "level": "advanced",
-      "short": "密教で指導的役割を担う僧の呼称として説明される（伝法灌頂と関連）。",
-      "definition": "一般向け解説では、真言宗などで伝法灌頂を受けることと阿闍梨の称号を関連づけて説明するものがある。",
-      "notes": "アプリの語彙としては\"先生/導師\"の一般語に直しつつ、用語として残すのが現実的。docs側の分類も「人物・系譜」に統一。yoriso.comのリンクが404となったため、Kotobankのみを出典とする。",
-      "see_also": [
-        "ritual.denpo_kanjo"
-      ],
-      "sources": [
-        "S_KOTOBANK_DENPO_KANJO"
-      ]
+      "short": "仏道を教え、修行者を導く師。",
+      "definition": "サンスクリット語で師を意味する語に由来します。真言密教の伝法灌頂では、修行を積んだ弟子が阿闍梨の位を継ぎます。",
+      "see_also": ["ritual.denpo_kanjo"],
+      "sources": ["S_FUKUSHOJI_KANJO", "S_KOTOBANK_DENPO_KANJO"]
     },
     {
       "id": "doctrine.samaya",
@@ -635,15 +437,10 @@
       "reading": "さんまや",
       "category": "教理・キーワード",
       "level": "advanced",
-      "short": "真言密教で重視される語として寺院が解説し、“誓い”の文脈で触れる。",
-      "definition": "寺院コラムは、三昧耶戒が真言密教独自の誓い（戒）である旨を述べ、三昧耶の意味を説明している。",
-      "notes": "厳密な解釈は学僧・注釈書の領域に入るので、アプリでは“誓い/約束”レベルの説明に留める。",
-      "see_also": [
-        "mandala.samaya_mandala"
-      ],
-      "sources": [
-        "S_KICHIJYOIN_SAMAYA"
-      ]
+      "short": "仏の誓いや、仏と人々の平等を表す言葉。",
+      "definition": "三昧耶にはいくつかの意味があります。たとえば三昧耶戒の解説でいう「平等」には、仏と人々が一つのいのちを生きているという理解があります。",
+      "see_also": ["mandala.samaya_mandala"],
+      "sources": ["S_KICHIJYOIN_SAMAYA"]
     },
     {
       "id": "symbols.inzo",
@@ -651,15 +448,10 @@
       "reading": "いんぞう（いんげい・みついん）",
       "category": "曼荼羅・シンボル",
       "level": "beginner",
-      "short": "両手の手指を結ぶ形。密印・印契・略して印ともいう（辞書）。",
-      "definition": "辞書（Kotobank）は、印相を“両手の手指を結んで組み合わせた形”として説明し、密印・印契等の同義語にも触れる。",
-      "notes": "アプリで“印”の図解を載せるなら、出典画像と権利（所蔵/撮影/配布許可）を必ず整理する。",
-      "see_also": [
-        "doctrine.sanmitsu"
-      ],
-      "sources": [
-        "S_KOTOBANK_INZO"
-      ]
+      "short": "仏の誓いやはたらきを示す手の形。",
+      "definition": "指の組み合わせや手の向きに意味があります。仏像を見るときには、手の形がどの仏を表しているかを知る手がかりになります。",
+      "see_also": ["doctrine.sanmitsu"],
+      "sources": ["S_TOJI_SHINGON_ABOUT", "S_KOTOBANK_INZO"]
     },
     {
       "id": "texts.ryobu_daikyo",
@@ -667,16 +459,10 @@
       "reading": "りょうぶのだいきょう",
       "category": "経典・文献",
       "level": "intermediate",
-      "short": "大日経と金剛頂経を根本経典として扱う説明がある。",
-      "definition": "東寺真言宗（公式）は、真言宗が『大日経』と『金剛頂経』を根本経典とする旨を述べている。",
-      "notes": "アプリの「参考文献・出典一覧」に固定で載せると、コンテンツ追加が楽になる。",
-      "see_also": [
-        "texts.dainichikyo",
-        "texts.kongochokyo"
-      ],
-      "sources": [
-        "S_TOJI_SHINGON_ABOUT"
-      ]
+      "short": "真言宗のよりどころとなる二つの経典。",
+      "definition": "『大日経』と『金剛頂経』をあわせた呼び名です。この二つの経典は、胎蔵界と金剛界の曼荼羅を読み解く手がかりにもなります。",
+      "see_also": ["texts.dainichikyo", "texts.kongochokyo"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_TOJI_SHINGON_ABOUT"]
     },
     {
       "id": "texts.dainichikyo",
@@ -684,15 +470,10 @@
       "reading": "だいにちきょう",
       "category": "経典・文献",
       "level": "intermediate",
-      "short": "真言宗が根本経典の一つとして挙げる経典。",
-      "definition": "東寺真言宗（公式）は、『大日経』を真言宗の根本経典として挙げる。",
-      "notes": "引用・要約は版や翻訳で差が出るので、アプリでは“出典の版情報”を別ファイルで管理するのがおすすめ。",
-      "see_also": [
-        "texts.ryobu_daikyo"
-      ],
-      "sources": [
-        "S_TOJI_SHINGON_ABOUT"
-      ]
+      "short": "胎蔵界の曼荼羅につながる経典。",
+      "definition": "『金剛頂経』とともに真言宗で重んじられます。高野山の結縁灌頂の解説では、慈悲によって悟りを求める心が育つ世界と結びつけています。",
+      "see_also": ["texts.ryobu_daikyo"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_TOJI_SHINGON_ABOUT"]
     },
     {
       "id": "texts.kongochokyo",
@@ -700,15 +481,10 @@
       "reading": "こんごうちょうきょう",
       "category": "経典・文献",
       "level": "intermediate",
-      "short": "真言宗が根本経典の一つとして挙げる経典。",
-      "definition": "東寺真言宗（公式）は、『金剛頂経』を真言宗の根本経典として挙げる。",
-      "notes": "“両部”の理解と曼荼羅（両界）を結ぶ導線として扱いやすい。",
-      "see_also": [
-        "texts.ryobu_daikyo"
-      ],
-      "sources": [
-        "S_TOJI_SHINGON_ABOUT"
-      ]
+      "short": "金剛界の曼荼羅につながる経典。",
+      "definition": "『大日経』と並ぶ真言宗の根本経典です。高野山の結縁灌頂の解説では、大日如来の智慧を表す金剛界のよりどころとされています。",
+      "see_also": ["texts.ryobu_daikyo"],
+      "sources": ["S_KONGOBUJI_EVENT", "S_TOJI_SHINGON_ABOUT"]
     },
     {
       "id": "doctrine.aji_hon_fusho",
@@ -716,15 +492,10 @@
       "reading": "あじほんぷしょう",
       "category": "教理・キーワード",
       "level": "advanced",
-      "short": "東寺真言宗（公式）が説明する真言密教の表現（阿字に関する説明）。",
-      "definition": "東寺真言宗（公式）は、大日如来と阿字の説明に触れ、“阿字本不生”という表現を述べている。",
-      "notes": "アプリでは深掘りコンテンツ（上級）として扱うのが安全。",
-      "see_also": [
-        "cosmos.dainichi"
-      ],
-      "sources": [
-        "S_TOJI_SHINGON_ABOUT"
-      ]
+      "short": "「阿」の一字で、生まれることも滅びることもない世界を示す教え。",
+      "definition": "東寺真言宗の解説では、「阿」の字は大日如来を表します。「本不生」は、もとより生じることがないという意味です。",
+      "see_also": ["cosmos.dainichi"],
+      "sources": ["S_TOJI_SHINGON_ABOUT"]
     },
     {
       "id": "doctrine.kaji",
@@ -732,16 +503,10 @@
       "reading": "かじ",
       "category": "教理・キーワード",
       "level": "beginner",
-      "short": "仏の力と行者の働きが響き合う（相互のはたらき）として語られることがある。",
-      "definition": "三密の文脈で「仏の力と行者の働きが響き合う（相互のはたらき）」として語られることがある。高野山真言宗の解説では、三密を顕す修行のことを加持と説明している。",
-      "notes": "アプリでは「儀式の再現」ではなく、日常の整え（身口意）として翻訳する。",
-      "see_also": [
-        "doctrine.sanmitsu",
-        "doctrine.sanmitsu_kaji"
-      ],
-      "sources": [
-        "S_OXFORDRE_SHINGON"
-      ]
+      "short": "仏のはたらきと修行者の応答が重なること。",
+      "definition": "三密加持では、身・口・意の三つを通して、仏と修行者が互いに応じ合う様子を表します。",
+      "see_also": ["doctrine.sanmitsu", "doctrine.sanmitsu_kaji"],
+      "sources": ["S_KOYASAN_SHINGONSHU", "S_MUSUBIDAISHI_SANMITSU", "S_OXFORDRE_SHINGON"]
     },
     {
       "id": "practice.goshin",
@@ -749,17 +514,10 @@
       "reading": "にちじょうごしん",
       "category": "実践・儀礼",
       "level": "beginner",
-      "short": "日々の心がけとして紹介され、三密・三業の話につなげて説明されることがある。",
-      "definition": "仁和寺などの解説では、日常五心（信心・直心・深心・不退転心・回向心）が日々の心がけとして紹介され、三密・三業の実践と関連づけて説明されることがある。",
-      "notes": "アプリでは「反省の心・感謝の心」など、日常で取り組みやすい心がけとして扱う。",
-      "see_also": [
-        "practice.sanmitsu_body",
-        "practice.sanmitsu_speech",
-        "practice.sanmitsu_mind"
-      ],
-      "sources": [
-        "S_NINNAJI_GO_SHIN"
-      ]
+      "short": "身近な言葉で毎日の心がけを表したもの。",
+      "definition": "仁和寺の法話は、返事をするときの素直さ、謝るときの反省、人の助けに気づく謙虚さ、自分から引き受ける奉仕の心、そして感謝を挙げます。",
+      "see_also": ["practice.sanmitsu_body", "practice.sanmitsu_speech", "practice.sanmitsu_mind"],
+      "sources": ["S_NINNAJI_GO_SHIN"]
     }
   ],
   "bibliography": {
@@ -878,7 +636,7 @@
       "accessed": "2025-12-27"
     },
     "S_KOTOBANK_DENPO_KANJO": {
-      "title": "伝法灌頂（でんぼうかんじょう）",
+      "title": "伝法灌頂（でんぽうかんじょう）",
       "publisher": "Kotobank（精選版 日本国語大辞典／ブリタニカ国際大百科事典 小項目事典）",
       "url": "https://kotobank.jp/word/%E4%BC%9D%E6%B3%95%E7%81%8C%E9%A0%82-102768",
       "accessed": "2025-12-27"
@@ -902,10 +660,16 @@
       "accessed": "2025-12-27"
     },
     "S_NINNAJI_GO_SHIN": {
-      "title": "日常五心（五心と三密・三業の関係に言及）",
+      "title": "仁和寺「日常五心」",
       "publisher": "仁和寺",
       "url": "https://ninnaji.jp/news/sermonsep/",
       "accessed": "2025-12-27"
+    },
+    "S_KONGOHIN_MANDALA": {
+      "title": "曼荼羅について",
+      "url": "https://www.kongohin.or.jp/mandara.html",
+      "publisher": "金剛院",
+      "accessed": "2026-12-20"
     }
   }
 }

@@ -87,3 +87,44 @@ describe('heatmap365', () => {
     jest.useRealTimers();
   });
 });
+
+it('keeps a note or a partially filled entry visible without counting it as complete', async () => {
+  await AsyncStorage.clear();
+  await setNightLog({ sange: null, hotsugan: null, ekou: null, note: 'note' });
+  const [today] = await heatmap.getHeatmap365Values();
+  expect(today.count).toBe(1);
+  expect(today.hasNote).toBe(true);
+  expect((await heatmap.getLastNDaysStatusBatched(1))[0].nightDone).toBe(false);
+});
+
+it('aligns a leap month to weekdays without inventing days outside the range', async () => {
+  const rows = await heatmap.getLastNDaysStatusBatched(32, 12, new Date(2024, 2, 1));
+  const month = heatmap.monthGrid(rows, '2024-02');
+  expect(month.filter(Boolean)).toHaveLength(29);
+  expect(month[4]?.dateISO).toBe('2024-02-01');
+  expect(month[32]?.dateISO).toBe('2024-02-29');
+  expect(month.length % 7).toBe(0);
+  const partial = heatmap.monthGrid(rows, '2024-03');
+  expect(partial.filter(Boolean)).toHaveLength(1);
+  expect(partial[5]?.dateISO).toBe('2024-03-01');
+  expect(heatmap.monthGrid(rows, '2024-05')).toEqual([]);
+});
+
+it('counts each saved date once across a year boundary including Feb 29', async () => {
+  await AsyncStorage.clear();
+  const rows = await heatmap.getLastNDaysStatusBatched(365, 60, new Date(2024, 11, 20));
+  const lastDay = rows[0];
+  const leap = rows.find((day) => day.dateISO === '2024-02-29')!;
+  const result = heatmap.yearSummary([
+    { ...lastDay, learnDone: true, nightSaved: true, nightHasNote: true },
+    ...rows.slice(1).map((day) => (day === leap ? { ...day, morningSaved: true } : day)),
+  ]);
+  expect(result.daysSaved).toBe(2);
+  expect(result.months).toHaveLength(13);
+  expect(result.months[0]).toMatchObject({ month: '2024-12', daysSaved: 1 });
+  expect(result.months[10]).toMatchObject({ month: '2024-02', daysSaved: 1 });
+  expect(result.months[10].values[28]).toBe(1);
+  expect(result.months[10].values[29]).toBeNull();
+  expect(result.months[12].values.slice(0, 21)).toEqual(Array(21).fill(null));
+  expect(result.months.flatMap((row) => row.values).filter((v) => v !== null)).toHaveLength(365);
+});

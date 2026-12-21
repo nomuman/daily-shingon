@@ -1,344 +1,198 @@
-/**
- * Purpose: First-run onboarding flow that explains the app concept and tone. / 目的: アプリの考え方とトーンを伝える初回オンボーディング。
- * Responsibilities: show three short onboarding steps and persist completion. / 役割: 3枚の短いステップ表示と完了状態の保存。
- * Inputs: translations, theme tokens, and onboarding completion storage. / 入力: 翻訳文言、テーマ、オンボーディング保存状態。
- * Outputs: onboarding UI and navigation to the main app. / 出力: オンボーディングUIと本編への遷移。
- * Dependencies: Expo Router, shared buttons/cards, onboarding storage helper. / 依存: Expo Router、共通ボタン/カード、オンボーディング保存ヘルパー。
- * Side effects: writes onboarding completion flag. / 副作用: オンボーディング完了フラグの保存。
- * Edge cases: save failure shows an inline error and keeps the user on the final step. / 例外: 保存失敗時は最終ステップでエラー表示。
- */
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+
 import AppButton from '../components/AppButton';
+import Dawn from '../components/Dawn';
 import Screen from '../components/Screen';
-import SurfaceCard from '../components/SurfaceCard';
 import { completeOnboarding } from '../lib/onboarding';
 import { useResponsiveLayout } from '../ui/responsive';
-import { useThemedStyles, type CardShadow, type Theme } from '../ui/theme';
+import { type Theme, useThemedStyles } from '../ui/theme';
 
-type StepId = 'concept' | 'sanmitsu' | 'return';
-
-type OnboardingStep = {
-  id: StepId;
-  kicker: string;
-  title: string;
-  body: string;
-  note: string;
-};
+const steps = ['concept', 'sanmitsu', 'return'] as const;
 
 export default function OnboardingScreen() {
   const router = useRouter();
   const { t } = useTranslation('common');
   const styles = useThemedStyles(createStyles);
-  const responsive = useResponsiveLayout();
+  const { width, contentStyle } = useResponsiveLayout();
+  const wide = width >= 820;
+  const [index, setIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const step = steps[index];
+  const last = index === steps.length - 1;
+  const progress = t('onboarding.progress', { current: index + 1, total: steps.length });
 
-  const steps = useMemo<OnboardingStep[]>(
-    () => [
-      {
-        id: 'concept',
-        kicker: t('onboarding.steps.concept.kicker'),
-        title: t('onboarding.steps.concept.title'),
-        body: t('onboarding.steps.concept.body'),
-        note: t('onboarding.steps.concept.note'),
-      },
-      {
-        id: 'sanmitsu',
-        kicker: t('onboarding.steps.sanmitsu.kicker'),
-        title: t('onboarding.steps.sanmitsu.title'),
-        body: t('onboarding.steps.sanmitsu.body'),
-        note: t('onboarding.steps.sanmitsu.note'),
-      },
-      {
-        id: 'return',
-        kicker: t('onboarding.steps.return.kicker'),
-        title: t('onboarding.steps.return.title'),
-        body: t('onboarding.steps.return.body'),
-        note: t('onboarding.steps.return.note'),
-      },
-    ],
-    [t],
-  );
-
-  const [stepIndex, setStepIndex] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const currentStep = steps[stepIndex];
-  const isLastStep = stepIndex === steps.length - 1;
-
-  const handleNext = async () => {
-    if (!isLastStep) {
-      setError(null);
-      setStepIndex((value) => value + 1);
-      return;
-    }
-
-    if (submitting) return;
-    setSubmitting(true);
-    setError(null);
-
+  const finish = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
       await completeOnboarding();
       router.replace('/(tabs)');
     } catch {
-      setError(t('onboarding.saveFail'));
-    } finally {
-      setSubmitting(false);
+      setFailed(true);
+      setBusy(false);
     }
+  };
+  const move = (next: number) => {
+    setFailed(false);
+    setIndex(Math.max(0, Math.min(steps.length - 1, next)));
+    scroll.current?.scrollTo({ y: 0, animated: false });
   };
 
   return (
-    <Screen edges={['top', 'bottom']}>
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={[styles.content, responsive.contentStyle]}
-      >
-        <View style={styles.hero}>
-          <Text style={styles.heroKicker}>{t('onboarding.kicker')}</Text>
-          <Text style={styles.heroTitle}>{t('app.name')}</Text>
-          <Text style={styles.heroBody}>{t('onboarding.intro')}</Text>
+    <Screen>
+      <ScrollView ref={scroll} contentContainerStyle={[contentStyle, styles.page]}>
+        <View style={styles.bar}>
+          <Text style={styles.brand}>{t('app.name')}</Text>
+          {!last && (
+            <AppButton
+              variant="link"
+              size="sm"
+              label={t('common.skip')}
+              disabled={busy}
+              onPress={finish}
+            />
+          )}
         </View>
-
-        <View style={styles.progressBlock}>
-          <View style={styles.progressRow}>
-            {steps.map((step, index) => (
-              <View
-                key={step.id}
-                style={[styles.progressPill, index <= stepIndex && styles.progressPillActive]}
-              />
-            ))}
+        <View style={[styles.main, wide && styles.wide]}>
+          <View style={wide && styles.picture}>
+            <Dawn expanded={wide} />
           </View>
-          <Text style={styles.progressLabel}>
-            {t('onboarding.progress', { current: stepIndex + 1, total: steps.length })}
-          </Text>
-        </View>
-
-        <SurfaceCard style={styles.card}>
-          <Text style={styles.cardKicker}>{currentStep.kicker}</Text>
-          <Text style={styles.cardTitle}>{currentStep.title}</Text>
-          <Text style={styles.cardBody}>{currentStep.body}</Text>
-
-          {currentStep.id === 'sanmitsu' && (
-            <View style={styles.sanmitsuStack}>
-              <View style={styles.sanmitsuRow}>
-                <View style={[styles.sanmitsuDot, styles.sanmitsuDotBody]} />
-                <View style={styles.sanmitsuTextBlock}>
-                  <Text style={styles.sanmitsuTitle}>{t('onboarding.sanmitsu.body.title')}</Text>
-                  <Text style={styles.sanmitsuBody}>{t('onboarding.sanmitsu.body.body')}</Text>
-                </View>
-              </View>
-              <View style={styles.sanmitsuRow}>
-                <View style={[styles.sanmitsuDot, styles.sanmitsuDotSpeech]} />
-                <View style={styles.sanmitsuTextBlock}>
-                  <Text style={styles.sanmitsuTitle}>{t('onboarding.sanmitsu.speech.title')}</Text>
-                  <Text style={styles.sanmitsuBody}>{t('onboarding.sanmitsu.speech.body')}</Text>
-                </View>
-              </View>
-              <View style={styles.sanmitsuRow}>
-                <View style={[styles.sanmitsuDot, styles.sanmitsuDotMind]} />
-                <View style={styles.sanmitsuTextBlock}>
-                  <Text style={styles.sanmitsuTitle}>{t('onboarding.sanmitsu.mind.title')}</Text>
-                  <Text style={styles.sanmitsuBody}>{t('onboarding.sanmitsu.mind.body')}</Text>
-                </View>
-              </View>
+          <View style={[styles.lesson, wide && styles.column]}>
+            <View
+              style={styles.position}
+              accessibilityRole="progressbar"
+              accessibilityLabel={t('onboarding.kicker')}
+              aria-valuemin={1}
+              aria-valuemax={steps.length}
+              aria-valuenow={index + 1}
+              aria-valuetext={progress}
+            >
+              {steps.map((key, i) => (
+                <View key={key} style={[styles.segment, i <= index && styles.current]} />
+              ))}
+              <Text style={styles.number}>{progress}</Text>
             </View>
-          )}
-
-          <SurfaceCard style={styles.noteCard} elevated={false} variant="muted" padding="md">
-            <Text style={styles.noteText}>{currentStep.note}</Text>
-          </SurfaceCard>
-
-          {!!error && (
-            <SurfaceCard style={styles.errorCard} elevated={false} variant="muted" padding="sm">
-              <Text style={styles.errorText}>{error}</Text>
-            </SurfaceCard>
-          )}
-        </SurfaceCard>
-
-        <View style={styles.footer}>
-          <AppButton
-            label={t('common.back')}
-            variant="ghost"
-            size="md"
-            disabled={stepIndex === 0 || submitting}
-            style={styles.secondaryButton}
-            onPress={() => {
-              if (stepIndex === 0) return;
-              setError(null);
-              setStepIndex((value) => value - 1);
-            }}
-          />
-          <AppButton
-            label={isLastStep ? t('common.start') : t('common.next')}
-            variant="primary"
-            size="lg"
-            loading={submitting}
-            disabled={submitting}
-            style={styles.primaryButton}
-            onPress={() => {
-              void handleNext();
-            }}
-          />
+            <Text
+              accessibilityRole="header"
+              accessibilityLiveRegion="polite"
+              style={styles.heading}
+            >
+              {t(`onboarding.steps.${step}.title`)}
+            </Text>
+            <Text style={styles.text}>{t(`onboarding.steps.${step}.body`)}</Text>
+            {step === 'sanmitsu' && (
+              <View style={styles.examples}>
+                {(['body', 'speech', 'mind'] as const).map((key) => (
+                  <View key={key} style={styles.example}>
+                    <Text style={styles.word}>{t(`onboarding.sanmitsu.${key}.title`)}</Text>
+                    <Text style={styles.exampleText}>{t(`onboarding.sanmitsu.${key}.body`)}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            <Text style={styles.hint}>{t(`onboarding.steps.${step}.note`)}</Text>
+            {failed && (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {t('onboarding.saveFail')}
+              </Text>
+            )}
+            <View style={[styles.actions, !wide && styles.pushDown]}>
+              {index !== 0 && (
+                <AppButton
+                  variant="link"
+                  label={t('common.back')}
+                  disabled={busy}
+                  style={styles.back}
+                  onPress={() => move(index - 1)}
+                />
+              )}
+              <AppButton
+                size="lg"
+                style={styles.next}
+                label={last ? t('common.start') : t('common.next')}
+                loading={busy}
+                onPress={() => (last ? finish() : move(index + 1))}
+              />
+            </View>
+          </View>
         </View>
       </ScrollView>
     </Screen>
   );
 }
 
-const createStyles = (theme: Theme, cardShadow: CardShadow) =>
+const createStyles = (theme: Theme) =>
   StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: 'transparent',
-    },
-    content: {
-      flexGrow: 1,
-      padding: theme.spacing.lg,
-      paddingBottom: 74,
-      gap: theme.spacing.lg,
-      justifyContent: 'space-between',
-    },
-    hero: {
-      gap: theme.spacing.xs,
-      paddingTop: theme.spacing.sm,
-    },
-    heroKicker: {
-      fontSize: 11,
-      textTransform: 'uppercase',
-      letterSpacing: 1,
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-    },
-    heroTitle: {
-      fontSize: 30,
-      lineHeight: 38,
-      color: theme.colors.ink,
-      fontFamily: theme.font.display,
-      letterSpacing: 0.8,
-    },
-    heroBody: {
-      color: theme.colors.inkMuted,
-      lineHeight: 22,
-      fontFamily: theme.font.body,
-    },
-    progressBlock: {
-      gap: theme.spacing.xs,
-    },
-    progressRow: {
+    page: { flexGrow: 1, paddingHorizontal: theme.spacing.lg, paddingTop: 12, paddingBottom: 26 },
+    bar: {
       flexDirection: 'row',
-      gap: theme.spacing.xs,
-    },
-    progressPill: {
-      flex: 1,
-      height: 6,
-      borderRadius: 999,
-      backgroundColor: theme.colors.border,
-    },
-    progressPillActive: {
-      backgroundColor: theme.colors.accent,
-    },
-    progressLabel: {
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-      fontSize: 12,
-    },
-    card: {
-      gap: theme.spacing.md,
-      borderRadius: theme.radius.xl,
-      borderWidth: 1,
-      borderColor: theme.colors.accentSoft,
-      ...cardShadow,
-    },
-    cardKicker: {
-      fontSize: 11,
-      textTransform: 'uppercase',
-      letterSpacing: 1,
-      color: theme.colors.accentDark,
-      fontFamily: theme.font.bodyBold,
-    },
-    cardTitle: {
-      fontSize: 24,
-      lineHeight: 32,
-      color: theme.colors.ink,
-      fontFamily: theme.font.display,
-      letterSpacing: 0.4,
-    },
-    cardBody: {
-      color: theme.colors.ink,
-      lineHeight: 24,
-      fontFamily: theme.font.body,
-    },
-    sanmitsuStack: {
-      gap: theme.spacing.sm,
-    },
-    sanmitsuRow: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      gap: theme.spacing.sm,
-      padding: theme.spacing.md,
-      borderRadius: theme.radius.lg,
-      backgroundColor: theme.colors.surfaceMuted,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-    },
-    sanmitsuDot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      marginTop: 6,
-    },
-    sanmitsuDotBody: {
-      backgroundColor: theme.colors.accent,
-    },
-    sanmitsuDotSpeech: {
-      backgroundColor: theme.colors.success,
-    },
-    sanmitsuDotMind: {
-      backgroundColor: theme.colors.inkMuted,
-    },
-    sanmitsuTextBlock: {
-      flex: 1,
-      gap: 2,
-    },
-    sanmitsuTitle: {
-      color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
-      fontSize: 15,
-    },
-    sanmitsuBody: {
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-      lineHeight: 20,
-    },
-    noteCard: {
-      borderRadius: theme.radius.lg,
-    },
-    noteText: {
-      color: theme.colors.ink,
-      lineHeight: 22,
-      fontFamily: theme.font.body,
-    },
-    errorCard: {
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.dangerSoft,
-    },
-    errorText: {
-      color: theme.colors.danger,
-      fontFamily: theme.font.body,
-      lineHeight: 20,
-    },
-    footer: {
-      flexDirection: 'row',
-      gap: theme.spacing.sm,
       alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: 48,
+      gap: 14,
     },
-    secondaryButton: {
-      flex: 0.9,
+    brand: {
+      ...theme.font.displayBold,
+      fontSize: 21,
+      color: theme.colors.ink,
+      flexShrink: 1,
+      letterSpacing: 0.6,
     },
-    primaryButton: {
-      flex: 1.4,
+    main: { flexGrow: 1, gap: 22, marginTop: 16 },
+    wide: { flexDirection: 'row', alignItems: 'center', gap: 44 },
+    picture: { flex: 1.15 },
+    lesson: { flexGrow: 1, gap: 14 },
+    column: { flexBasis: 0 },
+    position: { flexDirection: 'row', gap: 6, alignItems: 'center', marginVertical: 4 },
+    segment: { height: 3, flex: 1, backgroundColor: theme.colors.border },
+    current: { backgroundColor: theme.colors.accentDark },
+    number: {
+      color: theme.colors.inkMuted,
+      ...theme.font.bodyMedium,
+      fontSize: 13,
+      marginLeft: 8,
     },
+    heading: {
+      ...theme.font.displayBold,
+      fontSize: 26,
+      lineHeight: 39,
+      color: theme.colors.ink,
+    },
+    text: {
+      ...theme.font.bodyMedium,
+      color: theme.colors.ink,
+      fontSize: 17,
+      lineHeight: 29,
+    },
+    hint: {
+      ...theme.font.body,
+      color: theme.colors.inkMuted,
+      fontSize: 15,
+      lineHeight: 24,
+    },
+    examples: { gap: 10 },
+    example: { flexDirection: 'row', alignItems: 'baseline', gap: 15 },
+    word: {
+      ...theme.font.displayBold,
+      color: theme.colors.accentDark,
+      fontSize: 19,
+      minWidth: 54,
+    },
+    exampleText: {
+      flex: 1,
+      ...theme.font.bodyMedium,
+      fontSize: 15,
+      color: theme.colors.ink,
+      lineHeight: 23,
+    },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 22 },
+    next: { flex: 1 },
+    back: { minWidth: 64 },
+    pushDown: { marginTop: 'auto' },
+    error: { color: theme.colors.danger, ...theme.font.bodyMedium },
   });

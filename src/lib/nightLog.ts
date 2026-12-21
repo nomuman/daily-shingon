@@ -1,12 +1,6 @@
-/**
- * Purpose: Storage helpers for night reflection logs. / 目的: 夜の振り返りログの保存ヘルパー。
- * Responsibilities: read/write/clear daily night logs and compute completion. / 役割: 日次ログの読込/保存/削除と完了判定。
- * Inputs: date, selected choices, and optional note. / 入力: 日付、選択結果、任意メモ。
- * Outputs: persisted NightLog records. / 出力: 保存されたNightLog。
- * Dependencies: storage helpers, date utils, engagement tracking. / 依存: ストレージ、日付ユーティリティ、エンゲージメント。
- * Side effects: writes to AsyncStorage and updates engagement activity. / 副作用: AsyncStorage書込、アクティブ日更新。
- * Edge cases: legacy boolean-only logs are normalized without discarding them. / 例外: 旧式booleanログは破棄せず正規化。
- */
+import { saveEntry, softDeleteEntry } from '../features/entries/saveEntry';
+import { activeAccount, requireActive } from '../storage/account';
+import { entryStoreFor } from '../storage/entryStore';
 import { markActive } from './engagement';
 import { toISODateLocal } from './date';
 import { getJSON, removeItem, setJSON } from './storage';
@@ -20,7 +14,8 @@ export type NightLog = {
   sange: EntryPick;
   hotsugan: EntryPick;
   ekou: EntryEko;
-  note: string; // 任意メモ（短文）
+  note: string;
+  syncNote?: boolean;
   savedAtISO: string; // ISO datetime
 };
 
@@ -31,10 +26,9 @@ type RawNightLog = Partial<NightLog> &
     ekouDone?: boolean;
   };
 
-// Storage key prefix per date. / 日付別のキー接頭辞。
 const KEY_PREFIX = 'nightLog:'; // + YYYY-MM-DD
 
-function keyFor(date = new Date()): string {
+export function nightKey(date = new Date()): string {
   return `${KEY_PREFIX}${toISODateLocal(date)}`;
 }
 
@@ -48,7 +42,7 @@ function isEntryEko(value: unknown): value is EntryEko {
   );
 }
 
-function normalizeNightLog(value: RawNightLog | null): NightLog | null {
+export function normalizeNightLog(value: RawNightLog | null): NightLog | null {
   if (!value || typeof value !== 'object') return null;
   if (typeof value.dateISO !== 'string' || typeof value.savedAtISO !== 'string') return null;
 
@@ -75,13 +69,34 @@ export function isNightComplete(log: NightLog | null): boolean {
 }
 
 export async function getNightLog(date = new Date()): Promise<NightLog | null> {
-  const raw = await getJSON<RawNightLog>(keyFor(date));
+  const { userId } = activeAccount();
+  if (userId) {
+    const dateISO = toISODateLocal(date);
+    const entries = await entryStoreFor(userId).listByDate(dateISO);
+    const saved = entries.find((entry) => entry.slot === 'night');
+    if (!saved) return null;
+    return {
+      dateISO,
+      sangeDone: saved.bodyDone,
+      hotsuganDone: saved.speechDone,
+      ekouDone: saved.mindDone,
+      sange: saved.sange ?? null,
+      hotsugan: saved.hatsugan ?? null,
+      ekou: saved.eko ?? null,
+      note: saved.localNote ?? saved.noteText ?? '',
+      syncNote: saved.localNote == null && !!saved.noteText,
+      savedAtISO: saved.clientUpdatedAt,
+    };
+  }
+  const raw = await getJSON<RawNightLog>(nightKey(date));
   return normalizeNightLog(raw);
 }
 
 export async function setNightLog(
-  input: Pick<NightLog, 'sange' | 'hotsugan' | 'ekou' | 'note'> & { date?: Date },
+  input: Pick<NightLog, 'sange' | 'hotsugan' | 'ekou' | 'note' | 'syncNote'> & { date?: Date },
+  account = activeAccount(),
 ): Promise<void> {
+  requireActive(account);
   const date = input.date ?? new Date();
   const payload: NightLog = {
     dateISO: toISODateLocal(date),
@@ -95,10 +110,35 @@ export async function setNightLog(
     savedAtISO: new Date().toISOString(),
   };
 
-  await setJSON(keyFor(date), payload);
-  await markActive(date);
+  if (account.userId) {
+    const records = await entryStoreFor(account.userId).listByDate(payload.dateISO);
+    const previous = records.find((entry) => entry.slot === 'night');
+    const wasSynced = previous?.localNote == null && !!previous?.noteText;
+    const pendingRemoval = previous?.isDirty && previous.clearRemoteNote;
+    await saveEntry(
+      {
+        date: payload.dateISO,
+        slot: 'night',
+        bodyDone: payload.sangeDone,
+        speechDone: payload.hotsuganDone,
+        mindDone: payload.ekouDone,
+        sange: payload.sange,
+        hatsugan: payload.hotsugan,
+        eko: payload.ekou,
+        localNote: input.syncNote ? null : payload.note || null,
+        noteText: input.syncNote ? payload.note.trim() || null : null,
+        clearRemoteNote: input.syncNote ? !payload.note.trim() : wasSynced || !!pendingRemoval,
+      },
+      account,
+    );
+  } else {
+    await setJSON(nightKey(date), payload);
+  }
+  await markActive(date, account);
 }
 
-export async function clearNightLog(date = new Date()): Promise<void> {
-  await removeItem(keyFor(date));
+export async function clearNightLog(date = new Date(), account = activeAccount()): Promise<void> {
+  requireActive(account);
+  if (account.userId) await softDeleteEntry(toISODateLocal(date), 'night', account);
+  else await removeItem(nightKey(date));
 }

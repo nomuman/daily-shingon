@@ -1,24 +1,12 @@
-# Deep Dive: テスト（Jest / React Native Testing Library）
+# 変更した動作に合わせてテストを選ぶ
 
-## 1) ExpoのJest（公式ガイド）
+| 変更箇所           | 実行例                                                   | 確かめられること                                       |
+| ------------------ | -------------------------------------------------------- | ------------------------------------------------------ |
+| 日付とカレンダー   | `npm test -- --runInBand date history heatmap365`        | うるう日、日付の境界、途中の保存と完了の扱い           |
+| 同期とアカウント   | `npm test -- --runInBand sync.test entryStore reset`     | 別アカウントの記録、メモの送信条件、通信失敗時の再試行 |
+| 通知               | `npm test -- --runInBand notifications`                  | 権限を拒否したときや予約に失敗したときの後処理         |
+| 教材               | `npm test -- --runInBand content.integrity curriculum30` | 出典と参照キー、日英の対応、想定外の入力               |
+| 公開ページ         | `npm run test:pages`                                     | 公開対象と生成先に残ったファイルの扱い                 |
+| データベースと削除 | `npm run test:database`                                  | テスト用のデータでアクセス権とアカウント削除を確認     |
 
-- jest-expo を使って unit / snapshot を書ける
-
-## 2) RNTL（React Native Testing Library）
-
-- “ユーザーの使い方に近いテストほど信頼できる”
-- RN公式のTesting Overviewも参照
-
-## 3) どこをテストする？
-
-優先度順：
-
-1. libの純粋ロジック（保存キー生成、日付処理、フィルタ関数）
-2. 画面の “表示条件” と “押下で状態が変わる” ところ
-3. ネイティブ依存（AppState/Localization/WebBrowser）はモック中心
-
-## 4) 最初の課題（おすすめ）
-
-- `getCardPacks(lang)` が ja/en で正しく件数を返す
-- `normalizeContentLang()` が `en-US` を `en` に正規化できる
-- Glossary検索で `q` を変えると表示が変わる（RNTLで）
+テストで通信や通知を置き換える場合も、画面から見える結果を確認します。OSの通知が届く時刻や、別端末に同期した実際の表示は、[端末での項目](../checklists/implementation_checklist.md)を使います。

@@ -1,18 +1,9 @@
-/**
- * Purpose: Glossary term detail screen. / 目的: 用語詳細画面。
- * Responsibilities: resolve term data and render definition, notes, related terms, and sources. / 役割: 用語データ解決、定義/補足/関連/出典の表示。
- * Inputs: route param termId, glossary data, translations. / 入力: termIdパラメータ、用語集データ、翻訳文言。
- * Outputs: detailed term UI. / 出力: 用語詳細UI。
- * Dependencies: glossary content loaders, Expo Router params, i18n. / 依存: 用語集ローダー、Expo Routerパラメータ、i18n。
- * Side effects: none. / 副作用: なし。
- * Edge cases: missing termId or term not found. / 例外: termId未指定、用語未発見。
- */
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link, useLocalSearchParams } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
 import BackButton from '../../../../components/BackButton';
+import SourceLink from '../../../../components/SourceLink';
 import Screen from '../../../../components/Screen';
 import SurfaceCard from '../../../../components/SurfaceCard';
 import { getGlossary, getGlossaryEntry } from '../../../../content/glossary';
@@ -30,15 +21,6 @@ export default function GlossaryDetailScreen() {
   const glossary = getGlossary(lang);
   const entry = resolvedTermId ? getGlossaryEntry(lang, resolvedTermId) : undefined;
 
-  const openSource = async (url: string) => {
-    try {
-      await WebBrowser.openBrowserAsync(url);
-    } catch (err) {
-      console.error('Failed to open source link.', err);
-    }
-  };
-
-  // Guard against unknown term IDs. / 不明なtermIdをガード。
   if (!entry) {
     return (
       <Screen edges={['top']}>
@@ -90,11 +72,18 @@ export default function GlossaryDetailScreen() {
         {!!entry.see_also?.length && (
           <SurfaceCard style={styles.card}>
             <Text style={styles.sectionTitle}>{t('glossary.related')}</Text>
-            {entry.see_also.map((id) => (
-              <Text key={id} style={styles.bodyText}>
-                ・{id}
-              </Text>
-            ))}
+            {entry.see_also.map((id) => {
+              const related = getGlossaryEntry(lang, id);
+              return related ? (
+                <Link
+                  key={id}
+                  href={`/learn/glossary/${id}`}
+                  style={[styles.bodyText, styles.related]}
+                >
+                  {related.term}
+                </Link>
+              ) : null;
+            })}
           </SurfaceCard>
         )}
 
@@ -102,28 +91,7 @@ export default function GlossaryDetailScreen() {
           <Text style={styles.sectionTitle}>{t('glossary.sources')}</Text>
           {entry.sources.map((key) => {
             const ref = glossary.bibliography?.[key];
-            const hasUrl = !!ref?.url;
-            return (
-              <Pressable
-                key={key}
-                disabled={!hasUrl}
-                onPress={() => {
-                  if (ref?.url) {
-                    void openSource(ref.url);
-                  }
-                }}
-                style={({ pressed }) => [
-                  styles.sourceItem,
-                  pressed && hasUrl && styles.sourceItemPressed,
-                ]}
-              >
-                <Text style={styles.bodyText}>
-                  ・{key}
-                  {ref?.title ? `：${ref.title}` : ''}
-                </Text>
-                {!!ref?.url && <Text style={styles.sourceUrl}>{ref.url}</Text>}
-              </Pressable>
-            );
+            return ref ? <SourceLink key={key} url={ref.url} title={ref.title} /> : null;
           })}
         </SurfaceCard>
       </ScrollView>
@@ -131,7 +99,6 @@ export default function GlossaryDetailScreen() {
   );
 }
 
-// Map level enum to i18n label. / レベル列挙をi18nラベルに変換。
 function levelLabel(t: (key: string) => string, level: 'beginner' | 'intermediate' | 'advanced') {
   switch (level) {
     case 'beginner':
@@ -166,14 +133,14 @@ const createStyles = (theme: Theme) =>
     },
     title: {
       fontSize: 22,
-      fontFamily: theme.font.display,
+      ...theme.font.display,
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 30,
     },
     meta: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
     card: {
       borderRadius: theme.radius.lg,
@@ -182,33 +149,20 @@ const createStyles = (theme: Theme) =>
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
-      fontFamily: theme.font.bodyBold,
+      ...theme.font.bodyBold,
     },
+    related: { textDecorationLine: 'underline', paddingVertical: 10 },
     bodyText: {
       lineHeight: 22,
       color: theme.colors.ink,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
-    sourceItem: {
-      gap: 2,
-      paddingVertical: 4,
-      borderRadius: theme.radius.sm,
-    },
-    sourceItemPressed: {
-      opacity: 0.8,
-    },
-    sourceUrl: {
-      opacity: 0.8,
-      color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
-      fontSize: 12,
-      lineHeight: 18,
-    },
+
     emptyState: {
       padding: theme.spacing.lg,
     },
     emptyText: {
       color: theme.colors.inkMuted,
-      fontFamily: theme.font.body,
+      ...theme.font.body,
     },
   });
