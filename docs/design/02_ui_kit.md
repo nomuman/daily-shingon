@@ -5,7 +5,7 @@
 | 部品                                                            | 使う場所と確認点                                                           |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [Screen](../../src/components/Screen.tsx)                       | 画面の背景と端末の安全領域。画面下の操作が隠れないか確認する               |
-| [Dawn](../../src/components/Dawn.tsx)                           | 初回案内とホームの挿絵。端末の幅に応じて表示範囲を変える                   |
+| [Dawn](../../src/components/Dawn.tsx)                           | ホームの挿絵。端末の幅に応じて表示範囲を変える                             |
 | [AppButton](../../src/components/AppButton.tsx)                 | ラベルのある操作。保存中に重ねて実行できないようにする                     |
 | [DeleteEntryButton](../../src/components/DeleteEntryButton.tsx) | 一日分の朝または夜の記録を消す操作。確定と取り消しの両方を試す             |
 | [InlineTerm](../../src/components/InlineTerm.tsx)               | 用語の短い説明。選択肢を押す操作と説明を開く操作を分ける                   |

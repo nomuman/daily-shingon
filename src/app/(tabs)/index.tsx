@@ -103,6 +103,7 @@ export default function HomeScreen() {
   const card = getDayCard(lang, info.dayNumber);
   const chosen = savedAction(card, selection)?.text;
   const next = nextStep(today);
+  const hasRecent = history.some((day) => day.morningSaved || day.learnDone || day.nightSaved);
   const entries = [
     {
       key: 'morning',
@@ -114,7 +115,7 @@ export default function HomeScreen() {
     {
       key: 'learn',
       title: t('home.flowLearnTitle'),
-      body: card.title,
+      body: chosen ? card.title : t('home.flowLearnBody'),
       done: today.learnDone,
       saved: today.learnDone,
     },
@@ -141,14 +142,22 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={[styles.page, contentStyle]}>
         <View style={styles.top}>
           <Text style={styles.brand}>{t('app.name')}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('nav.settings')}
-            onPress={() => router.push('/settings')}
-            style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
-          >
-            <AppIcon name="settings" size={23} />
-          </Pressable>
+          <View style={styles.tools}>
+            <AppButton
+              variant="link"
+              size="sm"
+              label={t('onboarding.kicker')}
+              onPress={() => router.push('/onboarding')}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('nav.settings')}
+              onPress={() => router.push('/settings')}
+              style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
+            >
+              <AppIcon name="settings" size={23} />
+            </Pressable>
+          </View>
         </View>
 
         <SyncNotice openSettings={() => router.push('/settings')} />
@@ -183,33 +192,35 @@ export default function HomeScreen() {
             <Text accessibilityRole="header" style={styles.section}>
               {t('home.flowTitle')}
             </Text>
-            {entries.map((entry) => (
-              <Pressable
-                key={entry.key}
-                accessibilityRole="button"
-                accessibilityLabel={`${entry.title}, ${status(entry.done, entry.saved)}, ${entry.body}`}
-                onPress={() => router.push(`/${entry.key}`)}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <AppIcon name={entry.key} color={theme.colors.accentDark} size={23} />
-                <View style={styles.copy}>
-                  <View style={styles.line}>
-                    <Text style={styles.label}>{entry.title}</Text>
-                    {entry.saved && (
-                      <Text style={[styles.status, entry.done && styles.done]}>
-                        {status(entry.done, true)}
-                      </Text>
-                    )}
+            {entries
+              .filter((entry) => entry.key !== next)
+              .map((entry) => (
+                <Pressable
+                  key={entry.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${entry.title}, ${status(entry.done, entry.saved)}, ${entry.body}`}
+                  onPress={() => router.push(`/${entry.key}`)}
+                  style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                >
+                  <AppIcon name={entry.key} color={theme.colors.accentDark} size={23} />
+                  <View style={styles.copy}>
+                    <View style={styles.line}>
+                      <Text style={styles.label}>{entry.title}</Text>
+                      {entry.saved && (
+                        <Text style={[styles.status, entry.done && styles.done]}>
+                          {status(entry.done, true)}
+                        </Text>
+                      )}
+                    </View>
+                    <Text style={styles.description}>{entry.body}</Text>
                   </View>
-                  <Text style={styles.description}>{entry.body}</Text>
-                </View>
-                <AppIcon
-                  name={entry.done ? 'check' : 'arrow-forward'}
-                  size={19}
-                  color={entry.done ? theme.colors.success : theme.colors.inkMuted}
-                />
-              </Pressable>
-            ))}
+                  <AppIcon
+                    name={entry.done ? 'check' : 'arrow-forward'}
+                    size={19}
+                    color={entry.done ? theme.colors.success : theme.colors.inkMuted}
+                  />
+                </Pressable>
+              ))}
 
             <View style={styles.weekHeader}>
               <Text accessibilityRole="header" style={styles.section}>
@@ -249,24 +260,26 @@ export default function HomeScreen() {
                     <Text style={[styles.number, current && styles.currentText]}>
                       {value.getDate()}
                     </Text>
-                    <View style={styles.marks}>
-                      {[day.morningSaved, day.learnDone, day.nightSaved].map((filled, index) => (
-                        <View
-                          key={index}
-                          style={[
-                            styles.dot,
-                            filled && styles.filled,
-                            current && styles.currentMark,
-                            current && filled && styles.currentFilled,
-                          ]}
-                        />
-                      ))}
-                    </View>
+                    {hasRecent && (
+                      <View style={styles.marks}>
+                        {[day.morningSaved, day.learnDone, day.nightSaved].map((filled, index) => (
+                          <View
+                            key={index}
+                            style={[
+                              styles.dot,
+                              filled && styles.filled,
+                              current && styles.currentMark,
+                              current && filled && styles.currentFilled,
+                            ]}
+                          />
+                        ))}
+                      </View>
+                    )}
                   </Pressable>
                 );
               })}
             </View>
-            <Text style={styles.footnote}>{t('home.historyFootnote')}</Text>
+            {hasRecent && <Text style={styles.footnote}>{t('home.historyFootnote')}</Text>}
             <View style={styles.library}>
               <AppButton
                 label={t('learn.moreCards')}
@@ -308,6 +321,7 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.ink,
       letterSpacing: 0.6,
     },
+    tools: { flexDirection: 'row', alignItems: 'center' },
     settings: {
       width: 46,
       height: 46,

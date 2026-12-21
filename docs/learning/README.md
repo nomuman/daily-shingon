@@ -4,7 +4,7 @@
 
 | 試す操作                             | 対応する資料                                       |
 | ------------------------------------ | -------------------------------------------------- |
-| 初回案内から朝を開く                 | [画面と状態](react_native_expo_learning_points.md) |
+| ホームから朝を開く                   | [画面と状態](react_native_expo_learning_points.md) |
 | 夜のメモを保存し、ホームから開き直す | [保存と画面復帰](deep_dive_storage_and_focus.md)   |
 | 表示を英語に切り替える               | [言語と教材](deep_dive_i18n_and_content.md)        |
 | 通信が切れたときの同期を確認する     | [テストの選び方](deep_dive_testing.md)             |

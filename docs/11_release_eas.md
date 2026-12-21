@@ -16,7 +16,7 @@ Pagesには手動実行もあります。EASの手動実行では、選択した
 ## 配信を始めずに確認する
 
 1. [README](../README.md) の検査を通します。サイトの公開対象は [prepare-pages.mjs](../scripts/prepare-pages.mjs) の一覧で確認できます。
-2. [Web版の配置](architecture/41_web_platform_notes.md)に従ってローカルで開き、初回案内、記録、履歴、言語切り替えを試します。
+2. [Web版の配置](architecture/41_web_platform_notes.md)に従ってローカルで開き、使い方、記録、履歴、言語切り替えを試します。
 3. 実機では[動作確認表](checklists/implementation_checklist.md)を使います。新しいビルドを試す前に、前の版で作ったダミーの記録を残しておきます。
 
 ## 配信前に決めること

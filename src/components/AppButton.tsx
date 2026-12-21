@@ -116,6 +116,7 @@ export default function AppButton({
         backgroundColor: 'transparent',
         borderWidth: 0,
         minHeight: 44,
+        minWidth: 44,
         paddingHorizontal: 0,
       },
       linkText: {

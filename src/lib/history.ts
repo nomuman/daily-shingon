@@ -23,12 +23,12 @@ function addDays(base: Date, deltaDays: number): Date {
   return d;
 }
 
-type Progress = Pick<DailyStatus, 'morningDone' | 'learnDone' | 'nightDone'>;
+type Progress = Pick<DailyStatus, 'morningSaved' | 'learnDone' | 'nightSaved'>;
 
 export function nextStep(today: Progress) {
-  if (!today.morningDone) return 'morning';
+  if (!today.morningSaved) return 'morning';
   if (!today.learnDone) return 'learn';
-  if (!today.nightDone) return 'night';
+  if (!today.nightSaved) return 'night';
   return 'history';
 }
 
