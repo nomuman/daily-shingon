@@ -4,11 +4,11 @@
 
 ## 1. 画面・ルーティング（Expo Router）
 
-- `src/app/index.tsx`: 初回オンボーディング分岐の入口
+- `src/app/index.tsx`: ホームへの入口
 - `src/app/_layout.tsx`: アプリ全体レイアウト
 - `src/app/+html.tsx` と `src/components/WebPageTitle.tsx`: Web版の初期HTML、ページ名と表示言語
 - `src/app/+not-found.tsx`: 404
-- `src/app/onboarding.tsx`: 初回オンボーディング
+- `src/app/onboarding.tsx`: 「使い方」で読める一日の流れと身・口・意の例
 - `src/app/(tabs)/_layout.tsx`: ホームと各画面のスタック
 - `src/app/(tabs)/index.tsx`: ホーム
 - `src/app/(tabs)/morning.tsx`: 朝の記録
@@ -37,7 +37,9 @@
 - `src/components/SourceLink.tsx`: 教材の出典名とリンク先の表示
 - `src/components/ReminderTime.tsx`: 端末の時刻選択と確定前の取消
 - `src/components/Screen.tsx`: 画面とセーフエリア
-- `src/components/Dawn.tsx`: 初回案内とホームの挿絵
+- `src/components/EntrySaveBar.tsx`: 朝、学び、夜の保存ボタンと書き込みエラー
+- `src/components/ActionPicker.tsx`: 朝と学びで使う行いの単一選択
+- `src/components/Dawn.tsx`: ホームの挿絵
 - `src/components/DeleteEntryButton.tsx`: 朝・夜の削除確認
 - `src/components/SearchInput.tsx`: 検索入力、条件変更時の先頭への移動、検索結果がない場合の案内
 - `src/components/SurfaceCard.tsx`: 統一カード面
@@ -101,7 +103,8 @@
 - `src/lib/nightLog.ts`: 夜ログ
 - `src/lib/notificationClient.ts` / `src/lib/notificationClient.web.ts`: ネイティブ版だけで通知ライブラリを読み込む
 - `src/lib/notifications.ts`: 通知の権限、予約、時刻の変更
-- `src/lib/onboarding.ts`: オンボーディング完了状態
+- `src/lib/useEntryWriter.ts`: 記録の二重送信とアカウント切り替え時の誤更新を防ぐ
+- `src/lib/useBackOrHome.ts`: 前の画面に戻る。直接開いたときはホームへ移動
 - `src/lib/programDay.ts`: 学習日程ロジック
 - `src/lib/reset.ts`: リセット処理
 - `src/lib/settings.ts`: 設定ロジック

@@ -13,9 +13,9 @@
     {
       "id": "day001",
       "day": 1,
-      "title": "Choose one thing to try",
-      "learn": "Body is how you act, speech is what you say, and mind is where you direct your attention. Which one would you like to practice today?",
-      "example": "As you put on your shoes, turn to the person seeing you off and say goodbye.",
+      "title": "Body, speech and mind at the door",
+      "learn": "Body is how you act, speech is what you say, and mind is where you direct your attention. Think about the few seconds you spend at the door.",
+      "example": "I moved my shoes aside to make room for the next person. Then I looked up and said hello.",
       "recommendedActionKey": "body",
       "actionOptions": [
         {
@@ -31,7 +31,7 @@
           "text": "Think of someone you’ll see today."
         }
       ],
-      "nightQuestion": "When did you remember your choice?",
+      "nightQuestion": "What did you notice as you left or came home?",
       "tags": ["week1", "start", "sanmitsu"],
       "sources": ["SRC_KOYASAN_PAMPHLET"]
     },

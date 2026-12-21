@@ -1,27 +1,24 @@
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
-import AppButton, { selectionProps } from '../../../components/AppButton';
+import { useEntryWriter } from '../../../lib/useEntryWriter';
+import ActionPicker from '../../../components/ActionPicker';
+import AppButton from '../../../components/AppButton';
 import BackButton from '../../../components/BackButton';
 import ErrorState from '../../../components/ErrorState';
 import SourceLink from '../../../components/SourceLink';
 import Screen from '../../../components/Screen';
-import SurfaceCard from '../../../components/SurfaceCard';
 import { getCurriculum30, getDayCard } from '../../../content/curriculum30';
 import { useContentLang } from '../../../content/useContentLang';
 import { isDayKey, parseISODateLocal } from '../../../lib/date';
 import { getLearnLog, isLearnComplete, setLearnLog } from '../../../lib/learnLog';
-import { activeAccount, requireActive } from '../../../storage/account';
+import EntrySaveBar from '../../../components/EntrySaveBar';
 import { getProgramDayInfo } from '../../../lib/programDay';
 import type { TodayActionSelection } from '../../../lib/todayLog';
 import { getTodayActionSelection, setTodayActionSelection } from '../../../lib/todayLog';
-import {
-  actionChoices,
-  recommendedAction,
-  savedAction as readAction,
-} from '../../../lib/actionChoices';
+import { recommendedAction, savedAction as readAction } from '../../../lib/actionChoices';
 import type { CurriculumDay, CurriculumActionOption } from '../../../types/curriculum';
 import { useResponsiveLayout } from '../../../ui/responsive';
 import { useTheme, useThemedStyles, type Theme } from '../../../ui/theme';
@@ -33,8 +30,7 @@ export default function LearnScreen() {
     () => (key === undefined ? new Date() : isDayKey(key) ? parseISODateLocal(key) : null),
     [key],
   );
-  const [writeError, setWriteError] = useState(false);
-  const [account] = useState(activeAccount);
+  const { account, saving, writeError, save } = useEntryWriter();
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -42,7 +38,6 @@ export default function LearnScreen() {
   const contentLang = useContentLang();
 
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [dayInfo, setDayInfo] = useState<{ dayNumber: number; isComplete: boolean } | null>(null);
   const [prior, setPrior] = useState<TodayActionSelection | null>(null);
   const [card, setCard] = useState<CurriculumDay | null>(null);
@@ -50,18 +45,6 @@ export default function LearnScreen() {
   const [learnDone, setLearnDone] = useState(false);
 
   const [selected, setSelected] = useState<CurriculumActionOption | null>(null);
-
-  const goBackOrHome = () => {
-    if ('canGoBack' in router && typeof router.canGoBack === 'function') {
-      if (router.canGoBack()) {
-        router.back();
-        return;
-      }
-      router.replace('/');
-      return;
-    }
-    router.back();
-  };
 
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -134,85 +117,54 @@ export default function LearnScreen() {
   }
 
   return (
-    <Screen edges={['top']}>
+    <Screen>
       <ScrollView
         style={styles.screen}
         contentContainerStyle={[responsive.contentStyle, styles.content]}
       >
-        <BackButton />
+        <BackButton disabled={saving} />
         <Text accessibilityRole="header" style={styles.title}>
-          {t('learn.dayLabel', { day: dayInfo.dayNumber, total: 30 })}
+          {card.title}
         </Text>
 
         <Text style={styles.mutedText}>
+          {t('learn.dayLabel', { day: dayInfo.dayNumber, total: 30 })}
+          {'　'}
           {date.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
           })}
         </Text>
-        <SurfaceCard style={styles.card}>
-          <Text style={styles.cardTitle}>{card.title}</Text>
+        <View style={styles.card}>
           <Text style={styles.bodyText}>{card.learn}</Text>
-
           {!!card.example && (
             <Text style={styles.mutedText}>{t('learn.example', { text: card.example })}</Text>
           )}
-        </SurfaceCard>
-
-        <SurfaceCard style={styles.card} elevated={false} variant="muted">
-          <Text style={styles.sectionTitle}>{t('learn.selectedActionTitle')}</Text>
-          <Text style={styles.mutedText}>{t('learn.selectedActionBody')}</Text>
-
-          {actionChoices(card, prior).map((opt, idx) => {
-            const isSelected = selected.key === opt.key && selected.text === opt.text;
-            const isRecommended = opt === recommendedAction(card);
-
-            return (
-              <Pressable
-                key={`${opt.key}-${idx}`}
-                disabled={saving}
-                onPress={() => setSelected({ key: opt.key, text: opt.text })}
-                accessibilityRole="button"
-                {...selectionProps(isSelected)}
-                style={({ pressed }) => [
-                  styles.option,
-                  isSelected && styles.optionSelected,
-                  pressed && styles.optionPressed,
-                ]}
-              >
-                <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                  {opt.text}
-                </Text>
-
-                <View style={styles.optionMeta}>
-                  {isRecommended && <Text style={styles.optionTag}>{t('common.recommended')}</Text>}
-                  {isSelected && <Text style={styles.optionTag}>{t('common.selected')}</Text>}
-                </View>
-              </Pressable>
-            );
-          })}
-
-          <Text style={styles.footnote}>{t('learn.actionFootnote')}</Text>
-        </SurfaceCard>
-
-        <SurfaceCard style={styles.card} elevated={false} variant="muted">
+        </View>
+        <ActionPicker
+          card={card}
+          prior={prior}
+          selected={selected}
+          onSelect={setSelected}
+          disabled={saving}
+        />
+        <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t('learn.nightQuestion')}</Text>
           <Text style={styles.bodyText}>{card.nightQuestion}</Text>
-        </SurfaceCard>
+        </View>
 
         {!!sourceLinks.length && (
-          <SurfaceCard style={styles.card} elevated={false} variant="muted">
+          <View style={styles.card}>
             <Text style={styles.sectionTitle}>{t('learn.sources')}</Text>
             {sourceLinks.map((s) => (
               <SourceLink key={s.id} url={s.url} title={t(`learn.references.${s.id}`)} />
             ))}
-          </SurfaceCard>
+          </View>
         )}
 
-        <SurfaceCard style={styles.card} elevated={false} variant="muted">
+        <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t('learn.moreTitle')}</Text>
-          <Text style={styles.mutedText}>{t('learn.moreBody')}</Text>
           <View style={styles.linkRow}>
             <AppButton
               label={t('learn.moreCards')}
@@ -229,43 +181,26 @@ export default function LearnScreen() {
               onPress={() => router.push('/learn/glossary')}
             />
           </View>
-        </SurfaceCard>
-
-        {writeError && (
-          <Text accessibilityRole="alert" style={{ color: theme.colors.danger }}>
-            {t('errors.saveFail')}
-          </Text>
-        )}
-        <AppButton
-          label={learnDone ? t('learn.saveAgain') : t('learn.completeButton')}
-          variant="primary"
-          size="lg"
-          loading={saving}
-          disabled={saving}
-          onPress={async () => {
-            if (saving) return;
-            setSaving(true);
-            try {
-              setWriteError(false);
-              await setTodayActionSelection(
-                {
-                  selectedKey: selected.key,
-                  selectedText: selected.text,
-                },
-                date,
-                account,
-              );
-              await setLearnLog(date, account);
-              requireActive(account);
-              goBackOrHome();
-            } catch {
-              if (account === activeAccount()) setWriteError(true);
-            } finally {
-              setSaving(false);
-            }
-          }}
-        />
+        </View>
       </ScrollView>
+      <EntrySaveBar
+        label={learnDone ? t('learn.saveAgain') : t('learn.completeButton')}
+        saving={saving}
+        error={writeError}
+        onSave={() =>
+          save(async () => {
+            await setTodayActionSelection(
+              {
+                selectedKey: selected.key,
+                selectedText: selected.text,
+              },
+              date,
+              account,
+            );
+            await setLearnLog(date, account);
+          })
+        }
+      />
     </Screen>
   );
 }
@@ -279,7 +214,7 @@ const createStyles = (theme: Theme) =>
     content: {
       maxWidth: 720,
       padding: theme.spacing.lg,
-      paddingBottom: 74,
+      paddingBottom: theme.spacing.lg,
       gap: theme.spacing.md,
     },
     backButton: {
@@ -315,13 +250,6 @@ const createStyles = (theme: Theme) =>
       borderRadius: theme.radius.lg,
       gap: theme.spacing.sm,
     },
-    cardTitle: {
-      fontSize: 18,
-      ...theme.font.display,
-      color: theme.colors.ink,
-      letterSpacing: 0.3,
-      lineHeight: 26,
-    },
     sectionTitle: {
       fontSize: 16,
       color: theme.colors.ink,
@@ -338,47 +266,6 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.inkMuted,
       ...theme.font.body,
     },
-    option: {
-      minHeight: 44,
-      paddingVertical: 12,
-      paddingHorizontal: 12,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      backgroundColor: theme.colors.surface,
-    },
-    optionSelected: {
-      borderColor: theme.colors.ink,
-      borderWidth: 2,
-      backgroundColor: theme.colors.accentSoft,
-    },
-    optionPressed: {
-      opacity: 0.85,
-    },
-    optionText: {
-      lineHeight: 22,
-      color: theme.colors.ink,
-      ...theme.font.bodyMedium,
-    },
-    optionTextSelected: {
-      ...theme.font.bodyBold,
-    },
-    optionMeta: {
-      flexDirection: 'row',
-      gap: 8,
-      marginTop: 6,
-    },
-    optionTag: {
-      fontSize: 12,
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-    },
-    footnote: {
-      fontSize: 12,
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-    },
-
     linkRow: {
       flexDirection: 'row',
       gap: theme.spacing.sm,

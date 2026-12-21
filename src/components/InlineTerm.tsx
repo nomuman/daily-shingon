@@ -27,15 +27,13 @@ export default function InlineTerm({ termId, children, textStyle }: Props) {
     <View style={styles.wrap}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={children}
         aria-expanded={expanded}
         onPress={() => setExpanded((v) => !v)}
         style={styles.row}
-        hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
       >
         <Text style={textStyle}>{children}</Text>
-        <Text style={[styles.icon, { color: theme.colors.inkMuted }]}>
-          {expanded ? ' ▾' : ' ▸'}
-        </Text>
+        <Text style={[styles.icon, { color: theme.colors.inkMuted }]}>{expanded ? '▾' : '▸'}</Text>
       </Pressable>
       {expanded && (
         <View style={styles.bubble}>
@@ -57,12 +55,13 @@ const createStyles = (theme: Theme) =>
       marginVertical: 2,
     },
     row: {
+      minHeight: 44,
       flexDirection: 'row',
       alignItems: 'center',
     },
     icon: {
-      fontSize: 11,
-      marginLeft: 2,
+      fontSize: 16,
+      marginLeft: 6,
     },
     bubble: {
       marginTop: 6,

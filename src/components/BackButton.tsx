@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
+import { useBackOrHome } from '../lib/useBackOrHome';
 import AppButton from './AppButton';
 import { useThemedStyles } from '../ui/theme';
 
@@ -13,7 +13,7 @@ type BackButtonProps = {
 };
 
 export default function BackButton({ label, onPress, style, disabled }: BackButtonProps) {
-  const router = useRouter();
+  const back = useBackOrHome();
   const { t } = useTranslation('common');
   const styles = useThemedStyles((theme) =>
     StyleSheet.create({
@@ -28,9 +28,7 @@ export default function BackButton({ label, onPress, style, disabled }: BackButt
     <View style={[styles.container, style]}>
       <AppButton
         label={label ?? t('common.back')}
-        onPress={
-          onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))
-        }
+        onPress={onPress ?? back}
         accessibilityLabel={label ?? t('common.back')}
         variant="link"
         size="sm"

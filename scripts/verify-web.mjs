@@ -41,17 +41,70 @@ async function open(t) {
   });
   const text = (value) => page.getByText(value, { exact: true }).filter({ visible: true }).last();
   await page.goto(origin + base + '/');
-  await text(ja.common.skip).waitFor();
+  await text(ja.home.nextAction.morning).waitFor();
   return { page, text, errors };
 }
 
-test('初回の案内と設定の選択状態をキーボードで確認できる', async (t) => {
+test('初回から行いだけを保存でき、次回は学びから続けられる', async (t) => {
   const { page, text, errors } = await open(t);
-  const progress = page.getByRole('progressbar', { name: ja.onboarding.kicker });
-  assert.equal(await progress.getAttribute('aria-valuenow'), '1');
-  await text(ja.common.next).click();
-  assert.equal(await progress.getAttribute('aria-valuenow'), '2');
-  await text(ja.common.skip).click();
+  await page.getByRole('button', { name: ja.home.nextAction.morning, exact: true }).press('Enter');
+  const save = page.getByRole('button', { name: ja.morning.saveButton });
+  await save.waitFor();
+  assert.equal(await text(ja.morning.resetButton).count(), 0);
+  assert.ok(await save.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
+  const choices = page.getByRole('radiogroup', { name: ja.morning.actionTitle }).getByRole('radio');
+  const current = page.getByRole('radio', { checked: true });
+  const original = await current.getAttribute('aria-label');
+  await current.press('ArrowDown');
+  const picked = await current.getAttribute('aria-label');
+  assert.equal(await choices.count(), 3);
+  assert.notEqual(picked, original);
+  await save.press('Enter');
+  await text(ja.home.nextAction.learn).waitFor();
+  await page.reload();
+  await text(ja.home.nextAction.learn).waitFor();
+  await text(picked).waitFor();
+  await text(ja.home.flowMorningTitle).click();
+  assert.equal(await current.getAttribute('aria-label'), picked);
+  await text(ja.morning.resetButton).waitFor();
+  await text(ja.common.back).click();
+  await text(ja.home.flowNightTitle).click();
+  const saveNight = page.getByRole('button', { name: ja.night.saveButton });
+  await saveNight.waitFor();
+  assert.equal(await text(ja.night.resetButton).count(), 0);
+  assert.equal(await saveNight.isDisabled(), true);
+  const note = page.getByRole('textbox', { name: ja.night.noteTitle });
+  assert.ok(await note.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
+  await note.fill('  ');
+  assert.equal(await saveNight.isDisabled(), true);
+  const pause = page.getByRole('button', {
+    name: ja.night.steps.sange.title + '、' + ja.night.choices.speech,
+  });
+  await pause.click();
+  assert.equal(await pause.getAttribute('aria-pressed'), 'true');
+  assert.equal(await saveNight.isEnabled(), true);
+  await pause.click();
+  assert.equal(await saveNight.isDisabled(), true);
+  await note.fill('今日は顔を見て挨拶できた。');
+  await saveNight.click();
+  await text(ja.home.nextAction.learn).waitFor();
+  await text(ja.home.flowNightTitle).click();
+  await text(ja.night.resetButton).waitFor();
+  assert.equal(await note.inputValue(), '今日は顔を見て挨拶できた。');
+  await text(ja.night.resetButton).click();
+  await text(ja.common.cancel).click();
+  assert.equal(await note.inputValue(), '今日は顔を見て挨拶できた。');
+  assert.deepEqual(errors, []);
+});
+
+test('ホームの使い方を開いて戻り、設定の選択状態をキーボードで確認できる', async (t) => {
+  const { page, text, errors } = await open(t);
+  const guide = page.getByRole('button', { name: ja.onboarding.kicker });
+  await guide.press('Enter');
+  await text(ja.onboarding.sanmitsu.speech.body).waitFor();
+  await page.getByRole('button', { name: ja.common.back, exact: true }).press('Enter');
+  await text(ja.home.nextAction.morning).waitFor();
+
   await page.getByRole('button', { name: ja.nav.settings, exact: true }).click();
   const language = page.getByRole('radiogroup', { name: ja.settings.language.title });
   const languages = language.getByRole('radio');
@@ -79,7 +132,6 @@ test('初回の案内と設定の選択状態をキーボードで確認でき�
 
 test('朝の選択と夜のメモを保存し、履歴からその日を開いたときだけ本文を表示する', async (t) => {
   const { page, text, errors } = await open(t);
-  await text(ja.common.skip).click();
   await text(ja.home.nextAction.morning).click();
   const checks = page.getByRole('checkbox');
   await checks.nth(2).waitFor();
@@ -109,7 +161,6 @@ test('朝の選択と夜のメモを保存し、履歴からその日を開い�
 
 test('朝の解説と履歴の切り替えを開閉・選択状態から判別できる', async (t) => {
   const { page, text, errors } = await open(t);
-  await text(ja.common.skip).click();
   await text(ja.home.nextAction.morning).click();
   const info = page.getByRole('button', { name: /の解説$/ }).first();
   await info.waitFor();
@@ -129,7 +180,6 @@ test('朝の解説と履歴の切り替えを開閉・選択状態から判別�
 
 test('長い用語一覧の途中で検索すると先頭と件数が見える', async (t) => {
   const { page, text, errors } = await open(t);
-  await text(ja.common.skip).click();
   await text(ja.learn.moreGlossary).click();
   const field = page.getByRole('textbox', { name: ja.glossary.search });
   const filter = page.getByRole('button', { name: '分類で絞り込む' });
@@ -149,7 +199,6 @@ test('長い用語一覧の途中で検索すると先頭と件数が見える',
 
 test('用語を半角カナで探し、該当しない分類を選んだら検索条件を解除できる', async (t) => {
   const { page, text, errors } = await open(t);
-  await text(ja.common.skip).click();
   await text(ja.learn.moreGlossary).click();
   const field = page.getByRole('textbox', { name: ja.glossary.search });
   await field.fill(' ｻﾝﾐﾂ ');

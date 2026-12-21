@@ -19,31 +19,20 @@
     "retry": "再試行",
     "back": "戻る",
     "done": "完了",
-    "doneEmoji": "完了",
-    "incomplete": "未完了",
     "status": "状態",
     "statusWithValue": "状態：{{value}}",
-    "selected": "選択中",
-    "recommended": "おすすめ",
     "reset": "リセット",
-    "review": "振り返る",
     "do": "始める",
-    "next": "次へ",
-    "start": "はじめる",
     "cancel": "キャンセル",
     "loading": "読み込み中…",
     "loadingSimple": "読み込み中…",
     "unknown": "不明",
-    "unknownDate": "日付不明",
     "none": "なし",
-    "dash": "—",
     "morning": "朝",
     "night": "夜",
     "daytime": "昼",
     "confirmDelete": "削除する",
-    "saved": "途中まで保存",
-    "skip": "案内をスキップ",
-    "today": "今日"
+    "saved": "途中まで保存"
   },
   "errors": {
     "defaultTitle": "読み込みに失敗しました",
@@ -63,76 +52,35 @@
     "backHome": "ホームへ戻る"
   },
   "home": {
-    "kicker": "今日",
-    "dayLabel": "{{day}}日目",
-    "badgeComplete": "完走",
-    "badgeOngoing": "継続中",
     "statusComplete": "30日目まで進みました。これまでの記録は履歴で読めます。",
     "statusReturn": "前回の記録から間が空いています。今日の分から始められます。",
-    "resetFromSettings": "設定でリセット",
     "nextAction": {
       "morning": "朝の記録をつける",
       "learn": "今日の学びを読む",
       "night": "夜の記録をつける",
       "done": "今日はここまで"
     },
-    "primaryDone": "今日の記録を保存しました",
-    "yearTitle": "過去365日の記録",
-    "yearSubtitle": "記録した日を色で表示します。",
-    "yearBadge": "進捗",
-    "yearBody": "朝と夜の記録や、メモを残した日を見返せます。",
-    "yearView": "365日を見る",
-    "yearDetail": "詳細",
-    "flowTitle": "今日の流れ",
+    "flowTitle": "今日の記録",
     "flowMorningTitle": "朝の記録",
     "flowMorningBody": "姿勢や言葉、心の向きを確かめます。",
     "flowLearnTitle": "学びの記録",
-    "selectionDone": "選択済み",
-    "selectionNone": "未選択",
-    "selectionEmpty": "朝の記録か、今日の学びで行いを一つ選べます。",
-    "learnCta": "今日の学びを読む",
-    "selectionClear": "選択を解除",
     "flowNightTitle": "夜の記録",
     "flowNightBody": "今日の一場面を振り返ります。",
     "recentTitle": "直近7日間",
     "recentCta": "履歴を開く",
-    "historyDate": "日付",
-    "historyMemo": "メモ",
-    "historyFootnote": "点は左から朝・学び・夜の記録です。日付を押すとその日の内容が開きます。",
+    "historyFootnote": "点は左から朝・学び・夜の記録です。",
     "nextHistory": "今日の記録を見る",
     "dayCount": "{{day}}日目 / 30日",
-    "dayDetail": "{{date}}の記録",
     "daySummary": "朝 {{morning}}、学び {{lesson}}、夜 {{night}}",
     "unsaved": "記録なし",
     "todayAction": "選んだ行い",
-    "more": "学びを深める",
-    "savedNote": "メモあり"
+    "savedNote": "メモあり",
+    "flowLearnBody": "今日の例と夜の問いを読みます。"
   },
   "onboarding": {
-    "kicker": "はじめに",
-    "intro": "朝と夜の記録のしかたを紹介します。",
-    "progress": "{{current}} / {{total}}",
-    "saveFail": "開始の準備に失敗しました。もう一度お試しください。",
-    "steps": {
-      "concept": {
-        "kicker": "朝の記録",
-        "title": "今日の行いを一つ選ぶ",
-        "body": "たとえば「返事をする前に一呼吸おく」。朝の画面から、今日試すことを選びます。",
-        "note": "選んだ行いは、ホームで見返せます。"
-      },
-      "sanmitsu": {
-        "kicker": "三密",
-        "title": "身・口・意を見つめる",
-        "body": "たとえば、誰かに挨拶する場面を思い浮かべてみてください。",
-        "note": "その日の例を読んでから、行いを選び直すこともできます。"
-      },
-      "return": {
-        "kicker": "夜の記録",
-        "title": "夜に一日を振り返る",
-        "body": "今日気になったことと、明日試したいことを選びます。ひとこと書き残すこともできます。",
-        "note": "メモは自分で同期を選ぶまで、この端末だけに残ります。"
-      }
-    },
+    "kicker": "使い方",
+    "morning": "朝は、今日試す行いを一つ選んで保存します。身・口・意の確認は、できたものだけに印をつけます。行いは「学び」で選び直せます。",
+    "greeting": "挨拶で考える、身・口・意",
     "sanmitsu": {
       "body": {
         "title": "身",
@@ -146,24 +94,19 @@
         "title": "意",
         "body": "相手の様子に心を向ける"
       }
-    }
+    },
+    "evening": "夜は、心に残った場面を振り返ります。メモは書きたい日だけ残せます。あとで読むときは「履歴」から日付を選びます。",
+    "storage": "メモの本文はこの端末に残ります。サインイン中に「このメモを同期する」をオンにして保存したときだけ、本文を同期します。"
   },
   "learn": {
     "dayLabel": "{{day}}日目 / {{total}}日",
-    "completeNotice": "30日分の学びを読み終えました。過去の記録は履歴で見返せます。",
     "example": "例：{{text}}",
-    "actionTitle": "今日の行い（ひとつ選ぶ）",
-    "selectedActionTitle": "選んだ行い",
-    "selectedActionBody": "この日に試す行いを一つ選べます。",
-    "actionFootnote": "朝に選んだ行いもここで変更できます。",
     "nightQuestion": "夜の問い",
     "sources": "参考",
     "moreTitle": "さらに学ぶ",
-    "moreBody": "カードや用語集を一覧で読む。",
     "moreCards": "学びカード",
     "moreGlossary": "用語集",
     "completeButton": "学びを記録する",
-    "confirmAction": "この行いを選ぶ",
     "emptyCard": "今日のカードを読み込めませんでした。",
     "references": {
       "SRC_KOYASAN_PAMPHLET": "高野山の案内（英語PDF）",
@@ -214,12 +157,9 @@
   },
   "morning": {
     "title": "朝の記録",
-    "policyTitle": "朝の三つの確認",
-    "policyBody": "できたことに印をつけてください。途中でも保存できます。",
+    "policyBody": "できたものだけに印をつけます。行いだけでも保存できます。",
     "checkTitle": "身・口・意",
     "actionTitle": "今日の行いを選ぶ",
-    "actionBody": "一つ選んで、夜に思い出してみましょう。",
-    "actionFootnote": "学びの画面で選び直せます。",
     "check": {
       "body": {
         "title": "身（からだ）",
@@ -241,19 +181,17 @@
   },
   "night": {
     "title": "夜の記録",
-    "todayLearn": "今日の学び",
-    "nightQuestion": "夜の問い",
     "stepsTitle": "一日の振り返り",
     "legacyNote": "以前の記録は完了状態だけ保存されています。必要なら選び直して保存してください。",
     "fields": {
-      "sangePrompt": "やり直したい場面はありますか。",
+      "sangePrompt": "一つやり直せるなら、何を変えますか。",
       "hotsuganPrompt": "明日、気をつけたいのはどれですか。",
       "ekouPrompt": "今日の行いを誰のために役立てたいですか。"
     },
     "choices": {
-      "body": "身",
-      "speech": "口",
-      "mind": "意",
+      "body": "ふるまい",
+      "speech": "言葉",
+      "mind": "気持ち",
       "self": "自分",
       "family": "家族",
       "team": "チーム",
@@ -270,21 +208,22 @@
         "title": "回向（えこう）"
       }
     },
-    "noteTitle": "ひとこと（任意）",
-    "noteHint": "このメモは端末内に保存します。サインインしても自動で送信されません。",
-    "notePlaceholder": "例：言い方がきつかった。明日は一呼吸おく。",
+    "noteTitle": "ひとこと",
+    "noteHint": "このメモは端末に保存します。サインイン後も送信しません。",
+    "notePlaceholder": "例：借りていた本を返して、お礼を伝えた。",
     "saveButton": "夜の記録を保存",
     "resetButton": "夜の記録とメモを消す",
     "syncNote": "このメモを同期する",
     "noteSynced": "保存すると本文をSupabaseに送ります。アプリは本文を暗号化しません。",
     "noteLocal": "このメモは端末内に保存します。同期済みのメモをオフにして保存すると、次の同期でサーバー上の本文を消します。",
-    "deletePrompt": "この日の夜の記録とメモを削除しますか。元に戻せません。"
+    "deletePrompt": "この日の夜の記録とメモを削除しますか。元に戻せません。",
+    "choiceLabel": "{{title}}、{{label}}",
+    "emptyHint": "ひとこと書くか、下で一つ選んでください。"
   },
   "settings": {
     "headerTitle": "表示と記録の設定",
     "language": {
       "title": "言語",
-      "description": "アプリで表示する言語を選びます。",
       "system": "端末の設定に従う",
       "japanese": "日本語",
       "english": "英語",
@@ -292,7 +231,6 @@
     },
     "theme": {
       "title": "テーマ",
-      "description": "表示テーマを選びます。",
       "system": "端末の設定に従う",
       "light": "ライト",
       "dark": "ダーク"
@@ -367,13 +305,10 @@
       "success": "記録を削除しました。"
     },
     "updates": {
-      "title": "ロードマップ / 更新情報",
-      "body": "これからの予定と最近の改善点を確認します。",
-      "open": "ロードマップを見る"
+      "open": "更新履歴"
     },
     "legal": {
-      "title": "法的情報",
-      "body": "ポリシーとライセンスを確認します。",
+      "title": "このアプリについて",
       "privacy": "プライバシーポリシー",
       "licenses": "オープンソースライセンス",
       "missingUrl": "プライバシーポリシーのURLが設定されていません。",
@@ -381,7 +316,7 @@
     },
     "contact": {
       "title": "お問い合わせ",
-      "body": "お問い合わせはGitHub Issuesで受け付けています。",
+      "body": "GitHubの問い合わせは公開されます。メモの本文や連絡先は書かないでください。",
       "open": "お問い合わせページを開く",
       "missingUrl": "お問い合わせページのURLが設定されていません。",
       "openFail": "お問い合わせページを開けませんでした。"
@@ -389,28 +324,6 @@
     "disclaimer": {
       "title": "免責事項",
       "body": "このアプリは宗教的指導の補助であり、医療・心理カウンセリングの代替ではありません。"
-    }
-  },
-  "updates": {
-    "title": "変更点と検討中の機能",
-    "subtitle": "この版で変わった点と、これから検討する機能を紹介します。",
-    "roadmap": {
-      "title": "検討中の機能",
-      "body": "実装するかどうかや時期は未定です。",
-      "empty": "ロードマップは準備中です。",
-      "detailTitle": "内容",
-      "detailHint": "項目をタップすると詳細が開きます。",
-      "status": {
-        "wip": "WIP",
-        "beta": "ベータ",
-        "idea": "案",
-        "done": "完了"
-      }
-    },
-    "changelog": {
-      "title": "この版の変更点",
-      "body": "記録を保存する前にご確認ください。",
-      "empty": "まだ更新情報がありません。"
     }
   },
   "licenses": {
@@ -449,11 +362,8 @@
     "days": "{{days}}日"
   },
   "dayDetail": {
-    "statusTitle": "状態",
     "noteTitle": "夜のひとこと",
-    "noteEmpty": "（なし）",
-    "goMorning": "朝へ",
-    "goNight": "夜へ"
+    "noteEmpty": "（なし）"
   },
   "notifications": {
     "channelName": "毎日のリマインダー",

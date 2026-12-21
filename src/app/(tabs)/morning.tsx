@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,18 +11,18 @@ import {
 } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
+import { useEntryWriter } from '../../lib/useEntryWriter';
 import * as Haptics from 'expo-haptics';
-import AppButton, { selectionProps } from '../../components/AppButton';
+import ActionPicker from '../../components/ActionPicker';
 import DeleteEntryButton from '../../components/DeleteEntryButton';
 import { AppIcon } from '../../components/AppIcon';
 import CheckedOption from '../../components/CheckedOption';
 import BackButton from '../../components/BackButton';
 import { getGlossaryEntry } from '../../content/glossary';
 import Screen from '../../components/Screen';
-import SurfaceCard from '../../components/SurfaceCard';
 import { getDayCard } from '../../content/curriculum30';
 import { useContentLang } from '../../content/useContentLang';
-import { activeAccount, requireActive } from '../../storage/account';
+import EntrySaveBar from '../../components/EntrySaveBar';
 import { isDayKey, parseISODateLocal } from '../../lib/date';
 import { getLearnLog } from '../../lib/learnLog';
 import ErrorState from '../../components/ErrorState';
@@ -34,11 +34,7 @@ import {
   setTodayActionSelection,
   type TodayActionSelection,
 } from '../../lib/todayLog';
-import {
-  actionChoices,
-  recommendedAction,
-  savedAction as readAction,
-} from '../../lib/actionChoices';
+import { recommendedAction, savedAction as readAction } from '../../lib/actionChoices';
 import type { CurriculumDay, CurriculumActionOption } from '../../types/curriculum';
 import { useResponsiveLayout } from '../../ui/responsive';
 import { useTheme, useThemedStyles, type Theme } from '../../ui/theme';
@@ -113,9 +109,8 @@ function CheckItem({
 }
 
 export default function MorningScreen() {
-  const router = useRouter();
-  const [account] = useState(activeAccount);
-  const [saving, setSaving] = useState(false);
+  const { account, saving, writeError, save, remove } = useEntryWriter();
+  const [hasEntry, setHasEntry] = useState(false);
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -127,7 +122,6 @@ export default function MorningScreen() {
     () => (date === undefined ? new Date() : isDayKey(date) ? parseISODateLocal(date) : null),
     [date],
   );
-  const [writeError, setWriteError] = useState<string | null>(null);
   const getTargetDate = useCallback(() => {
     if (!dateParam) throw new Error('Invalid entry date');
     return dateParam;
@@ -142,18 +136,6 @@ export default function MorningScreen() {
   const [selectedAction, setSelectedAction] = useState<CurriculumActionOption | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const goBackOrHome = () => {
-    if ('canGoBack' in router && typeof router.canGoBack === 'function') {
-      if (router.canGoBack()) {
-        router.back();
-        return;
-      }
-      router.replace('/');
-      return;
-    }
-    router.back();
-  };
-
   const [reload, setReload] = useState(0);
   useEffect(() => {
     if (!dateParam) return;
@@ -162,6 +144,7 @@ export default function MorningScreen() {
     Promise.all([getProgramDayInfo(date), getMorningLog(date), getTodayActionSelection(date)])
       .then(([info, saved, savedAction]) => {
         if (!active) return;
+        setHasEntry(!!saved);
         const dayCard = getDayCard(contentLang, info.dayNumber);
         setCard(dayCard);
         setPrior(savedAction);
@@ -216,12 +199,12 @@ export default function MorningScreen() {
   }
 
   return (
-    <Screen edges={['top']}>
+    <Screen>
       <ScrollView
         style={styles.screen}
         contentContainerStyle={[responsive.contentStyle, styles.content]}
       >
-        <BackButton />
+        <BackButton disabled={saving} />
         <Text accessibilityRole="header" style={styles.title}>
           {t('morning.title')}
         </Text>
@@ -234,6 +217,13 @@ export default function MorningScreen() {
           })}
         </Text>
 
+        <ActionPicker
+          card={card}
+          prior={prior}
+          selected={selectedAction}
+          onSelect={setSelectedAction}
+          disabled={saving}
+        />
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t('morning.checkTitle')}</Text>
           <Text style={styles.bodyText}>{t('morning.policyBody')}</Text>
@@ -257,112 +247,60 @@ export default function MorningScreen() {
           />
         </View>
 
-        <SurfaceCard style={styles.card}>
-          <Text style={styles.sectionTitle}>{t('morning.actionTitle')}</Text>
-
-          {actionChoices(card, prior).map((option, index) => {
-            const isSelected =
-              selectedAction.key === option.key && selectedAction.text === option.text;
-            const isRecommended = option === recommendedAction(card);
-
-            return (
-              <Pressable
-                key={`${option.key}-${index}`}
-                disabled={saving}
-                onPress={() => setSelectedAction({ key: option.key, text: option.text })}
-                accessibilityRole="button"
-                {...selectionProps(isSelected)}
-                style={({ pressed }) => [
-                  styles.option,
-                  isSelected && styles.optionSelected,
-                  pressed && styles.optionPressed,
-                ]}
-              >
-                <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                  {option.text}
-                </Text>
-                <View style={styles.optionMeta}>
-                  {isRecommended && <Text style={styles.optionTag}>{t('common.recommended')}</Text>}
-                  {isSelected && <Text style={styles.optionTag}>{t('common.selected')}</Text>}
-                </View>
-              </Pressable>
-            );
-          })}
-
-          <Text style={styles.footnote}>{t('morning.actionFootnote')}</Text>
-        </SurfaceCard>
-
-        {writeError && (
-          <Text accessibilityRole="alert" style={styles.writeError}>
-            {writeError}
-          </Text>
+        {hasEntry && (
+          <DeleteEntryButton
+            label={t('morning.resetButton')}
+            detail={t('morning.deletePrompt')}
+            disabled={saving}
+            onDelete={() =>
+              remove(async () => {
+                const targetDate = getTargetDate();
+                const lesson = await getLearnLog(targetDate);
+                await clearMorningLog(targetDate, account);
+                if (!lesson) await clearTodayActionSelection(targetDate, account);
+                setBodyDone(false);
+                setSpeechDone(false);
+                setMindDone(false);
+                setHasEntry(false);
+                if (lesson) {
+                  setSelectedAction(readAction(card, prior) ?? recommendedAction(card));
+                } else {
+                  setPrior(null);
+                  setSelectedAction(recommendedAction(card));
+                }
+              })
+            }
+          />
         )}
-        <AppButton
-          label={t('morning.saveButton')}
-          loading={saving}
-          variant="primary"
-          size="lg"
-          onPress={async () => {
-            if (saving) return;
-            setSaving(true);
-            setWriteError(null);
-            try {
-              const targetDate = getTargetDate();
-              await setMorningLog(
-                {
-                  bodyDone,
-                  speechDone,
-                  mindDone,
-                  actionPick: selectedAction.key,
-                  date: targetDate,
-                },
-                account,
-              );
-              await setTodayActionSelection(
-                {
-                  selectedKey: selectedAction.key,
-                  selectedText: selectedAction.text,
-                },
-                targetDate,
-                account,
-              );
-              requireActive(account);
-
-              goBackOrHome();
-            } catch {
-              if (account === activeAccount()) setWriteError(t('errors.saveFail'));
-            } finally {
-              setSaving(false);
-            }
-          }}
-        />
-
-        <DeleteEntryButton
-          label={t('morning.resetButton')}
-          detail={t('morning.deletePrompt')}
-          disabled={saving}
-          onDelete={async () => {
-            if (saving) return;
-            setSaving(true);
-            setWriteError(null);
-            try {
-              const targetDate = getTargetDate();
-              await clearMorningLog(targetDate, account);
-              if (!(await getLearnLog(targetDate)))
-                await clearTodayActionSelection(targetDate, account);
-              setBodyDone(false);
-              setSpeechDone(false);
-              setMindDone(false);
-              setPrior(null);
-              setSelectedAction(recommendedAction(card));
-            } catch {
-              if (account === activeAccount()) setWriteError(t('errors.updateFail'));
-            } finally {
-              setSaving(false);
-            }
-          }}
-        />
       </ScrollView>
+      <EntrySaveBar
+        label={t('morning.saveButton')}
+        saving={saving}
+        error={writeError}
+        onSave={() =>
+          save(async () => {
+            const targetDate = getTargetDate();
+            await setMorningLog(
+              {
+                bodyDone,
+                speechDone,
+                mindDone,
+                actionPick: selectedAction.key,
+                date: targetDate,
+              },
+              account,
+            );
+            await setTodayActionSelection(
+              {
+                selectedKey: selectedAction.key,
+                selectedText: selectedAction.text,
+              },
+              targetDate,
+              account,
+            );
+          })
+        }
+      />
     </Screen>
   );
 }
@@ -375,12 +313,6 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.inkMuted,
       marginTop: -6,
     },
-    writeError: {
-      color: theme.colors.danger,
-      ...theme.font.bodyBold,
-      fontSize: 15,
-      lineHeight: 22,
-    },
     screen: {
       flex: 1,
       backgroundColor: 'transparent',
@@ -388,7 +320,7 @@ const createStyles = (theme: Theme) =>
     content: {
       maxWidth: 720,
       padding: theme.spacing.lg,
-      paddingBottom: 74,
+      paddingBottom: theme.spacing.lg,
       gap: theme.spacing.md,
     },
     backButton: {
@@ -458,45 +390,4 @@ const createStyles = (theme: Theme) =>
       paddingVertical: 8,
     },
     copy: { flex: 1, gap: 3 },
-
-    option: {
-      minHeight: 44,
-      paddingVertical: 12,
-      paddingHorizontal: 12,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      backgroundColor: theme.colors.surface,
-    },
-    optionSelected: {
-      borderColor: theme.colors.ink,
-      borderWidth: 2,
-    },
-    optionPressed: {
-      opacity: 0.85,
-      backgroundColor: theme.colors.surfaceMuted,
-    },
-    optionText: {
-      lineHeight: 22,
-      color: theme.colors.ink,
-      ...theme.font.bodyMedium,
-    },
-    optionTextSelected: {
-      ...theme.font.bodyBold,
-    },
-    optionMeta: {
-      flexDirection: 'row',
-      gap: 8,
-      marginTop: 6,
-    },
-    optionTag: {
-      fontSize: 12,
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-    },
-    footnote: {
-      fontSize: 12,
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-    },
   });

@@ -68,8 +68,8 @@ it.each([
   [false, true, true, 'morning'],
   [true, true, true, 'history'],
 ] as const)(
-  'chooses the next unfinished step (%s, %s, %s)',
-  (morningDone, learnDone, nightDone, expected) => {
-    expect(nextStep({ morningDone, learnDone, nightDone })).toBe(expected);
+  'chooses the next unsaved step (%s, %s, %s)',
+  (morningSaved, learnDone, nightSaved, expected) => {
+    expect(nextStep({ morningSaved, learnDone, nightSaved })).toBe(expected);
   },
 );

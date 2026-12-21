@@ -658,7 +658,6 @@ export default function SettingsScreen() {
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t('settings.language.title')}
             </Text>
-            <Text style={styles.sectionSubtitle}>{t('settings.language.description')}</Text>
 
             <View
               style={styles.optionList}
@@ -693,7 +692,6 @@ export default function SettingsScreen() {
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t('settings.theme.title')}
             </Text>
-            <Text style={styles.sectionSubtitle}>{t('settings.theme.description')}</Text>
 
             <View
               style={styles.optionList}
@@ -965,9 +963,8 @@ export default function SettingsScreen() {
 
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
-              {t('settings.updates.title')}
+              {t('settings.legal.title')}
             </Text>
-            <Text style={styles.sectionSubtitle}>{t('settings.updates.body')}</Text>
             <View style={styles.linkList}>
               <Pressable
                 accessibilityRole="button"
@@ -977,19 +974,14 @@ export default function SettingsScreen() {
                 <Text style={styles.linkText}>{t('settings.updates.open')}</Text>
                 <AppIcon name="arrow-forward" size={18} color={theme.colors.inkMuted} />
               </Pressable>
-            </View>
-          </View>
-
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>
-              {t('settings.legal.title')}
-            </Text>
-            <Text style={styles.sectionSubtitle}>{t('settings.legal.body')}</Text>
-            <View style={styles.linkList}>
               <Pressable
                 accessibilityRole="button"
                 onPress={openPrivacyPolicy}
-                style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
+                style={({ pressed }) => [
+                  styles.linkRow,
+                  styles.linkRowDivider,
+                  pressed && styles.linkRowPressed,
+                ]}
               >
                 <Text style={styles.linkText}>{t('settings.legal.privacy')}</Text>
                 <AppIcon name="arrow-ne" size={18} color={theme.colors.inkMuted} />
