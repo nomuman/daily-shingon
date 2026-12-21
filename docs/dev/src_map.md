@@ -39,7 +39,7 @@
 - `src/components/Screen.tsx`: 画面とセーフエリア
 - `src/components/Dawn.tsx`: 初回案内とホームの挿絵
 - `src/components/DeleteEntryButton.tsx`: 朝・夜の削除確認
-- `src/components/SearchInput.tsx`: 検索入力
+- `src/components/SearchInput.tsx`: 検索入力、条件変更時の先頭への移動、検索結果がない場合の案内
 - `src/components/SurfaceCard.tsx`: 統一カード面
 - `src/components/TagRow.tsx`: タグ表示
 - `src/components/InlineTerm.tsx`: インライン用語解説（タップで展開）
@@ -95,6 +95,7 @@
 - `src/lib/engagement.ts`: 継続度合いの算出
 - `src/lib/heatmap365.ts`: 年間ヒートマップ
 - `src/lib/history.ts`: 履歴ロジック
+- `src/lib/learningSearch.ts`: 用語とカードの検索（かな・全角半角の揺れと複数語に対応）
 - `src/lib/learnLog.ts`: 学び完了ログ
 - `src/lib/morningLog.ts`: 朝ログ
 - `src/lib/nightLog.ts`: 夜ログ

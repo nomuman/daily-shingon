@@ -6,8 +6,10 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '../../../../components/BackButton';
 import Screen from '../../../../components/Screen';
 import SurfaceCard from '../../../../components/SurfaceCard';
-import SearchInput from '../../../../components/SearchInput';
+import SearchInput, { NoSearchResults, useSearchList } from '../../../../components/SearchInput';
+import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
+import type { GlossaryEntry } from '../../../../content/types';
 import { getGlossary } from '../../../../content/glossary';
 import { useContentLang } from '../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../ui/responsive';
@@ -22,6 +24,7 @@ export default function GlossaryListScreen() {
   const glossary = useMemo(() => getGlossary(lang), [lang]);
   const [q, setQ] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const list = useSearchList<GlossaryEntry>(q, activeCategory);
 
   const categories = useMemo(() => {
     const fromTaxonomy = glossary.taxonomy?.categories ?? [];
@@ -30,19 +33,12 @@ export default function GlossaryListScreen() {
   }, [glossary]);
 
   const filtered = useMemo(() => {
-    const query = q.trim().toLowerCase();
-    return glossary.entries.filter((e) => {
-      const matchesQuery =
-        !query ||
-        e.term.toLowerCase().includes(query) ||
-        (e.reading ?? '').toLowerCase().includes(query) ||
-        e.short.toLowerCase().includes(query) ||
-        e.definition.toLowerCase().includes(query);
-
-      const matchesCategory = !activeCategory || e.category === activeCategory;
-
-      return matchesQuery && matchesCategory;
-    });
+    const matches = learningSearch(q);
+    return glossary.entries.filter(
+      (entry) =>
+        (!activeCategory || entry.category === activeCategory) &&
+        matches(entry.term, entry.reading ?? '', entry.short, entry.definition),
+    );
   }, [glossary, q, activeCategory]);
 
   return (
@@ -56,27 +52,38 @@ export default function GlossaryListScreen() {
         placeholder={t('glossary.search')}
         containerStyle={responsive.contentStyle}
       />
-      <TagRow
-        tags={categories}
-        activeTag={activeCategory}
-        onSelect={setActiveCategory}
-        allLabel={t('common.all')}
-        containerStyle={responsive.contentStyle}
-      />
-
       <FlatList
+        ref={list}
         style={styles.list}
         data={filtered}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <NoSearchResults
+            onReset={() => {
+              setQ('');
+              setActiveCategory(null);
+            }}
+          />
+        }
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <View style={styles.header}>
-            <Text style={styles.title}>{t('glossary.title')}</Text>
-            <Text style={styles.subtitle}>{t('glossary.subtitle')}</Text>
-            <Text style={styles.meta}>{t('glossary.count', { total: filtered.length })}</Text>
-          </View>
+          <>
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>
+                {t('glossary.title')}
+              </Text>
+            </View>
+            <TagRow
+              count={t('glossary.count', { total: filtered.length })}
+              tags={categories}
+              activeTag={activeCategory}
+              onSelect={setActiveCategory}
+            />
+          </>
         }
         renderItem={({ item }) => (
           <Pressable
+            accessibilityRole="link"
             onPress={() => router.push(`/learn/glossary/${item.id}`)}
             style={({ pressed }) => [styles.rowPressable, pressed && styles.rowPressed]}
           >
@@ -118,15 +125,6 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 28,
-    },
-    subtitle: {
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-    },
-    meta: {
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-      fontSize: 12,
     },
     listContent: {
       paddingBottom: 66,

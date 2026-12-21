@@ -20,16 +20,19 @@ jobs:
     env:
       EAS_CONFIGURED: ${{ secrets.EXPO_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: 'npm'
       - name: Setup EAS
         if: env.EAS_CONFIGURED == 'true'
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
         with:
-          eas-version: latest
+          eas-version: 28.5.0
+          packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
       - name: Build Preview
@@ -44,18 +47,23 @@ jobs:
           npx expo export --platform android --output-dir dist/android --max-workers 2
 
   build-production:
+    permissions:
+      contents: read
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: 'npm'
       - name: Setup EAS
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
         with:
-          eas-version: latest
+          eas-version: 28.5.0
+          packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
       - name: Build & Submit Production

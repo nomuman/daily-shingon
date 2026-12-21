@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '../../../../components/BackButton';
 import Screen from '../../../../components/Screen';
 import SurfaceCard from '../../../../components/SurfaceCard';
-import SearchInput from '../../../../components/SearchInput';
+import SearchInput, { NoSearchResults, useSearchList } from '../../../../components/SearchInput';
+import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
 import { getPackById } from '../../../../content/cards';
 import type { Card } from '../../../../content/types';
@@ -26,6 +27,7 @@ export default function CardListScreen() {
 
   const [q, setQ] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const list = useSearchList<Card>(q, activeTag);
 
   const allTags = useMemo(() => {
     if (!pack) return [];
@@ -34,19 +36,12 @@ export default function CardListScreen() {
 
   const filtered = useMemo(() => {
     if (!pack) return [];
-    const query = q.trim().toLowerCase();
-
-    return pack.cards.filter((c) => {
-      const matchesQuery =
-        !query ||
-        c.title.toLowerCase().includes(query) ||
-        c.summary.toLowerCase().includes(query) ||
-        (c.tags ?? []).some((t) => t.toLowerCase().includes(query));
-
-      const matchesTag = !activeTag || (c.tags ?? []).includes(activeTag);
-
-      return matchesQuery && matchesTag;
-    });
+    const matches = learningSearch(q);
+    return pack.cards.filter(
+      (card) =>
+        (!activeTag || card.tags?.includes(activeTag)) &&
+        matches(card.title, card.summary, ...(card.tags ?? [])),
+    );
   }, [pack, q, activeTag]);
 
   if (!pack) {
@@ -75,28 +70,40 @@ export default function CardListScreen() {
         placeholder={t('learnCards.search')}
         containerStyle={responsive.contentStyle}
       />
-      <TagRow
-        tags={allTags}
-        activeTag={activeTag}
-        onSelect={setActiveTag}
-        allLabel={t('common.all')}
-        containerStyle={responsive.contentStyle}
-      />
-
       <FlatList
+        ref={list}
         style={styles.list}
         data={filtered}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <NoSearchResults
+            onReset={() => {
+              setQ('');
+              setActiveTag(null);
+            }}
+          />
+        }
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <View style={styles.header}>
-            <Text style={styles.title}>{pack.meta.title}</Text>
-            {!!pack.meta.description && (
-              <Text style={styles.subtitle}>{pack.meta.description}</Text>
-            )}
-            <Text style={styles.meta}>
-              {t('learnCards.resultCount', { shown: filtered.length, total: pack.cards.length })}
-            </Text>
-          </View>
+          <>
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>
+                {pack.meta.title}
+              </Text>
+              {!q.trim() && !!pack.meta.description && (
+                <Text style={styles.subtitle}>{pack.meta.description}</Text>
+              )}
+            </View>
+            <TagRow
+              count={t('learnCards.resultCount', {
+                shown: filtered.length,
+                total: pack.cards.length,
+              })}
+              tags={allTags}
+              activeTag={activeTag}
+              onSelect={setActiveTag}
+            />
+          </>
         }
         renderItem={({ item }) => (
           <CardRow
@@ -132,6 +139,7 @@ function CardRow({
 }) {
   return (
     <Pressable
+      accessibilityRole="link"
       onPress={onPress}
       style={({ pressed }) => [styles.rowPressable, pressed && styles.rowPressed]}
     >
@@ -194,11 +202,6 @@ const createStyles = (theme: Theme) =>
     subtitle: {
       color: theme.colors.inkMuted,
       ...theme.font.body,
-    },
-    meta: {
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
-      fontSize: 12,
     },
     listContent: {
       paddingBottom: 32,
