@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '../../../../components/BackButton';
 import Screen from '../../../../components/Screen';
 import SurfaceCard from '../../../../components/SurfaceCard';
-import SearchInput, { NoSearchResults } from '../../../../components/SearchInput';
+import SearchInput, { NoSearchResults, useSearchList } from '../../../../components/SearchInput';
 import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
 import { getPackById } from '../../../../content/cards';
@@ -27,6 +27,7 @@ export default function CardListScreen() {
 
   const [q, setQ] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const list = useSearchList<Card>(q, activeTag);
 
   const allTags = useMemo(() => {
     if (!pack) return [];
@@ -70,6 +71,7 @@ export default function CardListScreen() {
         containerStyle={responsive.contentStyle}
       />
       <FlatList
+        ref={list}
         style={styles.list}
         data={filtered}
         keyboardShouldPersistTaps="handled"

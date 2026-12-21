@@ -39,7 +39,7 @@
 - `src/components/Screen.tsx`: 画面とセーフエリア
 - `src/components/Dawn.tsx`: 初回案内とホームの挿絵
 - `src/components/DeleteEntryButton.tsx`: 朝・夜の削除確認
-- `src/components/SearchInput.tsx`: 検索入力
+- `src/components/SearchInput.tsx`: 検索入力、条件変更時の先頭への移動、検索結果がない場合の案内
 - `src/components/SurfaceCard.tsx`: 統一カード面
 - `src/components/TagRow.tsx`: タグ表示
 - `src/components/InlineTerm.tsx`: インライン用語解説（タップで展開）

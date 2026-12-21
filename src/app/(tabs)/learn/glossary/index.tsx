@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '../../../../components/BackButton';
 import Screen from '../../../../components/Screen';
 import SurfaceCard from '../../../../components/SurfaceCard';
-import SearchInput, { NoSearchResults } from '../../../../components/SearchInput';
+import SearchInput, { NoSearchResults, useSearchList } from '../../../../components/SearchInput';
 import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
+import type { GlossaryEntry } from '../../../../content/types';
 import { getGlossary } from '../../../../content/glossary';
 import { useContentLang } from '../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../ui/responsive';
@@ -23,6 +24,7 @@ export default function GlossaryListScreen() {
   const glossary = useMemo(() => getGlossary(lang), [lang]);
   const [q, setQ] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const list = useSearchList<GlossaryEntry>(q, activeCategory);
 
   const categories = useMemo(() => {
     const fromTaxonomy = glossary.taxonomy?.categories ?? [];
@@ -51,6 +53,7 @@ export default function GlossaryListScreen() {
         containerStyle={responsive.contentStyle}
       />
       <FlatList
+        ref={list}
         style={styles.list}
         data={filtered}
         keyboardShouldPersistTaps="handled"

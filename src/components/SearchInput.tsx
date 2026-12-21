@@ -1,8 +1,25 @@
-import { StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef } from 'react';
+import {
+  type FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 import AppButton from './AppButton';
 import { useTheme, useThemedStyles } from '../ui/theme';
+
+export function useSearchList<T>(query: string, filter: string | null) {
+  const list = useRef<FlatList<T>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [query, filter]);
+  return list;
+}
 
 type SearchInputProps = {
   value: string;
