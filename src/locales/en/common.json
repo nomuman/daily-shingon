@@ -32,7 +32,7 @@
     "night": "Night",
     "daytime": "Daytime",
     "confirmDelete": "Delete entry",
-    "saved": "Partly saved"
+    "saved": "Saved"
   },
   "errors": {
     "defaultTitle": "Failed to load",
@@ -359,13 +359,7 @@
   },
   "notifications": {
     "channelName": "Daily reminders",
-    "morning": {
-      "title": "Morning alignment",
-      "body": "Take 3 minutes to align body, speech, and mind."
-    },
-    "night": {
-      "title": "Night close",
-      "body": "Close the day in 45 seconds."
-    }
+    "morning": "Choose one thing to do today.",
+    "night": "What stood out today?"
   }
 }

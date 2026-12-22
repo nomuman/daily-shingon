@@ -64,7 +64,13 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
   await page.reload();
   await text(ja.home.nextAction.learn).waitFor();
   await text(picked).waitFor();
-  await text(ja.home.flowMorningTitle).click();
+  const morning = page.getByRole('button', {
+    name: ja.home.flowMorningTitle + ', 保存済み',
+    exact: true,
+  });
+  assert.equal(await morning.count(), 1);
+  assert.equal(await text(ja.common.saved).count(), 0);
+  await morning.click();
   assert.equal(await current.getAttribute('aria-label'), picked);
   await text(ja.morning.resetButton).waitFor();
   await text(ja.common.back).click();
@@ -189,6 +195,10 @@ test('朝の選択と夜のメモを保存し、履歴からその日を開い�
   await text(ja.night.saveButton).click();
   await text(ja.home.recentCta).waitFor();
   await page.reload();
+  await text(ja.home.nextHistory).waitFor();
+  const label = [ja.home.flowNightTitle, '保存済み', ja.home.savedNote].join(', ');
+  assert.equal(await page.getByRole('button', { name: label, exact: true }).count(), 1);
+  assert.equal(await text(ja.common.saved).count(), 0);
   await text(ja.home.recentCta).click();
   await text(ja.history.notes).click();
   const day = page.getByRole('button', { name: /年.*月.*日/ });
@@ -196,6 +206,7 @@ test('朝の選択と夜のメモを保存し、履歴からその日を開い�
   assert.equal(await text(memo).count(), 0);
   await day.first().click();
   await text(memo).waitFor();
+  assert.equal(await text('保存済み').count(), 1);
   assert.deepEqual(errors, []);
 });
 
