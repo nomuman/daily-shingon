@@ -164,7 +164,6 @@ export default function LearnScreen() {
         )}
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>{t('learn.moreTitle')}</Text>
           <View style={styles.linkRow}>
             <AppButton
               label={t('learn.moreCards')}

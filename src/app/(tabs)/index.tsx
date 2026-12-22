@@ -108,21 +108,21 @@ export default function HomeScreen() {
     {
       key: 'morning',
       title: t('home.flowMorningTitle'),
-      body: t('home.flowMorningBody'),
+      detail: undefined,
       done: today.morningDone,
       saved: today.morningSaved,
     },
     {
       key: 'learn',
       title: t('home.flowLearnTitle'),
-      body: chosen ? card.title : t('home.flowLearnBody'),
+      detail: chosen ? card.title : undefined,
       done: today.learnDone,
       saved: today.learnDone,
     },
     {
       key: 'night',
       title: t('home.flowNightTitle'),
-      body: today.nightHasNote ? t('home.savedNote') : t('home.flowNightBody'),
+      detail: today.nightHasNote ? t('home.savedNote') : undefined,
       done: today.nightDone,
       saved: today.nightSaved,
     },
@@ -189,16 +189,15 @@ export default function HomeScreen() {
           </View>
 
           <View style={wide && styles.side}>
-            <Text accessibilityRole="header" style={styles.section}>
-              {t('home.flowTitle')}
-            </Text>
             {entries
               .filter((entry) => entry.key !== next)
               .map((entry) => (
                 <Pressable
                   key={entry.key}
                   accessibilityRole="button"
-                  accessibilityLabel={`${entry.title}, ${status(entry.done, entry.saved)}, ${entry.body}`}
+                  accessibilityLabel={[entry.title, status(entry.done, entry.saved), entry.detail]
+                    .filter(Boolean)
+                    .join(', ')}
                   onPress={() => router.push(`/${entry.key}`)}
                   style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                 >
@@ -206,13 +205,11 @@ export default function HomeScreen() {
                   <View style={styles.copy}>
                     <View style={styles.line}>
                       <Text style={styles.label}>{entry.title}</Text>
-                      {entry.saved && (
-                        <Text style={[styles.status, entry.done && styles.done]}>
-                          {status(entry.done, true)}
-                        </Text>
+                      {entry.saved && !entry.done && (
+                        <Text style={styles.status}>{t('common.saved')}</Text>
                       )}
                     </View>
-                    <Text style={styles.description}>{entry.body}</Text>
+                    {!!entry.detail && <Text style={styles.description}>{entry.detail}</Text>}
                   </View>
                   <AppIcon
                     name={entry.done ? 'check' : 'arrow-forward'}
@@ -329,7 +326,7 @@ const createStyles = (theme: Theme) =>
       justifyContent: 'center',
       marginRight: -6,
     },
-    layout: { gap: 26 },
+    layout: { gap: 12 },
     wide: { flexDirection: 'row', alignItems: 'flex-start', gap: 52, marginTop: 18 },
     lead: { gap: 13 },
     leadWide: { flex: 1.05 },
@@ -371,7 +368,8 @@ const createStyles = (theme: Theme) =>
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: 15,
+      minHeight: 56,
+      paddingVertical: 12,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.colors.border,
       gap: 14,
@@ -380,7 +378,6 @@ const createStyles = (theme: Theme) =>
     line: { flexDirection: 'row', alignItems: 'baseline', gap: 9, flexWrap: 'wrap' },
     label: { color: theme.colors.ink, fontSize: 16, ...theme.font.bodyBold },
     status: { ...theme.font.bodyMedium, color: theme.colors.inkMuted, fontSize: 13 },
-    done: { color: theme.colors.success },
     description: {
       ...theme.font.body,
       color: theme.colors.inkMuted,

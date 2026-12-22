@@ -306,6 +306,7 @@ export default function SettingsScreen() {
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [languageChanged, setLanguageChanged] = useState(false);
   const [languagePref, setLanguagePref] = useState<LanguagePreference>('system');
 
   const [reload, setReload] = useState(0);
@@ -476,7 +477,9 @@ export default function SettingsScreen() {
     setAuthBusy(true);
     try {
       await signUpWithEmailPassword(email, authPassword);
-      setAuthNotice(t('settings.sync.signUpSuccess'));
+      setAuthNotice(
+        t(Platform.OS === 'web' ? 'settings.sync.signUpWeb' : 'settings.sync.signUpSuccess'),
+      );
     } catch {
       setAuthNotice(t('settings.sync.signUpFail'));
     } finally {
@@ -586,7 +589,7 @@ export default function SettingsScreen() {
   }, [reminderEnabled, t]);
 
   const authStatus = useMemo(() => {
-    if (!authUser) return t('settings.sync.signedOut');
+    if (!authUser) return null;
     if (authUser.email) return t('settings.sync.signedIn', { email: authUser.email });
     return t('settings.sync.signedInNoEmail');
   }, [authUser, t]);
@@ -612,6 +615,7 @@ export default function SettingsScreen() {
   const handleLanguageSelect = async (value: LanguagePreference) => {
     setLanguagePref(value);
     await setLanguagePreference(value);
+    setLanguageChanged(value !== languagePref);
   };
 
   if (loading) {
@@ -685,7 +689,9 @@ export default function SettingsScreen() {
               ))}
             </View>
 
-            <Text style={styles.sectionHint}>{t('settings.language.note')}</Text>
+            {languageChanged && (
+              <Text style={styles.sectionHint}>{t('settings.language.note')}</Text>
+            )}
           </View>
 
           <View style={styles.card}>
@@ -833,7 +839,7 @@ export default function SettingsScreen() {
             </Text>
             {isSupabaseConfigured && (
               <>
-                <Text style={styles.authStatus}>{authStatus}</Text>
+                {authStatus && <Text style={styles.authStatus}>{authStatus}</Text>}
                 <SyncNotice />
                 {!!authNotice && (
                   <Text accessibilityLiveRegion="polite" style={styles.sectionHint}>

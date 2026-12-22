@@ -80,7 +80,14 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
   const pause = page.getByRole('button', {
     name: ja.night.steps.sange.title + '、' + ja.night.choices.speech,
   });
+  const reflection = page.getByRole('button', { name: ja.night.stepsTitle });
+  assert.equal(await pause.count(), 0);
+  await reflection.press('Enter');
   await pause.click();
+  assert.equal(await pause.getAttribute('aria-pressed'), 'true');
+  await reflection.click();
+  assert.equal(await pause.count(), 0);
+  await reflection.click();
   assert.equal(await pause.getAttribute('aria-pressed'), 'true');
   assert.equal(await saveNight.isEnabled(), true);
   await pause.click();
@@ -94,6 +101,39 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
   await text(ja.night.resetButton).click();
   await text(ja.common.cancel).click();
   assert.equal(await note.inputValue(), '今日は顔を見て挨拶できた。');
+  assert.deepEqual(errors, []);
+});
+
+test('保存した夜の振り返りは開いた状態で読み直せる', async (t) => {
+  const { page, text, errors } = await open(t);
+  await text(ja.home.flowNightTitle).click();
+  const reflection = page.getByRole('button', { name: ja.night.stepsTitle });
+  const answer = page.getByRole('button', {
+    name: ja.night.steps.hotsugan.title + '、' + ja.night.choices.body,
+  });
+  await reflection.click();
+  await answer.click();
+  await reflection.click();
+  await text(ja.night.saveButton).click();
+  await text(ja.home.nextAction.morning).waitFor();
+  await page.reload();
+  await text(ja.home.flowNightTitle).click();
+  await text(ja.night.resetButton).waitFor();
+  assert.equal(await reflection.getAttribute('aria-expanded'), 'true');
+  assert.equal(await answer.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(errors, []);
+});
+
+test('確認に失敗したらリンクの情報を消し、設定に戻れる', async (t) => {
+  const { page, text, errors } = await open(t);
+  const callback = origin + base + '/auth/callback';
+  await page.goto(callback + '?error=expired#sample');
+  await text(ja.settings.sync.callbackFail).waitFor();
+  await page.waitForURL(callback);
+  await page.getByRole('button', { name: ja.nav.settings, exact: true }).click();
+  await text(ja.settings.sync.title).waitFor();
+  await page.goBack();
+  await text(ja.home.nextAction.morning).waitFor();
   assert.deepEqual(errors, []);
 });
 
@@ -147,7 +187,7 @@ test('朝の選択と夜のメモを保存し、履歴からその日を開い�
   const memo = '借りた本を返すときに、お礼を伝えた。';
   await page.getByRole('textbox', { name: ja.night.noteTitle }).fill(memo);
   await text(ja.night.saveButton).click();
-  await text(ja.home.flowTitle).waitFor();
+  await text(ja.home.recentCta).waitFor();
   await page.reload();
   await text(ja.home.recentCta).click();
   await text(ja.history.notes).click();

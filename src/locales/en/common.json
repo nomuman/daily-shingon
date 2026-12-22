@@ -52,34 +52,30 @@
     "backHome": "Back to Home"
   },
   "home": {
-    "statusComplete": "You’ve reached day 30. Open History to read your entries.",
-    "statusReturn": "It’s been a while. You can start with today’s entry.",
+    "statusComplete": "You can keep writing after day 30.",
+    "statusReturn": "You can start again today.",
     "nextAction": {
-      "morning": "Morning check-in",
+      "morning": "Morning entry",
       "learn": "Read today’s lesson",
-      "night": "Evening reflection",
+      "night": "Evening entry",
       "done": "That's enough for today"
     },
-    "flowTitle": "Today’s entries",
     "flowMorningTitle": "Morning entry",
-    "flowMorningBody": "Check in with your body, speech and mind.",
     "flowLearnTitle": "Lesson",
     "flowNightTitle": "Evening entry",
-    "flowNightBody": "Look back on a moment from today.",
     "recentTitle": "Last 7 days",
-    "recentCta": "History",
-    "historyFootnote": "Dots show morning, lesson and evening entries.",
+    "recentCta": "View history",
+    "historyFootnote": "Dots show morning, lesson and evening.",
     "nextHistory": "Review today",
     "dayCount": "Day {{day}} of 30",
     "daySummary": "Morning {{morning}}, lesson {{lesson}}, evening {{night}}",
     "unsaved": "No entry",
     "todayAction": "Your choice",
-    "savedNote": "Note saved",
-    "flowLearnBody": "Read today’s example and evening question."
+    "savedNote": "Note saved"
   },
   "onboarding": {
     "kicker": "How to use",
-    "morning": "Pick one thing to try this morning. Mark any checks you’ve done, then save. You can change your choice in the lesson.",
+    "morning": "Choose a practice each morning. You can change it in the lesson.",
     "greeting": "Body, speech and mind in a greeting",
     "sanmitsu": {
       "body": {
@@ -95,15 +91,14 @@
         "body": "Notice how the person seems."
       }
     },
-    "evening": "Recall a moment from your day. Add a note if you like. Pick a date in History to read it again.",
-    "storage": "Notes stay on this device unless you sign in and save a note with syncing turned on."
+    "evening": "Add a note or a reflection. Open History to revisit a day.",
+    "storage": "Notes stay on this device unless you sign in and turn on “Sync this note” for that entry."
   },
   "learn": {
     "dayLabel": "Day {{day}} / {{total}}",
     "example": "Example: {{text}}",
     "nightQuestion": "Night question",
     "sources": "Sources",
-    "moreTitle": "Learn more",
     "moreCards": "Learning cards",
     "moreGlossary": "Glossary",
     "completeButton": "Save lesson",
@@ -119,7 +114,6 @@
   },
   "learnCards": {
     "title": "Learning Cards",
-    "subtitle": "Choose a topic to read a short lesson and a question for the day.",
     "count": "{{total}} cards",
     "search": "Search cards",
     "packNotFound": "Pack not found: {{packId}}",
@@ -140,7 +134,7 @@
     "sources": "Sources"
   },
   "glossary": {
-    "search": "Search terms (e.g., Sanmitsu)",
+    "search": "Search the glossary",
     "title": "Glossary",
     "count": "{{total}} entries",
     "termNotFound": "Term not found: {{termId}}",
@@ -157,9 +151,8 @@
   },
   "morning": {
     "title": "Morning entry",
-    "policyBody": "Check any that apply. You can also save just your choice.",
-    "checkTitle": "Body, speech and mind",
-    "actionTitle": "Choose an action",
+    "checkTitle": "Body, speech and mind (optional)",
+    "actionTitle": "Today’s practice",
     "check": {
       "body": {
         "title": "Body",
@@ -184,9 +177,9 @@
     "stepsTitle": "Reflection",
     "legacyNote": "Entries from older versions only kept completion state. Re-save if you want detailed choices.",
     "fields": {
-      "sangePrompt": "Which would you like to try again?",
-      "hotsuganPrompt": "If you align one thing tomorrow, where will it be?",
-      "ekouPrompt": "Who do you want to dedicate today's good toward?"
+      "sangePrompt": "What would you change?",
+      "hotsuganPrompt": "What will you focus on tomorrow?",
+      "ekouPrompt": "Who could benefit today?"
     },
     "choices": {
       "body": "Body",
@@ -209,36 +202,34 @@
       }
     },
     "noteTitle": "Note",
-    "noteHint": "This note stays on your device, even if you sign in later.",
-    "notePlaceholder": "I returned the book and thanked the person who lent it to me.",
+    "noteHint": "Only on this device",
     "saveButton": "Save evening entry",
     "resetButton": "Clear evening entry and note",
     "syncNote": "Sync this note",
-    "noteSynced": "Saving sends this note to Supabase. The app does not encrypt the text before sending it.",
-    "noteLocal": "This note stays on this device. If you turned sync off for a synced note, saving removes its server copy on the next sync.",
+    "noteSynced": "The app sends the note to Supabase without encrypting the text first.",
+    "noteLocal": "Saved on this device. Saving removes any synced copy from the server at the next sync.",
     "deletePrompt": "Delete this evening entry and its note? This cannot be undone.",
     "choiceLabel": "{{title}}, {{label}}",
-    "emptyHint": "Write a note or choose an answer below."
+    "emptyHint": "Add a note or choose a reflection."
   },
   "settings": {
     "headerTitle": "Settings",
     "language": {
       "title": "Language",
-      "system": "Follow device language",
+      "system": "Use device setting",
       "japanese": "Japanese",
       "english": "English",
-      "note": "Some screens update after reopening."
+      "note": "Reopen any screen still in the previous language."
     },
     "theme": {
       "title": "Theme",
-      "system": "Match system",
+      "system": "Use device setting",
       "light": "Light",
       "dark": "Dark"
     },
     "sync": {
       "title": "Sync & account",
-      "description": "After you sign in, your morning and evening choices sync when you save. Note text is sent only when you enable sync for that note. Guest entries stay on this device.",
-      "signedOut": "Signed out.",
+      "description": "Morning and evening choices sync after sign-in. You choose which notes to sync. Guest entries stay on this device.",
       "signedIn": "Signed in as {{email}}.",
       "signedInNoEmail": "Signed in.",
       "emailPlaceholder": "name@example.com",
@@ -252,7 +243,7 @@
       "signOut": "Sign out",
       "signInFail": "Sign-in failed. Please try again.",
       "signUp": "Create account",
-      "signUpSuccess": "Account created. If email confirmation is enabled, check your inbox.",
+      "signUpSuccess": "If you receive a confirmation email, open the link on this device.",
       "signUpFail": "Failed to create account.",
       "signOutFail": "Failed to sign out.",
       "signInRequired": "Please sign in to sync.",
@@ -265,12 +256,14 @@
       "deleteAccountBody": "This permanently deletes your account, synced entries and this account’s local records. Guest entries and other accounts are unaffected.",
       "deleteAccountConfirm": "Delete",
       "deleteAccountFail": "Failed to delete account.",
-      "localOnly": "This version saves entries on this device only.",
+      "localOnly": "Entries stay on this device.",
       "working": "Syncing…",
       "pending": "Changes are saved on this device and waiting to sync.",
       "removing": "We could not confirm that the note was removed from the server. Sync again when you are online.",
       "unknown": "Unable to check sync status.",
-      "open": "Open sync settings"
+      "open": "Open sync settings",
+      "signUpWeb": "If you receive a confirmation email, open the link in this browser.",
+      "callbackFail": "This link didn’t work. Try signing in from Settings."
     },
     "notifications": {
       "title": "Notifications",
@@ -316,8 +309,8 @@
     },
     "contact": {
       "title": "Contact",
-      "body": "GitHub issues are public. Leave out your notes and contact details.",
-      "open": "Open contact page",
+      "body": "GitHub posts are public. Leave out notes and contact details.",
+      "open": "Contact options",
       "missingUrl": "Contact page URL is not set yet.",
       "openFail": "Couldn't open the contact page."
     },
@@ -335,7 +328,6 @@
   },
   "history": {
     "title": "History",
-    "headerBody": "Choose a date to see what you recorded.",
     "weekTitle": "Last 7 days",
     "weekBody": "Completed entries over the past seven days.",
     "weekMorning": "Morning",

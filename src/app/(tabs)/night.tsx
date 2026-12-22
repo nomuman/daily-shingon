@@ -16,6 +16,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useEntryWriter } from '../../lib/useEntryWriter';
 import * as Haptics from 'expo-haptics';
+import { AppIcon } from '../../components/AppIcon';
 import { selectionProps } from '../../components/AppButton';
 import DeleteEntryButton from '../../components/DeleteEntryButton';
 import BackButton from '../../components/BackButton';
@@ -120,6 +121,7 @@ export default function NightScreen() {
   const [sange, setSange] = useState<EntryPick>(null);
   const [hotsugan, setHotsugan] = useState<EntryPick>(null);
   const [ekou, setEkou] = useState<EntryEko>(null);
+  const [expanded, setExpanded] = useState(false);
   const [legacySelectionMissing, setLegacySelectionMissing] = useState(false);
   const [note, setNote] = useState('');
   const [syncNote, setSyncNote] = useState(false);
@@ -139,6 +141,7 @@ export default function NightScreen() {
       .then(([info, saved, selection]) => {
         if (!active) return;
         setHasEntry(!!saved);
+        setExpanded(!!(saved?.sange || saved?.hotsugan || saved?.ekou || isNightComplete(saved)));
         const card = getDayCard(contentLang, info.dayNumber);
         setDayTitle(savedAction(card, selection)?.text ?? '');
         setNightQuestion(card.nightQuestion);
@@ -173,7 +176,8 @@ export default function NightScreen() {
     };
   }, [contentLang, dateParam, getTargetDate, t, reload]);
 
-  const empty = !hasEntry && !note.trim() && !sange && !hotsugan && !ekou;
+  const answered = [sange, hotsugan, ekou].filter(Boolean).length;
+  const empty = !hasEntry && !note.trim() && !answered;
 
   const retry = () => {
     setLoading(true);
@@ -210,17 +214,19 @@ export default function NightScreen() {
           contentContainerStyle={[responsive.contentStyle, styles.content]}
         >
           <BackButton disabled={saving} />
-          <Text accessibilityRole="header" style={styles.title}>
-            {t('night.title')}
-          </Text>
-          <Text style={styles.entryDate}>
-            {dateParam.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-              weekday: 'short',
-            })}
-          </Text>
+          <View style={styles.heading}>
+            <Text accessibilityRole="header" style={styles.title}>
+              {t('night.title')}
+            </Text>
+            <Text style={styles.entryDate}>
+              {dateParam.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'short',
+              })}
+            </Text>
+          </View>
 
           {dayTitle ? (
             <View style={styles.card}>
@@ -232,7 +238,10 @@ export default function NightScreen() {
             {nightQuestion}
           </Text>
           <View style={styles.card}>
-            <Text style={styles.sectionTitle}>{t('night.noteTitle')}</Text>
+            <View style={styles.noteHeader}>
+              <Text style={styles.sectionTitle}>{t('night.noteTitle')}</Text>
+              {!account.userId && <Text style={styles.mutedText}>{t('night.noteHint')}</Text>}
+            </View>
             {account.userId && (
               <View style={styles.syncRow}>
                 <Text style={styles.syncLabel}>{t('night.syncNote')}</Text>
@@ -244,72 +253,83 @@ export default function NightScreen() {
                 />
               </View>
             )}
-            <Text style={styles.mutedText}>
-              {t(
-                !account.userId
-                  ? 'night.noteHint'
-                  : syncNote
-                    ? 'night.noteSynced'
-                    : 'night.noteLocal',
-              )}
-            </Text>
+            {account.userId && (
+              <Text style={styles.mutedText}>
+                {t(syncNote ? 'night.noteSynced' : hasEntry ? 'night.noteLocal' : 'night.noteHint')}
+              </Text>
+            )}
             <TextInput
               accessibilityLabel={t('night.noteTitle')}
               value={note}
               editable={!saving}
               onChangeText={setNote}
-              placeholder={t('night.notePlaceholder')}
-              placeholderTextColor={theme.colors.inkMuted}
               multiline
               style={styles.noteInput}
             />
           </View>
           <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>
-              {t('night.stepsTitle')}
-            </Text>
-            {legacySelectionMissing && (
-              <Text style={styles.legacyText}>{t('night.legacyNote')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              aria-expanded={expanded}
+              accessibilityLabel={t('night.stepsTitle')}
+              accessibilityValue={{ text: `${answered} / 3` }}
+              onPress={() => setExpanded((value) => !value)}
+              style={({ pressed }) => [styles.reflection, pressed && styles.pressed]}
+            >
+              <Text style={[styles.sectionTitle, styles.reflectionTitle]}>
+                {t('night.stepsTitle')}
+              </Text>
+              <Text style={styles.mutedText}>{answered} / 3</Text>
+              <View style={{ transform: [{ rotate: expanded ? '-90deg' : '90deg' }] }}>
+                <AppIcon name="arrow-forward" color={theme.colors.accentDark} size={18} />
+              </View>
+            </Pressable>
+            {expanded && (
+              <>
+                {legacySelectionMissing && (
+                  <Text style={styles.legacyText}>{t('night.legacyNote')}</Text>
+                )}
+                <ReflectionStep
+                  termId="practice.zange"
+                  title={t('night.steps.sange.title')}
+                  prompt={t('night.fields.sangePrompt')}
+                  choices={sanmitsuChoices}
+                  selected={sange}
+                  disabled={saving}
+                  onChange={(choice) => {
+                    triggerHaptic();
+                    setSange(choice);
+                    setLegacySelectionMissing(false);
+                  }}
+                />
+                <ReflectionStep
+                  termId="practice.hotsugan"
+                  title={t('night.steps.hotsugan.title')}
+                  prompt={t('night.fields.hotsuganPrompt')}
+                  choices={sanmitsuChoices}
+                  selected={hotsugan}
+                  disabled={saving}
+                  onChange={(choice) => {
+                    triggerHaptic();
+                    setHotsugan(choice);
+                    setLegacySelectionMissing(false);
+                  }}
+                />
+                <ReflectionStep
+                  termId="practice.ekou"
+                  title={t('night.steps.ekou.title')}
+                  prompt={t('night.fields.ekouPrompt')}
+                  choices={ekoChoices}
+                  selected={ekou}
+                  disabled={saving}
+                  onChange={(choice) => {
+                    triggerHaptic();
+                    setEkou(choice);
+                    setLegacySelectionMissing(false);
+                  }}
+                />
+              </>
             )}
-            <ReflectionStep
-              termId="practice.zange"
-              title={t('night.steps.sange.title')}
-              prompt={t('night.fields.sangePrompt')}
-              choices={sanmitsuChoices}
-              selected={sange}
-              disabled={saving}
-              onChange={(choice) => {
-                triggerHaptic();
-                setSange(choice);
-                setLegacySelectionMissing(false);
-              }}
-            />
-            <ReflectionStep
-              termId="practice.hotsugan"
-              title={t('night.steps.hotsugan.title')}
-              prompt={t('night.fields.hotsuganPrompt')}
-              choices={sanmitsuChoices}
-              selected={hotsugan}
-              disabled={saving}
-              onChange={(choice) => {
-                triggerHaptic();
-                setHotsugan(choice);
-                setLegacySelectionMissing(false);
-              }}
-            />
-            <ReflectionStep
-              termId="practice.ekou"
-              title={t('night.steps.ekou.title')}
-              prompt={t('night.fields.ekouPrompt')}
-              choices={ekoChoices}
-              selected={ekou}
-              disabled={saving}
-              onChange={(choice) => {
-                triggerHaptic();
-                setEkou(choice);
-                setLegacySelectionMissing(false);
-              }}
-            />
           </View>
 
           {hasEntry && (
@@ -363,11 +383,17 @@ export default function NightScreen() {
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
+    heading: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
     entryDate: {
       ...theme.font.bodyMedium,
       fontSize: 15,
       color: theme.colors.inkMuted,
-      marginTop: -4,
     },
     screen: {
       flex: 1,
@@ -469,10 +495,21 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.surface,
       ...theme.font.bodyBold,
     },
+    noteHeader: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 12 },
+    reflection: {
+      flexDirection: 'row',
+      minHeight: 52,
+      alignItems: 'center',
+      gap: 12,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.border,
+    },
+    pressed: { opacity: 0.65 },
+    reflectionTitle: { flex: 1 },
     syncRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
     syncLabel: { flex: 1, color: theme.colors.ink, ...theme.font.body },
     noteInput: {
-      minHeight: 90,
+      minHeight: 128,
       fontSize: 16,
       lineHeight: 24,
       borderWidth: 1,

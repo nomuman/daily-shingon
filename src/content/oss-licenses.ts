@@ -517,7 +517,7 @@ export const OSS_LICENSES = [
   { name: 'picocolors', version: '1.1.1', license: 'ISC' },
   { name: 'picomatch', version: '2.3.2', license: 'MIT' },
   { name: 'picomatch', version: '4.0.7', license: 'MIT' },
-  { name: 'plist', version: '3.1.1', license: 'MIT' },
+  { name: 'plist', version: '5.0.1', license: 'MIT' },
   { name: 'pngjs', version: '3.4.0', license: 'MIT' },
   { name: 'postcss-value-parser', version: '4.2.0', license: 'MIT' },
   { name: 'postcss', version: '8.5.35', license: 'MIT' },

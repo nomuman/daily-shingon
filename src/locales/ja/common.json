@@ -52,34 +52,30 @@
     "backHome": "ホームへ戻る"
   },
   "home": {
-    "statusComplete": "30日目まで進みました。これまでの記録は履歴で読めます。",
-    "statusReturn": "前回の記録から間が空いています。今日の分から始められます。",
+    "statusComplete": "30日目の後も記録を続けられます。",
+    "statusReturn": "今日の分から再開できます。",
     "nextAction": {
-      "morning": "朝の記録をつける",
-      "learn": "今日の学びを読む",
-      "night": "夜の記録をつける",
+      "morning": "朝の記録へ",
+      "learn": "学びを読む",
+      "night": "夜の記録へ",
       "done": "今日はここまで"
     },
-    "flowTitle": "今日の記録",
     "flowMorningTitle": "朝の記録",
-    "flowMorningBody": "姿勢や言葉、心の向きを確かめます。",
-    "flowLearnTitle": "学びの記録",
+    "flowLearnTitle": "今日の学び",
     "flowNightTitle": "夜の記録",
-    "flowNightBody": "今日の一場面を振り返ります。",
     "recentTitle": "直近7日間",
-    "recentCta": "履歴を開く",
-    "historyFootnote": "点は左から朝・学び・夜の記録です。",
+    "recentCta": "履歴を見る",
+    "historyFootnote": "点は左から朝・学び・夜",
     "nextHistory": "今日の記録を見る",
     "dayCount": "{{day}}日目 / 30日",
     "daySummary": "朝 {{morning}}、学び {{lesson}}、夜 {{night}}",
     "unsaved": "記録なし",
     "todayAction": "選んだ行い",
-    "savedNote": "メモあり",
-    "flowLearnBody": "今日の例と夜の問いを読みます。"
+    "savedNote": "メモあり"
   },
   "onboarding": {
     "kicker": "使い方",
-    "morning": "朝は、今日試す行いを一つ選んで保存します。身・口・意の確認は、できたものだけに印をつけます。行いは「学び」で選び直せます。",
+    "morning": "朝は今日の行いを一つ選びます。「学び」で選び直せます。",
     "greeting": "挨拶で考える、身・口・意",
     "sanmitsu": {
       "body": {
@@ -95,15 +91,14 @@
         "body": "相手の様子に心を向ける"
       }
     },
-    "evening": "夜は、心に残った場面を振り返ります。メモは書きたい日だけ残せます。あとで読むときは「履歴」から日付を選びます。",
-    "storage": "メモの本文はこの端末に残ります。サインイン中に「このメモを同期する」をオンにして保存したときだけ、本文を同期します。"
+    "evening": "夜はメモか振り返りを残します。過去の記録は「履歴」から読めます。",
+    "storage": "メモは端末に保存します。サインインして「このメモを同期」をオンにした分だけ本文を送信します。"
   },
   "learn": {
     "dayLabel": "{{day}}日目 / {{total}}日",
     "example": "例：{{text}}",
     "nightQuestion": "夜の問い",
     "sources": "参考",
-    "moreTitle": "さらに学ぶ",
     "moreCards": "学びカード",
     "moreGlossary": "用語集",
     "completeButton": "学びを記録する",
@@ -119,7 +114,6 @@
   },
   "learnCards": {
     "title": "学びカード",
-    "subtitle": "テーマを選び、短い解説と一日の問いを読みます。",
     "count": "{{total}}枚",
     "search": "カードを検索",
     "packNotFound": "パックが見つかりません: {{packId}}",
@@ -140,7 +134,7 @@
     "sources": "出典"
   },
   "glossary": {
-    "search": "用語を検索（例：三密）",
+    "search": "用語を検索",
     "title": "用語集",
     "count": "{{total}} 件",
     "termNotFound": "用語が見つからない: {{termId}}",
@@ -157,21 +151,20 @@
   },
   "morning": {
     "title": "朝の記録",
-    "policyBody": "できたものだけに印をつけます。行いだけでも保存できます。",
-    "checkTitle": "身・口・意",
-    "actionTitle": "今日の行いを選ぶ",
+    "checkTitle": "身・口・意（任意）",
+    "actionTitle": "今日の行い",
     "check": {
       "body": {
         "title": "身（からだ）",
-        "desc": "背すじを伸ばして、一呼吸おく。"
+        "desc": "背すじを伸ばし、ひと呼吸。"
       },
       "speech": {
         "title": "口（ことば）",
-        "desc": "人にかけたい言葉を一つ考える。"
+        "desc": "誰かにかけたい言葉を考える。"
       },
       "mind": {
         "title": "意（こころ）",
-        "desc": "いま気になっていることに気づく。"
+        "desc": "今、気になることに目を向ける。"
       }
     },
     "saveButton": "朝の記録を保存",
@@ -184,9 +177,9 @@
     "stepsTitle": "一日の振り返り",
     "legacyNote": "以前の記録は完了状態だけ保存されています。必要なら選び直して保存してください。",
     "fields": {
-      "sangePrompt": "一つやり直せるなら、何を変えますか。",
-      "hotsuganPrompt": "明日、気をつけたいのはどれですか。",
-      "ekouPrompt": "今日の行いを誰のために役立てたいですか。"
+      "sangePrompt": "やり直すなら？",
+      "hotsuganPrompt": "明日、気をつけたいのは？",
+      "ekouPrompt": "今日の行いを誰のために？"
     },
     "choices": {
       "body": "ふるまい",
@@ -209,36 +202,34 @@
       }
     },
     "noteTitle": "ひとこと",
-    "noteHint": "このメモは端末に保存します。サインイン後も送信しません。",
-    "notePlaceholder": "例：借りていた本を返して、お礼を伝えた。",
+    "noteHint": "この端末だけに保存",
     "saveButton": "夜の記録を保存",
     "resetButton": "夜の記録とメモを消す",
-    "syncNote": "このメモを同期する",
-    "noteSynced": "保存すると本文をSupabaseに送ります。アプリは本文を暗号化しません。",
-    "noteLocal": "このメモは端末内に保存します。同期済みのメモをオフにして保存すると、次の同期でサーバー上の本文を消します。",
+    "syncNote": "このメモを同期",
+    "noteSynced": "保存すると本文を Supabase に送ります。アプリ内では暗号化しません。",
+    "noteLocal": "端末にだけ保存します。同期済みの本文は、次の同期でサーバーから削除します。",
     "deletePrompt": "この日の夜の記録とメモを削除しますか。元に戻せません。",
     "choiceLabel": "{{title}}、{{label}}",
-    "emptyHint": "ひとこと書くか、下で一つ選んでください。"
+    "emptyHint": "ひとこと書くか、振り返りを選びます。"
   },
   "settings": {
-    "headerTitle": "表示と記録の設定",
+    "headerTitle": "設定",
     "language": {
       "title": "言語",
-      "system": "端末の設定に従う",
+      "system": "端末に合わせる",
       "japanese": "日本語",
       "english": "英語",
-      "note": "一部の表示は画面を開き直すと反映されます。"
+      "note": "変わらない画面は開き直してください。"
     },
     "theme": {
       "title": "テーマ",
-      "system": "端末の設定に従う",
+      "system": "端末に合わせる",
       "light": "ライト",
       "dark": "ダーク"
     },
     "sync": {
       "title": "同期とアカウント",
-      "description": "サインイン後に保存した朝と夜の選択を同期します。メモの本文は夜の画面で同期を選んだ場合だけ送信します。サインイン前の記録は端末内に残ります。",
-      "signedOut": "サインインしていません。",
+      "description": "サインイン後は朝・夜の選択と、同期を選んだメモを送信します。ゲストの記録は端末に残ります。",
       "signedIn": "{{email}} でサインイン中",
       "signedInNoEmail": "サインイン中",
       "emailPlaceholder": "name@example.com",
@@ -252,7 +243,7 @@
       "signOut": "サインアウト",
       "signInFail": "サインインに失敗しました。",
       "signUp": "新規登録",
-      "signUpSuccess": "アカウントを作成しました。確認メールが有効なら受信箱を確認してください。",
+      "signUpSuccess": "確認メールが届いたら、この端末でリンクを開いてください。",
       "signUpFail": "アカウント作成に失敗しました。",
       "signOutFail": "サインアウトに失敗しました。",
       "signInRequired": "同期するにはサインインが必要です。",
@@ -265,12 +256,14 @@
       "deleteAccountBody": "このアカウントと同期した記録、この端末の同じアカウントの記録を削除します。ゲストや他のアカウントの記録は残ります。元に戻せません。",
       "deleteAccountConfirm": "削除する",
       "deleteAccountFail": "アカウントの削除に失敗しました。",
-      "localOnly": "このバージョンは端末内にだけ保存します。",
+      "localOnly": "この端末にだけ保存します。",
       "working": "同期しています…",
       "pending": "この端末に保存しました。未送信の変更があります。",
       "removing": "サーバー上のメモの削除をまだ確認できません。接続後に同期してください。",
       "unknown": "同期の状態を確認できませんでした。",
-      "open": "同期の設定を開く"
+      "open": "同期の設定を開く",
+      "signUpWeb": "確認メールが届いたら、このブラウザでリンクを開いてください。",
+      "callbackFail": "確認リンクを使えませんでした。設定からサインインしてください。"
     },
     "notifications": {
       "title": "通知",
@@ -299,7 +292,7 @@
       "confirm": "すべて削除する",
       "fail": "削除を完了できませんでした。通信と保存先を確認してください。",
       "sectionTitle": "リセット",
-      "sectionBody": "開始日とすべての日の記録が対象です。サインイン中は同期先の記録も消えます。",
+      "sectionBody": "開始日を含む全記録が対象です。同期先の記録も消えます。",
       "button": "全期間の記録を削除",
       "signedInBody": "このアカウントの同期済み記録と、この端末に保存した同じアカウントの開始日・履歴・メモを削除します。元に戻せません。",
       "success": "記録を削除しました。"
@@ -316,8 +309,8 @@
     },
     "contact": {
       "title": "お問い合わせ",
-      "body": "GitHubの問い合わせは公開されます。メモの本文や連絡先は書かないでください。",
-      "open": "お問い合わせページを開く",
+      "body": "GitHub に公開されます。メモや連絡先は書かないでください。",
+      "open": "問い合わせ先を見る",
       "missingUrl": "お問い合わせページのURLが設定されていません。",
       "openFail": "お問い合わせページを開けませんでした。"
     },
@@ -335,7 +328,6 @@
   },
   "history": {
     "title": "履歴",
-    "headerBody": "日付を選ぶと、その日の記録を読み返せます。",
     "weekTitle": "直近7日",
     "weekBody": "朝・学び・夜を、何日分終えたか確認できます。",
     "weekMorning": "朝",

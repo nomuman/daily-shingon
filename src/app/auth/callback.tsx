@@ -41,8 +41,8 @@ export default function AuthCallbackScreen() {
   );
 
   useEffect(() => {
-    if (Platform.OS === 'web') {
-      window.history.replaceState(window.history.state, '', window.location.pathname);
+    if (Platform.OS === 'web' && (window.location.search || window.location.hash)) {
+      router.replace('/auth/callback');
     }
     if (signedIn || !url) return;
     let active = true;
@@ -57,7 +57,7 @@ export default function AuthCallbackScreen() {
     return () => {
       active = false;
     };
-  }, [signedIn, url]);
+  }, [router, signedIn, url]);
 
   if (signedIn) return <Redirect href="/settings" />;
 
@@ -66,9 +66,12 @@ export default function AuthCallbackScreen() {
       <View style={styles.container}>
         <Text style={styles.title}>{t('app.name')}</Text>
         <Text style={styles.body}>
-          {t(failed ? 'settings.sync.signInFail' : 'common.loadingSimple')}
+          {t(failed ? 'settings.sync.callbackFail' : 'common.loadingSimple')}
         </Text>
-        <BackButton label={t('notFound.backHome')} onPress={() => router.replace('/')} />
+        <BackButton
+          label={t(failed ? 'nav.settings' : 'notFound.backHome')}
+          onPress={() => router.replace(failed ? '/settings' : '/')}
+        />
       </View>
     </Screen>
   );

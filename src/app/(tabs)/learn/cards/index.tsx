@@ -29,7 +29,6 @@ export default function CardPackListScreen() {
           <View style={styles.header}>
             <BackButton />
             <Text style={styles.title}>{t('learnCards.title')}</Text>
-            <Text style={styles.subtitle}>{t('learnCards.subtitle')}</Text>
           </View>
         }
         renderItem={({ item }) => (
@@ -74,10 +73,6 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.ink,
       letterSpacing: 0.4,
       lineHeight: 28,
-    },
-    subtitle: {
-      color: theme.colors.inkMuted,
-      ...theme.font.body,
     },
     cardPressable: {
       borderRadius: theme.radius.lg,
