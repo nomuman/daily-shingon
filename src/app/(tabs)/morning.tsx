@@ -205,17 +205,19 @@ export default function MorningScreen() {
         contentContainerStyle={[responsive.contentStyle, styles.content]}
       >
         <BackButton disabled={saving} />
-        <Text accessibilityRole="header" style={styles.title}>
-          {t('morning.title')}
-        </Text>
-        <Text style={styles.entryDate}>
-          {dateParam.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            weekday: 'short',
-          })}
-        </Text>
+        <View style={styles.heading}>
+          <Text accessibilityRole="header" style={styles.title}>
+            {t('morning.title')}
+          </Text>
+          <Text style={styles.entryDate}>
+            {dateParam.toLocaleDateString(contentLang === 'ja' ? 'ja-JP' : 'en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              weekday: 'short',
+            })}
+          </Text>
+        </View>
 
         <ActionPicker
           card={card}
@@ -226,7 +228,6 @@ export default function MorningScreen() {
         />
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t('morning.checkTitle')}</Text>
-          <Text style={styles.bodyText}>{t('morning.policyBody')}</Text>
           <CheckItem
             item="body"
             checked={bodyDone}
@@ -307,11 +308,17 @@ export default function MorningScreen() {
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
+    heading: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
     entryDate: {
       ...theme.font.bodyMedium,
       fontSize: 15,
       color: theme.colors.inkMuted,
-      marginTop: -6,
     },
     screen: {
       flex: 1,
@@ -350,11 +357,6 @@ const createStyles = (theme: Theme) =>
       fontSize: 16,
       color: theme.colors.ink,
       ...theme.font.bodyBold,
-    },
-    bodyText: {
-      lineHeight: 22,
-      color: theme.colors.ink,
-      ...theme.font.body,
     },
     checkRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     checkItem: {

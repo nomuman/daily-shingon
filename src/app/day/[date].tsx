@@ -145,8 +145,10 @@ export default function DayDetailScreen() {
           >
             <AppIcon name={row.key} size={22} color={theme.colors.accentDark} />
             <View style={styles.copy}>
-              <Text style={styles.label}>{row.label}</Text>
-              <Text style={styles.status}>{row.done}</Text>
+              <View style={styles.rowHeader}>
+                <Text style={styles.label}>{row.label}</Text>
+                <Text style={styles.status}>{row.done}</Text>
+              </View>
               {!!row.body && <Text style={styles.body}>{row.body}</Text>}
             </View>
             <AppIcon name="arrow-forward" size={19} />
@@ -192,6 +194,7 @@ const createStyles = (theme: Theme) =>
     },
     pressed: { opacity: 0.65 },
     copy: { flex: 1, gap: 5 },
+    rowHeader: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 10 },
     label: { ...theme.font.bodyBold, fontSize: 17, color: theme.colors.ink },
     body: {
       ...theme.font.bodyMedium,

@@ -94,7 +94,6 @@ export default function HistoryScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           {t('history.title')}
         </Text>
-        <Text style={styles.caption}>{t('history.headerBody')}</Text>
         <View style={styles.tabs}>
           {(['month', 'notes', 'year'] as const).map((key) => (
             <Pressable
