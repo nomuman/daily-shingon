@@ -1,4 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getI18n } from '../src/lib/i18n';
+import english from '../src/locales/en/common.json';
+import japanese from '../src/locales/ja/common.json';
 import { DEFAULT_SETTINGS, getSettings, setSettings } from '../src/lib/settings';
 import {
   updateReminders,
@@ -131,19 +134,44 @@ describe('notifications', () => {
     expect(result).toBe('granted');
   });
 
-  it('schedules reminders with valid times', async () => {
-    mockScheduleNotificationAsync
-      .mockResolvedValueOnce('morning-id')
-      .mockResolvedValueOnce('night-id');
+  it.each([
+    ['ja', japanese],
+    ['en', english],
+  ] as const)(
+    'schedules reminders with valid times and the %s entry titles',
+    async (language, copy) => {
+      const i18n = getI18n();
+      const current = i18n.language;
+      await i18n.changeLanguage(language);
+      try {
+        mockScheduleNotificationAsync
+          .mockResolvedValueOnce('morning-id')
+          .mockResolvedValueOnce('night-id');
 
-    const ids = await scheduleDailyReminders('07:30', '21:45');
-    expect(ids).toEqual({ morningId: 'morning-id', nightId: 'night-id' });
-    expect(mockSetNotificationChannelAsync).toHaveBeenCalledTimes(1);
-    expect(mockScheduleNotificationAsync).toHaveBeenCalledTimes(2);
+        const ids = await scheduleDailyReminders('07:30', '21:45');
+        expect(ids).toEqual({ morningId: 'morning-id', nightId: 'night-id' });
+        expect(mockSetNotificationChannelAsync).toHaveBeenCalledTimes(1);
+        expect(mockScheduleNotificationAsync).toHaveBeenCalledTimes(2);
 
-    const morningCall = mockScheduleNotificationAsync.mock.calls[0][0];
-    expect(morningCall.trigger).toMatchObject({ hour: 7, minute: 30, type: 'daily' });
-  });
+        const morningCall = mockScheduleNotificationAsync.mock.calls[0][0];
+        const eveningCall = mockScheduleNotificationAsync.mock.calls[1][0];
+        expect(morningCall.trigger).toMatchObject({ hour: 7, minute: 30, type: 'daily' });
+        expect(eveningCall.trigger).toMatchObject({ hour: 21, minute: 45, type: 'daily' });
+        expect(morningCall.content).toEqual({
+          title: copy.home.flowMorningTitle,
+          body: copy.notifications.morning,
+          sound: false,
+        });
+        expect(eveningCall.content).toEqual({
+          title: copy.home.flowNightTitle,
+          body: copy.notifications.night,
+          sound: false,
+        });
+      } finally {
+        await i18n.changeLanguage(current);
+      }
+    },
+  );
 
   it('cancels the morning reminder when scheduling the night reminder fails', async () => {
     mockScheduleNotificationAsync

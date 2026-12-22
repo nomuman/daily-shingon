@@ -32,7 +32,7 @@
     "night": "夜",
     "daytime": "昼",
     "confirmDelete": "削除する",
-    "saved": "途中まで保存"
+    "saved": "保存済み"
   },
   "errors": {
     "defaultTitle": "読み込みに失敗しました",
@@ -359,13 +359,7 @@
   },
   "notifications": {
     "channelName": "毎日のリマインダー",
-    "morning": {
-      "title": "朝の整え",
-      "body": "3分だけ整える（身・口・意）"
-    },
-    "night": {
-      "title": "夜のしめ",
-      "body": "45秒で閉じる（懺悔→発願→回向）"
-    }
+    "morning": "今日の行いを一つ選びましょう。",
+    "night": "今日、心に残ったことは？"
   }
 }

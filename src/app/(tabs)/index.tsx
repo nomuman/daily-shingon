@@ -203,18 +203,13 @@ export default function HomeScreen() {
                 >
                   <AppIcon name={entry.key} color={theme.colors.accentDark} size={23} />
                   <View style={styles.copy}>
-                    <View style={styles.line}>
-                      <Text style={styles.label}>{entry.title}</Text>
-                      {entry.saved && !entry.done && (
-                        <Text style={styles.status}>{t('common.saved')}</Text>
-                      )}
-                    </View>
+                    <Text style={styles.label}>{entry.title}</Text>
                     {!!entry.detail && <Text style={styles.description}>{entry.detail}</Text>}
                   </View>
                   <AppIcon
-                    name={entry.done ? 'check' : 'arrow-forward'}
+                    name={entry.saved ? 'check' : 'arrow-forward'}
                     size={19}
-                    color={entry.done ? theme.colors.success : theme.colors.inkMuted}
+                    color={entry.saved ? theme.colors.success : theme.colors.inkMuted}
                   />
                 </Pressable>
               ))}
@@ -375,9 +370,7 @@ const createStyles = (theme: Theme) =>
       gap: 14,
     },
     copy: { flex: 1, gap: 4 },
-    line: { flexDirection: 'row', alignItems: 'baseline', gap: 9, flexWrap: 'wrap' },
     label: { color: theme.colors.ink, fontSize: 16, ...theme.font.bodyBold },
-    status: { ...theme.font.bodyMedium, color: theme.colors.inkMuted, fontSize: 13 },
     description: {
       ...theme.font.body,
       color: theme.colors.inkMuted,

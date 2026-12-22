@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import english from '../locales/en/common.json';
 import { getI18n } from './i18n';
 import client from './notificationClient';
 import { getSettings, setSettings, type NotificationSettings } from './settings';
@@ -38,14 +39,11 @@ const translate = (key: string, fallback: string) => {
 };
 
 const getNotificationCopy = () => ({
-  channelName: translate('notifications.channelName', 'Daily reminders'),
-  morningTitle: translate('notifications.morning.title', 'Morning reset'),
-  morningBody: translate(
-    'notifications.morning.body',
-    'Take 3 minutes to align body, speech, and mind.',
-  ),
-  nightTitle: translate('notifications.night.title', 'Night close'),
-  nightBody: translate('notifications.night.body', 'Close the day in 45 seconds.'),
+  channelName: translate('notifications.channelName', english.notifications.channelName),
+  morningTitle: translate('home.flowMorningTitle', english.home.flowMorningTitle),
+  morningBody: translate('notifications.morning', english.notifications.morning),
+  nightTitle: translate('home.flowNightTitle', english.home.flowNightTitle),
+  nightBody: translate('notifications.night', english.notifications.night),
 });
 
 export async function configureNotificationChannel(): Promise<void> {
