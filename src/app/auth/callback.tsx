@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { handleAuthCallbackUrl } from '../../auth/signInWithEmail';
 import BackButton from '../../components/BackButton';
+import { isSupabaseConfigured } from '../../lib/supabase';
 import { activeAccount } from '../../storage/account';
 
 import Screen from '../../components/Screen';
@@ -60,14 +61,15 @@ export default function AuthCallbackScreen() {
   }, [router, signedIn, url]);
 
   if (signedIn) return <Redirect href="/settings" />;
+  const unavailable = isSupabaseConfigured
+    ? 'settings.sync.callbackFail'
+    : 'settings.sync.callbackUnavailable';
 
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={styles.container}>
         <Text style={styles.title}>{t('app.name')}</Text>
-        <Text style={styles.body}>
-          {t(failed ? 'settings.sync.callbackFail' : 'common.loadingSimple')}
-        </Text>
+        <Text style={styles.body}>{t(failed ? unavailable : 'common.loadingSimple')}</Text>
         <BackButton
           label={t(failed ? 'nav.settings' : 'notFound.backHome')}
           onPress={() => router.replace(failed ? '/settings' : '/')}

@@ -256,14 +256,14 @@
       "deleteAccountBody": "This permanently deletes your account, synced entries and this account’s local records. Guest entries and other accounts are unaffected.",
       "deleteAccountConfirm": "Delete",
       "deleteAccountFail": "Failed to delete account.",
-      "localOnly": "Entries stay on this device.",
       "working": "Syncing…",
       "pending": "Changes are saved on this device and waiting to sync.",
       "removing": "We could not confirm that the note was removed from the server. Sync again when you are online.",
       "unknown": "Unable to check sync status.",
       "open": "Open sync settings",
       "signUpWeb": "If you receive a confirmation email, open the link in this browser.",
-      "callbackFail": "This link didn’t work. Try signing in from Settings."
+      "callbackFail": "This link didn’t work. Try signing in from Settings.",
+      "callbackUnavailable": "This version does not support sign-in links."
     },
     "notifications": {
       "title": "Notifications",
@@ -291,11 +291,16 @@
       "body": "All guest progress, entries and notes on this device will be erased. This cannot be undone.",
       "confirm": "Clear all",
       "fail": "Couldn’t finish clearing your entries. Check your connection and device storage.",
-      "sectionTitle": "Reset",
-      "sectionBody": "This clears your start date and all entries. If signed in, it also clears synced records.",
+      "sectionTitle": "Entries for this account",
+      "sectionBody": "This deletes both local and synced entries.",
       "button": "Clear all entries",
       "signedInBody": "This clears synced entries and this account’s start date, history and notes on this device. This cannot be undone.",
-      "success": "Entries cleared."
+      "success": "Entries cleared.",
+      "guestTitle": "Guest entries",
+      "browserTitle": "Entries in this browser",
+      "deviceTitle": "Entries on this device",
+      "browserBody": "This deletes the guest start date, learning history, entries and notes in this browser. This cannot be undone.",
+      "localFail": "Couldn’t finish clearing your entries. Check your storage settings."
     },
     "updates": {
       "open": "What’s new"

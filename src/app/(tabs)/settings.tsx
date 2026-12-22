@@ -301,6 +301,7 @@ export default function SettingsScreen() {
   const [fatalError, setFatalError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [resetNotice, setResetNotice] = useState<'success' | 'fail' | 'localFail' | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
@@ -564,19 +565,29 @@ export default function SettingsScreen() {
     }
   };
 
+  const localTitle =
+    Platform.OS === 'web' ? 'settings.reset.browserTitle' : 'settings.reset.deviceTitle';
+  const resetTitle = account.userId
+    ? 'settings.reset.sectionTitle'
+    : isSupabaseConfigured
+      ? 'settings.reset.guestTitle'
+      : localTitle;
+
   const handleReset = () => {
     if (authBusy || syncBusy) return;
+    setResetNotice(null);
+    const local = Platform.OS === 'web' ? 'settings.reset.browserBody' : 'settings.reset.body';
     confirmAction(
       t('settings.reset.title'),
-      t(account.userId ? 'settings.reset.signedInBody' : 'settings.reset.body'),
+      t(account.userId ? 'settings.reset.signedInBody' : local),
       t('settings.reset.confirm'),
       async () => {
         setAuthBusy(true);
         try {
           await resetAllProgress(account);
-          setNotice(t('settings.reset.success'));
+          setResetNotice('success');
         } catch {
-          setNotice(t('settings.reset.fail'));
+          setResetNotice(account.userId ? 'fail' : 'localFail');
         } finally {
           setAuthBusy(false);
         }
@@ -830,133 +841,131 @@ export default function SettingsScreen() {
               </View>
             </>
           )}
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>
-              {t('settings.sync.title')}
-            </Text>
-            <Text style={styles.sectionSubtitle}>
-              {t(isSupabaseConfigured ? 'settings.sync.description' : 'settings.sync.localOnly')}
-            </Text>
-            {isSupabaseConfigured && (
-              <>
-                {authStatus && <Text style={styles.authStatus}>{authStatus}</Text>}
-                <SyncNotice />
-                {!!authNotice && (
-                  <Text accessibilityLiveRegion="polite" style={styles.sectionHint}>
-                    {authNotice}
-                  </Text>
+          {isSupabaseConfigured && (
+            <View style={styles.card}>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>
+                {t('settings.sync.title')}
+              </Text>
+              <Text style={styles.sectionSubtitle}>{t('settings.sync.description')}</Text>
+              {authStatus && <Text style={styles.authStatus}>{authStatus}</Text>}
+              <SyncNotice />
+              {!!authNotice && (
+                <Text accessibilityLiveRegion="polite" style={styles.sectionHint}>
+                  {authNotice}
+                </Text>
+              )}
+
+              <View style={styles.actionRow}>
+                {!authUser ? (
+                  <View style={{ flex: 1 }}>
+                    <TextInput
+                      value={authEmail}
+                      onChangeText={setAuthEmail}
+                      accessibilityLabel={t('settings.sync.emailPlaceholder')}
+                      placeholder={t('settings.sync.emailPlaceholder')}
+                      placeholderTextColor={theme.colors.inkMuted}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={isSupabaseConfigured}
+                      style={styles.authInput}
+                    />
+                    <TextInput
+                      value={authPassword}
+                      onChangeText={setAuthPassword}
+                      accessibilityLabel={t('settings.sync.passwordPlaceholder')}
+                      placeholder={t('settings.sync.passwordPlaceholder')}
+                      placeholderTextColor={theme.colors.inkMuted}
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={isSupabaseConfigured}
+                      style={[styles.authInput, { marginTop: theme.spacing.sm }]}
+                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleSignIn}
+                      disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                      style={({ pressed }) => [
+                        styles.actionButton,
+                        pressed && styles.actionButtonPressed,
+                        (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                        { marginTop: theme.spacing.sm },
+                      ]}
+                    >
+                      <Text style={styles.actionButtonText}>{t('settings.sync.signIn')}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleSignUp}
+                      disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                      style={({ pressed }) => [
+                        styles.actionButtonOutline,
+                        pressed && styles.actionButtonPressed,
+                        (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                        { marginTop: theme.spacing.sm },
+                      ]}
+                    >
+                      <Text style={styles.actionButtonOutlineText}>
+                        {t('settings.sync.signUp')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <View style={{ flex: 1, gap: theme.spacing.sm }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleSyncNow}
+                      disabled={syncBusy || authBusy || !authUser}
+                      style={({ pressed }) => [
+                        styles.actionButton,
+                        pressed && styles.actionButtonPressed,
+                        (syncBusy || authBusy || !authUser) && { opacity: 0.6 },
+                      ]}
+                    >
+                      <Text style={styles.actionButtonText}>{t('settings.sync.syncNow')}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleSignOut}
+                      disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                      style={({ pressed }) => [
+                        styles.actionButtonOutline,
+                        pressed && styles.actionButtonPressed,
+                        (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                      ]}
+                    >
+                      <Text style={styles.actionButtonOutlineText}>
+                        {t('settings.sync.signOut')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleDeleteAccount}
+                      disabled={authBusy || syncBusy || !isSupabaseConfigured}
+                      style={({ pressed }) => [
+                        styles.dangerButton,
+                        pressed && styles.dangerButtonPressed,
+                        (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
+                      ]}
+                    >
+                      <Text style={styles.dangerButtonText}>
+                        {t('settings.sync.deleteAccount')}
+                      </Text>
+                    </Pressable>
+                  </View>
                 )}
-
-                <View style={styles.actionRow}>
-                  {!authUser ? (
-                    <View style={{ flex: 1 }}>
-                      <TextInput
-                        value={authEmail}
-                        onChangeText={setAuthEmail}
-                        accessibilityLabel={t('settings.sync.emailPlaceholder')}
-                        placeholder={t('settings.sync.emailPlaceholder')}
-                        placeholderTextColor={theme.colors.inkMuted}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={isSupabaseConfigured}
-                        style={styles.authInput}
-                      />
-                      <TextInput
-                        value={authPassword}
-                        onChangeText={setAuthPassword}
-                        accessibilityLabel={t('settings.sync.passwordPlaceholder')}
-                        placeholder={t('settings.sync.passwordPlaceholder')}
-                        placeholderTextColor={theme.colors.inkMuted}
-                        secureTextEntry
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={isSupabaseConfigured}
-                        style={[styles.authInput, { marginTop: theme.spacing.sm }]}
-                      />
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={handleSignIn}
-                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
-                        style={({ pressed }) => [
-                          styles.actionButton,
-                          pressed && styles.actionButtonPressed,
-                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                          { marginTop: theme.spacing.sm },
-                        ]}
-                      >
-                        <Text style={styles.actionButtonText}>{t('settings.sync.signIn')}</Text>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={handleSignUp}
-                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
-                        style={({ pressed }) => [
-                          styles.actionButtonOutline,
-                          pressed && styles.actionButtonPressed,
-                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                          { marginTop: theme.spacing.sm },
-                        ]}
-                      >
-                        <Text style={styles.actionButtonOutlineText}>
-                          {t('settings.sync.signUp')}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  ) : (
-                    <View style={{ flex: 1, gap: theme.spacing.sm }}>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={handleSyncNow}
-                        disabled={syncBusy || authBusy || !authUser}
-                        style={({ pressed }) => [
-                          styles.actionButton,
-                          pressed && styles.actionButtonPressed,
-                          (syncBusy || authBusy || !authUser) && { opacity: 0.6 },
-                        ]}
-                      >
-                        <Text style={styles.actionButtonText}>{t('settings.sync.syncNow')}</Text>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={handleSignOut}
-                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
-                        style={({ pressed }) => [
-                          styles.actionButtonOutline,
-                          pressed && styles.actionButtonPressed,
-                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                        ]}
-                      >
-                        <Text style={styles.actionButtonOutlineText}>
-                          {t('settings.sync.signOut')}
-                        </Text>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={handleDeleteAccount}
-                        disabled={authBusy || syncBusy || !isSupabaseConfigured}
-                        style={({ pressed }) => [
-                          styles.dangerButton,
-                          pressed && styles.dangerButtonPressed,
-                          (authBusy || syncBusy || !isSupabaseConfigured) && { opacity: 0.6 },
-                        ]}
-                      >
-                        <Text style={styles.dangerButtonText}>
-                          {t('settings.sync.deleteAccount')}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  )}
-                </View>
-              </>
-            )}
-          </View>
+              </View>
+            </View>
+          )}
 
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
-              {t('settings.reset.sectionTitle')}
+              {t(resetTitle)}
             </Text>
-            <Text style={styles.sectionSubtitle}>{t('settings.reset.sectionBody')}</Text>
+            {account.userId && (
+              <Text style={styles.sectionSubtitle}>{t('settings.reset.sectionBody')}</Text>
+            )}
             <Pressable
               accessibilityRole="button"
               disabled={authBusy || syncBusy}
@@ -965,6 +974,11 @@ export default function SettingsScreen() {
             >
               <Text style={styles.dangerButtonText}>{t('settings.reset.button')}</Text>
             </Pressable>
+            {resetNotice && (
+              <Text accessibilityRole="alert" style={styles.sectionHint}>
+                {t(`settings.reset.${resetNotice}`)}
+              </Text>
+            )}
           </View>
 
           <View style={styles.card}>
