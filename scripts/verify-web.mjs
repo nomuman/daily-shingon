@@ -130,14 +130,48 @@ test('保存した夜の振り返りは開いた状態で読み直せる', async
   assert.deepEqual(errors, []);
 });
 
+test('ゲストの設定に同期先を出さず、削除を取り消せば記録が残る', async (t) => {
+  const { page, text, errors } = await open(t);
+  await text(ja.home.flowNightTitle).click();
+  await page.getByRole('textbox', { name: ja.night.noteTitle }).fill('朝の散歩');
+  await text(ja.night.saveButton).click();
+  const settings = page.getByRole('button', { name: ja.nav.settings, exact: true });
+  await settings.click();
+  const remove = page.getByRole('button', { name: ja.settings.reset.button });
+  await remove.waitFor();
+  assert.equal(await text(ja.settings.sync.title).count(), 0);
+  assert.equal(await text(ja.settings.reset.sectionBody).count(), 0);
+  await text(ja.settings.reset.browserTitle).waitFor();
+
+  const prompts = [];
+  page.on('dialog', async (dialog) => {
+    prompts.push(dialog.message());
+    if (prompts.length === 1) await dialog.dismiss();
+    else await dialog.accept();
+  });
+  await remove.click();
+  assert.deepEqual(prompts, [ja.settings.reset.title + '\n\n' + ja.settings.reset.browserBody]);
+  await page.goto(origin + base + '/night');
+  const note = page.getByRole('textbox', { name: ja.night.noteTitle });
+  assert.equal(await note.inputValue(), '朝の散歩');
+  await page.goto(origin + base + '/settings');
+  await remove.click();
+  await text(ja.settings.reset.success).waitFor();
+  assert.equal(prompts.length, 2);
+  await page.goto(origin + base + '/night');
+  assert.equal(await note.inputValue(), '');
+  assert.deepEqual(errors, []);
+});
+
 test('確認に失敗したらリンクの情報を消し、設定に戻れる', async (t) => {
   const { page, text, errors } = await open(t);
   const callback = origin + base + '/auth/callback';
   await page.goto(callback + '?error=expired#sample');
-  await text(ja.settings.sync.callbackFail).waitFor();
+  await text(ja.settings.sync.callbackUnavailable).waitFor();
   await page.waitForURL(callback);
   await page.getByRole('button', { name: ja.nav.settings, exact: true }).click();
-  await text(ja.settings.sync.title).waitFor();
+  await text(ja.settings.reset.browserTitle).waitFor();
+  assert.equal(await text(ja.settings.sync.signIn).count(), 0);
   await page.goBack();
   await text(ja.home.nextAction.morning).waitFor();
   assert.deepEqual(errors, []);
