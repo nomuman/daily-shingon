@@ -52,6 +52,8 @@
     "backHome": "Back to Home"
   },
   "home": {
+    "menu": "Menu",
+    "closeMenu": "Close",
     "statusComplete": "You can keep writing after day 30.",
     "statusReturn": "You can start again today.",
     "nextAction": {

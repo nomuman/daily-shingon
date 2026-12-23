@@ -45,6 +45,30 @@ async function open(t) {
   return { page, text, errors };
 }
 
+async function openMenu(page) {
+  await page.getByRole('button', { name: ja.home.menu, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: ja.home.closeMenu }).waitFor();
+}
+
+test('未選択の朝はおすすめの行いを表示し、目次は保存せずに閉じられる', async (t) => {
+  const { page, text, errors } = await open(t);
+  const day = JSON.parse(readFileSync('content/curriculum/30days.ja.json', 'utf8')).days[0];
+  const action = day.actionOptions.find((option) => option.key === day.recommendedActionKey);
+  await text(action.text).waitFor();
+  assert.equal(await text(ja.home.flowNightTitle).count(), 0);
+  await openMenu(page);
+  await text(day.title).waitFor();
+  await text(ja.home.flowNightTitle).waitFor();
+  await page.getByRole('button', { name: ja.home.closeMenu }).press('Enter');
+  await text(ja.home.closeMenu).waitFor({ state: 'hidden' });
+  await text(ja.home.nextAction.morning).waitFor();
+  await openMenu(page);
+  await page.keyboard.press('Escape');
+  await text(ja.home.closeMenu).waitFor({ state: 'hidden' });
+  await text(action.text).waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('初回から行いだけを保存でき、次回は学びから続けられる', async (t) => {
   const { page, text, errors } = await open(t);
   await page.getByRole('button', { name: ja.home.nextAction.morning, exact: true }).press('Enter');
@@ -64,6 +88,7 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
   await page.reload();
   await text(ja.home.nextAction.learn).waitFor();
   await text(picked).waitFor();
+  await openMenu(page);
   const morning = page.getByRole('button', {
     name: ja.home.flowMorningTitle + ', 保存済み',
     exact: true,
@@ -74,6 +99,7 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
   assert.equal(await current.getAttribute('aria-label'), picked);
   await text(ja.morning.resetButton).waitFor();
   await text(ja.common.back).click();
+  await openMenu(page);
   await text(ja.home.flowNightTitle).click();
   const saveNight = page.getByRole('button', { name: ja.night.saveButton });
   await saveNight.waitFor();
@@ -101,6 +127,7 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
   await note.fill('今日は顔を見て挨拶できた。');
   await saveNight.click();
   await text(ja.home.nextAction.learn).waitFor();
+  await openMenu(page);
   await text(ja.home.flowNightTitle).click();
   await text(ja.night.resetButton).waitFor();
   assert.equal(await note.inputValue(), '今日は顔を見て挨拶できた。');
@@ -112,6 +139,7 @@ test('初回から行いだけを保存でき、次回は学びから続けら�
 
 test('保存した夜の振り返りは開いた状態で読み直せる', async (t) => {
   const { page, text, errors } = await open(t);
+  await openMenu(page);
   await text(ja.home.flowNightTitle).click();
   const reflection = page.getByRole('button', { name: ja.night.stepsTitle });
   const answer = page.getByRole('button', {
@@ -123,6 +151,7 @@ test('保存した夜の振り返りは開いた状態で読み直せる', async
   await text(ja.night.saveButton).click();
   await text(ja.home.nextAction.morning).waitFor();
   await page.reload();
+  await openMenu(page);
   await text(ja.home.flowNightTitle).click();
   await text(ja.night.resetButton).waitFor();
   assert.equal(await reflection.getAttribute('aria-expanded'), 'true');
@@ -132,9 +161,11 @@ test('保存した夜の振り返りは開いた状態で読み直せる', async
 
 test('ゲストの設定に同期先を出さず、削除を取り消せば記録が残る', async (t) => {
   const { page, text, errors } = await open(t);
+  await openMenu(page);
   await text(ja.home.flowNightTitle).click();
   await page.getByRole('textbox', { name: ja.night.noteTitle }).fill('朝の散歩');
   await text(ja.night.saveButton).click();
+  await openMenu(page);
   const settings = page.getByRole('button', { name: ja.nav.settings, exact: true });
   await settings.click();
   const remove = page.getByRole('button', { name: ja.settings.reset.button });
@@ -179,12 +210,14 @@ test('確認に失敗したらリンクの情報を消し、設定に戻れる',
 
 test('ホームの使い方を開いて戻り、設定の選択状態をキーボードで確認できる', async (t) => {
   const { page, text, errors } = await open(t);
+  await openMenu(page);
   const guide = page.getByRole('button', { name: ja.onboarding.kicker });
   await guide.press('Enter');
   await text(ja.onboarding.sanmitsu.speech.body).waitFor();
   await page.getByRole('button', { name: ja.common.back, exact: true }).press('Enter');
   await text(ja.home.nextAction.morning).waitFor();
 
+  await openMenu(page);
   await page.getByRole('button', { name: ja.nav.settings, exact: true }).click();
   const language = page.getByRole('radiogroup', { name: ja.settings.language.title });
   const languages = language.getByRole('radio');
@@ -227,9 +260,10 @@ test('朝の選択と夜のメモを保存し、履歴からその日を開い�
   const memo = '借りた本を返すときに、お礼を伝えた。';
   await page.getByRole('textbox', { name: ja.night.noteTitle }).fill(memo);
   await text(ja.night.saveButton).click();
-  await text(ja.home.recentCta).waitFor();
+  await text(ja.home.nextHistory).waitFor();
   await page.reload();
   await text(ja.home.nextHistory).waitFor();
+  await openMenu(page);
   const label = [ja.home.flowNightTitle, '保存済み', ja.home.savedNote].join(', ');
   assert.equal(await page.getByRole('button', { name: label, exact: true }).count(), 1);
   assert.equal(await text(ja.common.saved).count(), 0);
@@ -253,6 +287,7 @@ test('朝の解説と履歴の切り替えを開閉・選択状態から判別�
   await info.click();
   assert.equal(await info.getAttribute('aria-expanded'), 'true');
   await text(ja.common.back).click();
+  await openMenu(page);
   await text(ja.home.recentCta).click();
   const byMonth = page.getByRole('button', { name: ja.history.month });
   const withNotes = page.getByRole('button', { name: ja.history.notes });
@@ -265,6 +300,7 @@ test('朝の解説と履歴の切り替えを開閉・選択状態から判別�
 
 test('長い用語一覧の途中で検索すると先頭と件数が見える', async (t) => {
   const { page, text, errors } = await open(t);
+  await openMenu(page);
   await text(ja.learn.moreGlossary).click();
   const field = page.getByRole('textbox', { name: ja.glossary.search });
   const filter = page.getByRole('button', { name: '分類で絞り込む' });
@@ -284,6 +320,7 @@ test('長い用語一覧の途中で検索すると先頭と件数が見える',
 
 test('用語を半角カナで探し、該当しない分類を選んだら検索条件を解除できる', async (t) => {
   const { page, text, errors } = await open(t);
+  await openMenu(page);
   await text(ja.learn.moreGlossary).click();
   const field = page.getByRole('textbox', { name: ja.glossary.search });
   await field.fill(' ｻﾝﾐﾂ ');

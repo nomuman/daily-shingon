@@ -52,6 +52,8 @@
     "backHome": "ホームへ戻る"
   },
   "home": {
+    "menu": "目次",
+    "closeMenu": "閉じる",
     "statusComplete": "30日目の後も記録を続けられます。",
     "statusReturn": "今日の分から再開できます。",
     "nextAction": {

@@ -39,6 +39,7 @@ const spacing = { xs: 6, sm: 10, md: 16, lg: 20, xl: 28 };
 export const themeLight = {
   colors: {
     background: '#F7F8FC',
+    homeBackground: '#FAF9F4',
     surface: '#FFFFFF',
     surfaceMuted: '#E9EEF7',
 
@@ -67,6 +68,7 @@ export const themeLight = {
 export const themeDark = {
   colors: {
     background: '#050816',
+    homeBackground: '#050816',
     surface: '#0B1230',
     surfaceMuted: '#101A3F',
 
