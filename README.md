@@ -16,9 +16,9 @@
 
 用語集では「三密」を「さんみつ」や「ｻﾝﾐﾂ」で探せます。英語版では「Kukai」と「Kūkai」で同じ項目が見つかります。学びカードは「密教 顕教」のように言葉を組み合わせて探せます。
 
-「説明から用語を思い出す」を選ぶと、名前が伏せられます。一枚を開くと日本語と英語が並びます。別の一枚を開くと、前の答えはまた隠れます。
+「説明から用語を思い出す」を選ぶと、名前が伏せられます。一枚を開くと日本語と英語が並びます。別の一枚を開くと、前の答えはまた隠れます。「つながる言葉を当てる」を押すと、検索条件はそのままで関連語の説明に進めます。ひとつ前の言葉に戻ることもできます。
 
-**Can you name it in two languages?** Search the glossary for 三密 or Three Mysteries in either language. Choose “Recall a term from its meaning” to cover the names, then tap one description to see both names together. Nothing is graded or saved.
+**Can you name it in two languages?** Search the glossary for 三密 or Three Mysteries in either language. Choose “Recall a term from its meaning” to cover the names, then tap one description to see both names together. Choose “Guess a related term” to follow clues beyond the search results. Go back one term at a time. Nothing is graded or saved.
 
 ## 手元で動かす
 

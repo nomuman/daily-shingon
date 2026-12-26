@@ -165,6 +165,8 @@
     "search": "Search in English or Japanese",
     "recall": "Recall a term from its meaning",
     "browse": "Show all names",
+    "nextClue": "Guess a related term",
+    "backToTerm": "Back to {{term}}",
     "reveal": "Reveal both names",
     "title": "Glossary",
     "count": "{{total}} entries",
