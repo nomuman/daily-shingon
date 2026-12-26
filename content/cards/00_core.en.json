@@ -54,11 +54,7 @@
       },
       "reflection_questions": ["Did your words and expression convey the same feeling?"],
       "tags": ["three mysteries", "body speech and mind"],
-      "sources": [
-        "S_MUSUBIDAISHI_SANMITSU",
-        "S_MUSUBIDAISHI_SOKUSHIN",
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "sources": ["S_MUSUBIDAISHI_SANMITSU", "S_MUSUBIDAISHI_SOKUSHIN", "S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "core.sanmitsu_kaji",

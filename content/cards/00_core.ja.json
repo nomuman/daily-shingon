@@ -54,11 +54,7 @@
       },
       "reflection_questions": ["言葉と表情は同じ気持ちを伝えていましたか。"],
       "tags": ["三密", "身口意"],
-      "sources": [
-        "S_MUSUBIDAISHI_SANMITSU",
-        "S_MUSUBIDAISHI_SOKUSHIN",
-        "S_KOYASAN_SHINGONSHU"
-      ]
+      "sources": ["S_MUSUBIDAISHI_SANMITSU", "S_MUSUBIDAISHI_SOKUSHIN", "S_KOYASAN_SHINGONSHU"]
     },
     {
       "id": "core.sanmitsu_kaji",
