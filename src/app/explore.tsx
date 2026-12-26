@@ -127,6 +127,7 @@ function LessonReading({
           accessibilityRole="button"
           accessibilityLabel={t('explore.try')}
           accessibilityState={{ expanded: exampleOpen }}
+          aria-expanded={exampleOpen}
           onPress={() => setExampleOpen((open) => !open)}
           style={({ pressed }) => [styles.disclosure, pressed && styles.pressed]}
         >
