@@ -16,7 +16,6 @@ import {
 import AppButton from '../../components/AppButton';
 import { AppIcon } from '../../components/AppIcon';
 import Dawn from '../../components/Dawn';
-import ErrorState from '../../components/ErrorState';
 import SyncNotice from '../../components/SyncNotice';
 import Screen from '../../components/Screen';
 import { getDayCard } from '../../content/curriculum30';
@@ -46,7 +45,7 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { width, height } = useWindowDimensions();
-  const diameter = Math.round(Math.min(300, width * 0.62, height * 0.48));
+  const diameter = Math.round(Math.min(240, width * 0.58, height * 0.34));
   const lang = useContentLang();
   const locale = lang === 'ja' ? 'ja-JP' : 'en-US';
   const [data, setData] = useState<Awaited<ReturnType<typeof readToday>> | null>(null);
@@ -64,12 +63,16 @@ export default function HomeScreen() {
         const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
         timer = setTimeout(refresh, midnight.getTime() - now.getTime() + 100);
         const current = ++revision;
+        setData(null);
         void readToday()
           .then((result) => {
             if (current === revision) setData(result);
           })
           .catch(() => {
-            if (current === revision) setFailed(true);
+            if (current === revision) {
+              setData(null);
+              setFailed(true);
+            }
           });
       };
       refresh();
@@ -84,67 +87,76 @@ export default function HomeScreen() {
     }, [failed]),
   );
 
-  if (failed)
-    return (
-      <ErrorState
-        message={t('errors.dataLoadFail')}
-        onRetry={() => {
-          setFailed(false);
-        }}
-      />
-    );
-  if (!data)
-    return (
-      <Screen contentStyle={styles.loading}>
-        <ActivityIndicator color={theme.colors.accentDark} />
-      </Screen>
-    );
-
-  const { info, selection, history, activity } = data;
+  const history = data?.history ?? [];
   const today = history[0];
-  const card = getDayCard(lang, info.dayNumber);
-  const action = savedAction(card, selection) ?? recommendedAction(card);
-  const next = nextStep(today);
+  const card = data ? getDayCard(lang, data.info.dayNumber) : null;
+  const action =
+    data && card ? (savedAction(card, data.selection) ?? recommendedAction(card)) : null;
+  const next = today ? nextStep(today) : null;
   const hasRecent = history.some((day) => day.morningSaved || day.learnDone || day.nightSaved);
   const entries = [
     {
       key: 'morning',
       title: t('home.flowMorningTitle'),
       detail: undefined,
-      done: today.morningDone,
-      saved: today.morningSaved,
+      done: today?.morningDone,
+      saved: today?.morningSaved,
     },
     {
       key: 'learn',
       title: t('home.flowLearnTitle'),
       detail: undefined,
-      done: today.learnDone,
-      saved: today.learnDone,
+      done: today?.learnDone,
+      saved: today?.learnDone,
     },
     {
       key: 'night',
       title: t('home.flowNightTitle'),
-      detail: today.nightHasNote ? t('home.savedNote') : undefined,
-      done: today.nightDone,
-      saved: today.nightSaved,
+      detail: today?.nightHasNote ? t('home.savedNote') : undefined,
+      done: today?.nightDone,
+      saved: today?.nightSaved,
     },
   ] as const;
-  const status = (done: boolean, saved: boolean) =>
-    done ? t('common.done') : saved ? t('common.saved') : t('home.unsaved');
+  const status = (done: boolean | undefined, saved: boolean | undefined) =>
+    done === undefined || saved === undefined
+      ? undefined
+      : done
+        ? t('common.done')
+        : saved
+          ? t('common.saved')
+          : t('home.unsaved');
   const closeMenu = () => setMenuOpen(false);
   const navigate = (href: Href) => {
     closeMenu();
     router.push(href);
   };
   const openDay = (date: string) => navigate({ pathname: '/day/[date]', params: { date } });
-  const date = parseISODateLocal(today.dateISO);
-  const summary = info.isComplete
+  const date = today ? parseISODateLocal(today.dateISO) : new Date();
+  const summary = data?.info.isComplete
     ? t('home.statusComplete')
-    : activity.isReturn
+    : data?.activity.isReturn
       ? t('home.statusReturn')
       : null;
 
-  const primaryLabel = next === 'history' ? t('home.nextHistory') : t(`home.nextAction.${next}`);
+  const primaryLabel =
+    next === 'history' ? t('home.nextHistory') : next ? t(`home.nextAction.${next}`) : '';
+  const recordLoadState = (
+    <View style={styles.loading}>
+      {failed ? (
+        <>
+          <Text accessibilityRole="alert" style={styles.summary}>
+            {t('errors.dataLoadFail')}
+          </Text>
+          <AppButton label={t('common.retry')} variant="link" onPress={() => setFailed(false)} />
+        </>
+      ) : (
+        <ActivityIndicator
+          accessibilityLabel={t('common.loading')}
+          color={theme.colors.accentDark}
+        />
+      )}
+    </View>
+  );
 
   return (
     <Screen style={styles.paper}>
@@ -174,17 +186,35 @@ export default function HomeScreen() {
         <Dawn diameter={diameter} />
         <View style={styles.belowDawn} />
         <Text accessibilityRole="header" style={[styles.heading, lang === 'ja' && styles.japanese]}>
-          {action.text}
+          {t('home.exploreQuestion')}
         </Text>
-        {!!summary && <Text style={styles.summary}>{summary}</Text>}
+        <Text style={styles.summary}>{t('home.exploreLead')}</Text>
         <View style={styles.aboveAction} />
         <AppButton
-          label={primaryLabel}
-          onPress={() => (next === 'history' ? openDay(today.dateISO) : router.push(`/${next}`))}
+          label={t('home.exploreCta')}
+          onPress={() => router.push('/explore')}
           size="lg"
           style={styles.primary}
           rightIcon={<AppIcon name="arrow-forward" size={19} color={theme.colors.surface} />}
         />
+        <View style={styles.practice}>
+          <Text style={styles.practiceLabel}>{t('home.practiceEntry')}</Text>
+          {action && today && next ? (
+            <>
+              <Text style={styles.practiceAction}>{action.text}</Text>
+              {!!summary && <Text style={styles.summary}>{summary}</Text>}
+              <AppButton
+                label={primaryLabel}
+                variant="link"
+                onPress={() =>
+                  next === 'history' ? openDay(today.dateISO) : router.push(`/${next}`)
+                }
+              />
+            </>
+          ) : (
+            recordLoadState
+          )}
+        </View>
         <View style={styles.belowAction} />
       </ScrollView>
 
@@ -197,10 +227,25 @@ export default function HomeScreen() {
               </Text>
               <AppButton label={t('home.closeMenu')} variant="link" onPress={closeMenu} />
             </View>
-            <Text style={styles.dayCount}>{t('home.dayCount', { day: info.dayNumber })}</Text>
-            <Text accessibilityRole="header" style={styles.section}>
-              {card.title}
-            </Text>
+            <AppButton
+              label={t('home.exploreCta')}
+              variant="link"
+              onPress={() => navigate('/explore')}
+            />
+            {data && card ? (
+              <>
+                <Text style={styles.dayCount}>
+                  {data.info.isStarted
+                    ? t('home.dayCount', { day: data.info.dayNumber })
+                    : t('home.curriculumPreview')}
+                </Text>
+                <Text accessibilityRole="header" style={styles.section}>
+                  {card.title}
+                </Text>
+              </>
+            ) : (
+              recordLoadState
+            )}
 
             {entries.map((entry) => (
               <Pressable
@@ -238,7 +283,7 @@ export default function HomeScreen() {
             </View>
             <View style={styles.week}>
               {[...history].reverse().map((day) => {
-                const current = day.dateISO === today.dateISO;
+                const current = day.dateISO === today?.dateISO;
                 const value = parseISODateLocal(day.dateISO);
                 const detail = t('home.daySummary', {
                   morning: status(day.morningDone, day.morningSaved),
@@ -329,7 +374,12 @@ const createStyles = (theme: Theme) =>
       paddingHorizontal: 26,
       paddingTop: 18,
     },
-    loading: { alignItems: 'center', justifyContent: 'center' },
+    loading: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 52,
+      paddingVertical: theme.spacing.sm,
+    },
     top: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -349,8 +399,8 @@ const createStyles = (theme: Theme) =>
     },
     aboveDawn: { flexGrow: 1.2, minHeight: 24 },
     belowDawn: { flexGrow: 1, minHeight: 20 },
-    aboveAction: { flexGrow: 2.1, minHeight: 39 },
-    belowAction: { flexGrow: 2.2, minHeight: 38 },
+    aboveAction: { flexGrow: 1, minHeight: 24 },
+    belowAction: { flexGrow: 1, minHeight: 28 },
     heading: {
       ...theme.font.displayBold,
       fontSize: 27,
@@ -368,6 +418,28 @@ const createStyles = (theme: Theme) =>
       marginTop: 10,
     },
     primary: { alignSelf: 'center', minWidth: 192, minHeight: 54, borderRadius: 40 },
+    practice: {
+      alignItems: 'center',
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.border,
+      marginTop: 28,
+      paddingTop: 18,
+      gap: 4,
+    },
+    practiceLabel: {
+      ...theme.font.body,
+      color: theme.colors.inkMuted,
+      fontSize: 13,
+      lineHeight: 20,
+      textAlign: 'center',
+    },
+    practiceAction: {
+      ...theme.font.bodyMedium,
+      color: theme.colors.ink,
+      fontSize: 16,
+      lineHeight: 26,
+      textAlign: 'center',
+    },
     menu: {
       width: '100%',
       maxWidth: 620,

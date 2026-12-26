@@ -27,7 +27,10 @@ function FontGate({ retry }: { retry: () => void }) {
   const fonts = useAppFonts();
   return (
     <ThemeProvider fonts={fonts && fonts !== 'retry' ? fonts : undefined}>
-      <RootLayoutContent fontsLoaded={!!fonts} retry={fonts === 'retry' ? retry : undefined} />
+      <RootLayoutContent
+        fontsLoaded={fonts !== null && fonts !== 'retry'}
+        retry={fonts === 'retry' ? retry : undefined}
+      />
     </ThemeProvider>
   );
 }

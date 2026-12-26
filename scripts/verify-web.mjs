@@ -6,6 +6,8 @@ import { chromium } from 'playwright';
 
 const ja = JSON.parse(readFileSync('src/locales/ja/common.json', 'utf8'));
 const en = JSON.parse(readFileSync('src/locales/en/common.json', 'utf8'));
+const exploreJa = JSON.parse(readFileSync('content/explore/questions.ja.json', 'utf8'));
+const exploreEn = JSON.parse(readFileSync('content/explore/questions.en.json', 'utf8'));
 const root = resolve('page-dist/app');
 const origin = 'https://preview.invalid';
 const base = '/daily-shingon/app';
@@ -20,7 +22,9 @@ for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) 
 }
 
 async function open(t) {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+  });
   t.after(() => browser.close());
   const page = await browser.newPage({
     locale: 'ja-JP',
@@ -47,6 +51,11 @@ async function open(t) {
 
 test('本文と見出しは端末書体に頼らず、同梱したLINE Seed JPで描画する', async (t) => {
   const { page, errors } = await open(t);
+  await page.waitForFunction(() =>
+    ['LINESeedJP-Regular', 'LINESeedJP-Bold'].every((name) =>
+      [...document.fonts].some((face) => face.family === name && face.status === 'loaded'),
+    ),
+  );
   const families = await page.evaluate(async () => {
     await document.fonts.ready;
     const labels = [...document.querySelectorAll('body *')].filter(
@@ -88,6 +97,125 @@ async function openMenu(page) {
   await page.getByRole('button', { name: ja.home.menu, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: ja.home.closeMenu }).waitFor();
 }
+
+async function savedReadingState(page) {
+  return page.evaluate(async () => {
+    const local = Object.entries(localStorage).sort(([left], [right]) => left.localeCompare(right));
+    const entries = {};
+    for (const { name } of await indexedDB.databases()) {
+      if (!name) continue;
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        for (const store of db.objectStoreNames) {
+          entries[name + '/' + store] = await new Promise((resolve, reject) => {
+            const request = db.transaction(store, 'readonly').objectStore(store).getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+        }
+      } finally {
+        db.close();
+      }
+    }
+    return { local, entries };
+  });
+}
+
+async function visibleSources(page, text, lesson, locale) {
+  await page.getByRole('heading', { name: locale.explore.source, exact: true }).waitFor();
+  await text(locale.explore.sourceNote).waitFor();
+  for (const source of lesson.sources) {
+    const link = page
+      .getByRole('link')
+      .filter({ has: page.getByText(source.title, { exact: true }) });
+    await link.waitFor();
+    assert.equal(await link.evaluate((el) => el.tagName), 'A');
+    assert.equal(await link.getAttribute('href'), source.url);
+    await link.getByText(new URL(source.url).hostname, { exact: true }).waitFor();
+    assert.equal(await text(source.supports).count(), 0);
+  }
+  const details = page.getByRole('button', { name: locale.explore.sourceDetails, exact: true });
+  assert.equal(await details.getAttribute('aria-expanded'), 'false');
+  await details.press('Enter');
+  assert.equal(await details.getAttribute('aria-expanded'), 'true');
+  for (const source of lesson.sources) {
+    await text(locale.explore.sourceSection.replace('{{section}}', source.section)).waitFor();
+    await text(source.supports).waitFor();
+    await text(locale.explore.sourceAccessed.replace('{{date}}', source.accessed)).waitFor();
+  }
+  await details.press('Enter');
+}
+
+test('入門を読み、任意の日常例や関連カードを開いても行いや記録を保存しない', async (t) => {
+  const { page, text, errors } = await open(t);
+  const before = await savedReadingState(page);
+  await page.getByRole('button', { name: ja.home.exploreCta, exact: true }).press('Enter');
+  await page.getByRole('heading', { name: ja.explore.title, exact: true }).waitFor();
+
+  for (const lesson of exploreJa) {
+    await page.getByRole('button', { name: lesson.question, exact: true }).press('Enter');
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await text(lesson.paragraphs[0]).waitFor();
+    await visibleSources(page, text, lesson, ja);
+    const example = page.getByRole('button', { name: ja.explore.try, exact: true });
+    assert.equal(await example.getAttribute('aria-expanded'), 'false');
+    assert.equal(await text(lesson.reflection).count(), 0);
+    await text(ja.explore.adaptation).waitFor();
+    await example.press('Enter');
+    assert.equal(await example.getAttribute('aria-expanded'), 'true');
+    await text(lesson.reflection).waitFor();
+    await example.press('Enter');
+    assert.equal(await text(lesson.reflection).count(), 0);
+    await page.getByRole('button', { name: lesson.related.label, exact: true }).click();
+    await page.waitForURL((url) =>
+      url.pathname.endsWith(`/learn/cards/${lesson.related.packId}/${lesson.related.cardId}`),
+    );
+    assert.equal(await text(ja.notFound.title).count(), 0);
+    await page.getByRole('button', { name: ja.common.back, exact: true }).click();
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await page.getByRole('button', { name: ja.explore.allQuestions, exact: true }).first().click();
+    await page.getByRole('heading', { name: ja.explore.title, exact: true }).waitFor();
+  }
+
+  await page.getByRole('button', { name: ja.explore.home, exact: true }).click();
+  await text(ja.home.nextAction.morning).waitFor();
+  assert.deepEqual(await savedReadingState(page), before);
+  assert.deepEqual(errors, []);
+});
+
+test('入門の直接リンクと不明な問いから戻れ、英語と暗い配色でも読める', async (t) => {
+  const { page, text, errors } = await open(t);
+  await page.goto(origin + base + '/explore?topic=unknown');
+  await page.getByRole('heading', { name: ja.explore.missing }).waitFor();
+  await page.getByRole('button', { name: ja.explore.allQuestions }).first().click();
+  await page.getByRole('heading', { name: ja.explore.title }).waitFor();
+  await page.goto(origin + base + '/explore?topic=purpose&topic=voice');
+  await page.getByRole('heading', { name: ja.explore.missing }).waitFor();
+  await page.goto(origin + base + '/settings');
+  await page.getByRole('radio', { name: ja.settings.language.english }).click();
+  await page.getByRole('radio', { name: en.settings.theme.dark }).click();
+  for (const lesson of exploreEn) {
+    await page.goto(origin + base + '/explore?topic=' + lesson.id);
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await visibleSources(page, text, lesson, en);
+    const example = page.getByRole('button', { name: en.explore.try, exact: true });
+    assert.equal(await example.getAttribute('aria-expanded'), 'false');
+    assert.equal(await text(lesson.reflection).count(), 0);
+    await text(en.explore.adaptation).waitFor();
+    await text(lesson.connection).waitFor();
+    assert.equal(await page.title(), en.explore.title + ' · ' + en.app.name);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    );
+  }
+  assert.deepEqual(errors, []);
+});
 
 test('未選択の朝はおすすめの行いを表示し、目次は保存せずに閉じられる', async (t) => {
   const { page, text, errors } = await open(t);
@@ -412,6 +540,126 @@ test('別言語で検索し、説明から一枚ずつ日英の名前を開け�
   await text(ja.glossary.definition).waitFor();
   assert.deepEqual(errors, []);
 });
+
+test('未開始のまま過去日と朝・学び・夜を眺め、初めての保存でだけ開始する', async (t) => {
+  const { page, text, errors } = await open(t);
+  const before = await savedReadingState(page);
+  await openMenu(page);
+  await text(ja.home.curriculumPreview).waitFor();
+  await page.getByRole('button', { name: ja.home.recentCta, exact: true }).click();
+  await page.getByRole('button', { name: ja.history.previous, exact: true }).click();
+  await page.getByText('1', { exact: true }).first().click();
+  await page.waitForURL((url) => url.pathname.endsWith('/day/2026-03-01'));
+  await text(ja.dayDetail.noteEmpty).waitFor();
+  await page.getByRole('button', { name: ja.common.back, exact: true }).click();
+  await page.getByRole('heading', { name: ja.history.title, exact: true }).waitFor();
+  await page.getByRole('button', { name: ja.common.back, exact: true }).click();
+  await text(ja.home.nextAction.morning).waitFor();
+  for (const [path, saveLabel] of [
+    ['/morning', ja.morning.saveButton],
+    ['/night', ja.night.saveButton],
+    ['/learn/', ja.learn.completeButton],
+  ]) {
+    await page.goto(origin + base + path);
+    await page.getByRole('button', { name: saveLabel, exact: true }).waitFor();
+    assert.deepEqual(await savedReadingState(page), before);
+  }
+  await text(ja.common.firstSaveStarts).waitFor();
+  await page.getByRole('button', { name: ja.learn.completeButton, exact: true }).click();
+  await text(ja.home.nextAction.morning).waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('curriculum30:startDateISO')),
+    '2026-04-06',
+  );
+  assert.deepEqual(errors, []);
+});
+
+test('出典と東寺の図のURLを確認でき、Enterで別タブに開ける', async (t) => {
+  const { page, errors } = await open(t);
+  for (const lesson of [exploreJa[0], exploreJa.find((item) => item.id === 'mandala')]) {
+    await page.goto(origin + base + '/explore?topic=' + lesson.id);
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    const destination = lesson.observationLink ?? lesson.sources[0];
+    const link = page
+      .getByRole('link')
+      .filter({ has: page.getByText(destination.title, { exact: true }) });
+    assert.equal(await link.getAttribute('href'), destination.url);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    await page
+      .context()
+      .route(destination.url, (route) =>
+        route.fulfill({ contentType: 'text/html', body: '<title>Source</title>' }),
+      );
+    await link.focus();
+    const popupOpened = page.waitForEvent('popup');
+    await page.keyboard.press('Enter');
+    const popup = await popupOpened;
+    await popup.waitForLoadState();
+    assert.equal(popup.url(), destination.url);
+    await popup.close();
+    assert.ok(page.url().endsWith('/explore?topic=' + lesson.id));
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('関連する3カードは静的URLへの直接アクセスと再読み込みから戻れる', async (t) => {
+  const { page, text, errors } = await open(t);
+  for (const lesson of exploreJa) {
+    const pack = JSON.parse(
+      readFileSync(
+        join(
+          'content/cards',
+          readdirSync('content/cards').find(
+            (file) =>
+              file.endsWith('.ja.json') &&
+              JSON.parse(readFileSync(join('content/cards', file), 'utf8')).meta.pack_id ===
+                lesson.related.packId,
+          ),
+        ),
+        'utf8',
+      ),
+    );
+    const card = pack.cards.find((item) => item.id === lesson.related.cardId);
+    await page.goto(origin + base + '/learn/cards/' + lesson.related.packId + '/' + card.id);
+    await page.getByRole('heading', { name: card.title, exact: true }).waitFor();
+    await page.reload();
+    await page.getByRole('heading', { name: card.title, exact: true }).waitFor();
+    await page.getByRole('button', { name: ja.common.back, exact: true }).click();
+    await text(ja.home.nextAction.morning).waitFor();
+  }
+  await page.goto(origin + base + '/learn/glossary/doctrine.sanmitsu');
+  await text('三密').waitFor();
+  await page.reload();
+  await text('三密').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+for (const [unavailable, remaining] of [
+  ['Regular', 'Bold'],
+  ['Bold', 'Regular'],
+]) {
+  test(`LINE Seed JP ${unavailable}を取得できなくても${remaining}で読める`, async (t) => {
+    const { page, text, errors } = await open(t);
+    await page.route('**/*' + unavailable + '*.woff2', (route) => route.abort());
+    await page.reload();
+    await text(ja.home.nextAction.morning).waitFor();
+    const families = await page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('body *')]
+          .filter(
+            (el) =>
+              el.getClientRects().length &&
+              [...el.childNodes].some(
+                (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+              ),
+          )
+          .map((el) => getComputedStyle(el).fontFamily.replaceAll('"', '')),
+      ),
+    ]);
+    assert.deepEqual(families, ['LINESeedJP-' + remaining]);
+    assert.deepEqual(errors, []);
+  });
+}
 
 test('複数の検索結果に含まれる関連語は一枚にまとめて元の語に戻れる', async (t) => {
   const { page, text, errors } = await open(t);

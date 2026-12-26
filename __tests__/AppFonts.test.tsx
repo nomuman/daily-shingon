@@ -33,7 +33,13 @@ test('見出しと本文に同梱のLINE Seed JPを使う', async () => {
 
 test('片方に失敗してもLINE Seed JPだけを使い、両方に失敗したら再試行できる', () => {
   const error = new Error('font unavailable');
-  expect(resolveAppFonts([false, null], [true, null])).toBeNull();
+  expect(resolveAppFonts([false, null], [false, null])).toBeNull();
+  expect(resolveAppFonts([false, null], [true, null])).toMatchObject({
+    body: { fontFamily: 'LINESeedJP-Bold' },
+  });
+  expect(resolveAppFonts([true, null], [false, null])).toMatchObject({
+    displayBold: { fontFamily: 'LINESeedJP-Regular' },
+  });
   expect(resolveAppFonts([false, error], [false, error])).toBe('retry');
   expect(resolveAppFonts([true, null], [false, error])).toMatchObject({
     displayBold: { fontFamily: 'LINESeedJP-Regular' },

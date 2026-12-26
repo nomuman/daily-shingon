@@ -9,11 +9,15 @@ import SurfaceCard from '../../../../components/SurfaceCard';
 import SearchInput, { NoSearchResults, useSearchList } from '../../../../components/SearchInput';
 import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
-import { getPackById } from '../../../../content/cards';
+import { getCardPacks, getPackById } from '../../../../content/cards';
 import type { Card } from '../../../../content/types';
 import { useContentLang } from '../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../ui/responsive';
 import { useThemedStyles, type Theme } from '../../../../ui/theme';
+
+export function generateStaticParams(): { packId: string }[] {
+  return getCardPacks().map(({ packId }) => ({ packId }));
+}
 
 export default function CardListScreen() {
   const router = useRouter();

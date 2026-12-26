@@ -111,6 +111,7 @@ function CheckItem({
 export default function MorningScreen() {
   const { account, saving, writeError, save, remove } = useEntryWriter();
   const [hasEntry, setHasEntry] = useState(false);
+  const [programStarted, setProgramStarted] = useState(false);
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -145,6 +146,7 @@ export default function MorningScreen() {
       .then(([info, saved, savedAction]) => {
         if (!active) return;
         setHasEntry(!!saved);
+        setProgramStarted(info.isStarted);
         const dayCard = getDayCard(contentLang, info.dayNumber);
         setCard(dayCard);
         setPrior(savedAction);
@@ -278,6 +280,7 @@ export default function MorningScreen() {
         label={t('morning.saveButton')}
         saving={saving}
         error={writeError}
+        hint={!programStarted ? t('common.firstSaveStarts') : undefined}
         onSave={() =>
           save(async () => {
             const targetDate = getTargetDate();

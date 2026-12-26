@@ -1,0 +1,21 @@
+{
+  "source": "https://seed.line.me/src/images/fonts/LINE_Seed_JP.zip",
+  "edition": "LINESeedJP_20241105",
+  "conversion": "fontTools 4.61.1; brotli 1.2.1 (flavor=woff2; recalcTimestamp=False)",
+  "files": [
+    {
+      "weight": "Regular",
+      "archivePath": "LINESeedJP_20241105/App/TTF/LINESeedJP_A_TTF_Rg.ttf",
+      "ttf_sha256": "6839a7f29e24114bc338f11c546fe60f2ce16b9159da6aa638fcd9f035039e32",
+      "woff2_sha256": "84eb83aa9b3a4886831bce4cb1309c48a95bcecc58ff43001b0e1d5e74f95c74",
+      "woff2_bytes": 1531192
+    },
+    {
+      "weight": "Bold",
+      "archivePath": "LINESeedJP_20241105/App/TTF/LINESeedJP_A_TTF_Bd.ttf",
+      "ttf_sha256": "8a866291ba955a6f7dab8745c32d15255f42adb1d932d531d2567a4dcfcc5879",
+      "woff2_sha256": "b9ce1fdfac52fef2e0c0609cdd5c9b5edd88a2cb354ab455bde4908d48391085",
+      "woff2_bytes": 1490152
+    }
+  ]
+}

@@ -36,9 +36,8 @@ export function resolveAppFonts(
   [regular, regularError]: LoadedFace,
   [bold, boldError]: LoadedFace,
 ): AppFonts | 'retry' | null {
-  if (regular && bold) return appFonts;
-  if (regular && boldError) return regularOnly;
-  if (bold && regularError) return boldOnly;
+  if (regular) return bold ? appFonts : regularOnly;
+  if (bold) return boldOnly;
   if (regularError && boldError) return 'retry';
   return null;
 }

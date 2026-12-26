@@ -11,29 +11,34 @@ function useFace(family: string, source: number | string): [boolean, Error | nul
 
   useEffect(() => {
     let active = true;
-    const url = Asset.fromModule(source).uri;
-    const face = new FontFace(family, 'url(' + JSON.stringify(url) + ')');
+    let face: FontFace | undefined;
     const timeout = setTimeout(() => {
       active = false;
       setStatus([false, new Error('Font request timed out')]);
     }, 12000);
-    face.load().then(
-      () => {
-        if (!active) return;
-        clearTimeout(timeout);
-        document.fonts.add(face);
-        setStatus([true, null]);
-      },
-      (error) => {
-        if (!active) return;
-        clearTimeout(timeout);
-        setStatus([false, error]);
-      },
-    );
+    Promise.resolve()
+      .then(() => {
+        const url = Asset.fromModule(source).uri;
+        face = new FontFace(family, 'url(' + JSON.stringify(url) + ')');
+        return face.load();
+      })
+      .then(
+        (loadedFace) => {
+          if (!active) return;
+          clearTimeout(timeout);
+          document.fonts.add(loadedFace);
+          setStatus([true, null]);
+        },
+        (error) => {
+          if (!active) return;
+          clearTimeout(timeout);
+          setStatus([false, error instanceof Error ? error : new Error(String(error))]);
+        },
+      );
     return () => {
       active = false;
       clearTimeout(timeout);
-      document.fonts.delete(face);
+      if (face) document.fonts.delete(face);
     };
   }, [family, source]);
   return status;

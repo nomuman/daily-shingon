@@ -7,7 +7,10 @@
     "SRC_KOYASAN_PAMPHLET": "https://www.koyasan.or.jp/wp-content/themes/koyasan-child/pdf/kokusaikyoku_english_panfu.pdf",
     "SRC_CHISAN_AJIKAN": "https://chisan.or.jp/en/learn%E3%83%BBexperience/ajikan-meditation/",
     "SRC_KOYASAN_EXPERIENCE_AJIKAN": "https://www.koyasan.or.jp/en/experience/",
-    "SRC_NINNAJI_GO_SHIN": "https://ninnaji.jp/news/sermonsep/"
+    "SRC_NINNAJI_GO_SHIN": "https://ninnaji.jp/news/sermonsep/",
+    "SRC_KOTOBANK_SANGE": "https://kotobank.jp/word/%E6%87%BA%E6%82%94-70615",
+    "SRC_KOTOBANK_HOTSUGAN": "https://kotobank.jp/word/%E7%99%BA%E9%A1%98-630506",
+    "SRC_KOTOBANK_EKO": "https://kotobank.jp/word/%E5%9B%9E%E5%90%91-36336"
   },
   "days": [
     {
@@ -189,7 +192,7 @@
       "id": "day008",
       "day": 8,
       "title": "夜の記録を開く",
-      "learn": "夜の画面には、今日のふるまいを振り返る「懺悔」、明日の願いを考える「発願」、誰かに心を向ける「回向」があります。今夜は今日の一場面を選びます。",
+      "learn": "仏教には、過ちを認めて悔い改める懺悔（さんげ）、悟りや人々の救いを願う発願（ほつがん）、功徳を他にも振り向ける回向（えこう）があります。このアプリは、これらを手がかりにした独自の三つの問いで、一日を振り返ります。",
       "example": "夕食のとき、話を聞きながら何度も時計を見ていたことを思い出す。",
       "recommendedActionKey": "mind",
       "actionOptions": [
@@ -208,13 +211,13 @@
       ],
       "nightQuestion": "いちばんよく覚えているのは、どんな場面ですか。",
       "tags": ["week2", "night"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_SANGE", "SRC_KOTOBANK_HOTSUGAN", "SRC_KOTOBANK_EKO"]
     },
     {
       "id": "day009",
       "day": 9,
       "title": "懺悔と、言い直したい一言",
-      "learn": "今日の言葉を一つ思い出します。言い直せるとしたら、どこを変えたいでしょう。夜の「懺悔」では、気になった行いを振り返ります。",
+      "learn": "仏教の懺悔（さんげ）は、過ちを告白して悔い改めることです。このアプリの夜の問いでは、その言葉を手がかりに、気になった行いを振り返ります。言い直したい一言を考えるのは、アプリ独自の日常例です。",
       "example": "「どうしてまだなの」と言った。聞きたかったのは「あとどれくらいかかりそう？」だった。",
       "recommendedActionKey": "mind",
       "actionOptions": [
@@ -233,13 +236,13 @@
       ],
       "nightQuestion": "言い直すとしたら、どんな言葉にしますか。",
       "tags": ["week2", "sange"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_SANGE"]
     },
     {
       "id": "day010",
       "day": 10,
       "title": "発願を明日の予定に重ねる",
-      "learn": "「明日は丁寧に」と思ったら、いつ、どこで、何をするかを一つ決めてみます。夜の「発願」に選んだことを思い出せる場面を探します。",
+      "learn": "仏教の発願（ほつがん）は、悟りを求めたり、人々を救おうと願いを起こしたりすることです。このアプリでは日常へのつなげ方として、明日どんなふるまいをしたいか、一つ考える問いを用意しています。",
       "example": "明日、最初の電話を切る前に、聞いた内容を確認する。",
       "recommendedActionKey": "body",
       "actionOptions": [
@@ -258,13 +261,13 @@
       ],
       "nightQuestion": "どの場面で、今日の願いを思い出せそうですか。",
       "tags": ["week2", "hatsugan"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_HOTSUGAN"]
     },
     {
       "id": "day011",
       "day": 11,
       "title": "回向で思い浮かべる人",
-      "learn": "今日できたことを一つ振り返り、その善い行いが誰かの安らぎにつながるように願います。夜の「回向」で、心を向けたい相手を選びます。",
+      "learn": "回向（えこう）には、自分の行いの功徳を他にも振り向け、ともに悟りへ向かうという意味があります。このアプリでは、その言葉を手がかりに、今日の行いと心を向けたい相手を思い浮かべます。",
       "example": "共用の机を拭きながら、次にここを使う人のことを思う。",
       "recommendedActionKey": "speech",
       "actionOptions": [
@@ -283,7 +286,7 @@
       ],
       "nightQuestion": "今日の行いを、誰に向けたいですか。",
       "tags": ["week2", "eko"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_EKO"]
     },
     {
       "id": "day012",
@@ -664,7 +667,7 @@
       "id": "day027",
       "day": 27,
       "title": "夜に思い出す三つのこと",
-      "learn": "このアプリでは、夜に今日の行いを振り返り（懺悔）、明日の願いを決め（発願）、誰かに心を向けます（回向）。",
+      "learn": "懺悔・発願・回向という仏教の言葉を手がかりに、このアプリ独自の問いとして「今日の行いを振り返る・明日の願いを考える・誰かに心を向ける」を並べています。寺院の正式な勤行次第を再現したものではありません。",
       "example": "「話を遮ってしまった。明日は最後まで聞く。あの人がゆっくり休めますように。」",
       "recommendedActionKey": "mind",
       "actionOptions": [
@@ -683,7 +686,7 @@
       ],
       "nightQuestion": "今夜、誰に心を向けましたか。",
       "tags": ["week4", "night", "eko"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_SANGE", "SRC_KOTOBANK_HOTSUGAN", "SRC_KOTOBANK_EKO"]
     },
     {
       "id": "day028",

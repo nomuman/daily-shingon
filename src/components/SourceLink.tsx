@@ -1,7 +1,8 @@
+import { Link, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { type Theme, useThemedStyles } from '../ui/theme';
 
@@ -10,6 +11,19 @@ export default function SourceLink({ title, url }: { title: string; url?: string
   const styles = useThemedStyles(createStyles);
   const [failed, setFailed] = useState(false);
   if (!url) return <Text style={styles.title}>{title}</Text>;
+
+  if (Platform.OS === 'web') {
+    // React Native Web forwards View anchor attributes through hrefAttrs.
+    const anchorProps = { hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' } };
+    return (
+      <Link href={url as Href} target="_blank" rel="noopener noreferrer" asChild>
+        <Pressable {...anchorProps} accessibilityRole="link" style={styles.link}>
+          <Text style={[styles.title, styles.underline]}>{title}</Text>
+          <Text style={styles.detail}>{new URL(url).hostname}</Text>
+        </Pressable>
+      </Link>
+    );
+  }
 
   const open = async () => {
     setFailed(false);

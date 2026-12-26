@@ -234,7 +234,7 @@ it('sends the note only after opt-in and removes the remote copy after opting ou
 it('keeps morning selections, learning, and the program start date with their owner', async () => {
   const first = new Date(2026, 0, 1);
   const account = signIn('alice');
-  await getProgramDayInfo(first);
+  await setLearnLog(first);
   await setMorningLog({
     date: target,
     bodyDone: true,
