@@ -52,6 +52,10 @@ export default function GlossaryListScreen() {
     });
   }, [glossary, q, activeCategory, otherLang]);
 
+  // The related clue replaces its starting card, even when both match the search.
+  const relatedId = round && round.ids.length > 1 ? round.ids[round.ids.length - 1] : null;
+  const rows = relatedId ? filtered.filter((entry) => entry.id !== relatedId) : filtered;
+
   return (
     <Screen edges={['top']}>
       <View style={responsive.contentStyle}>
@@ -69,7 +73,7 @@ export default function GlossaryListScreen() {
       <FlatList
         ref={list}
         style={styles.list}
-        data={filtered}
+        data={rows}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <NoSearchResults
@@ -100,7 +104,7 @@ export default function GlossaryListScreen() {
               </Pressable>
             </View>
             <TagRow
-              count={t('glossary.count', { total: filtered.length })}
+              count={t('glossary.count', { total: rows.length })}
               tags={categories}
               activeTag={activeCategory}
               onSelect={(category) => {
