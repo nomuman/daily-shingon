@@ -117,6 +117,26 @@ function LessonReading({
 
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>
+          {t('explore.source')}
+        </Text>
+        <Text style={styles.caption}>{t('explore.sourceNote')}</Text>
+        {lesson.sources.map((source) => (
+          <View key={`${source.url}:${source.section}`} style={styles.source}>
+            <SourceLink title={source.title} url={source.url} />
+            <Text style={styles.caption}>
+              {t('explore.sourceSection', { section: source.section })}
+            </Text>
+            <Text style={styles.sourceSummary}>{source.supports}</Text>
+            <Text style={styles.caption}>
+              {t('explore.sourceAccessed', { date: source.accessed })}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={[styles.section, styles.connection]}>
+        <Text style={styles.caption}>{t('explore.adaptation')}</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('explore.connection')}
         </Text>
         <Text style={styles.body}>{lesson.connection}</Text>
@@ -139,16 +159,8 @@ function LessonReading({
         {exampleOpen && (
           <View style={styles.exampleBody}>
             <Text style={styles.body}>{lesson.reflection}</Text>
-            <Text style={styles.caption}>{t('explore.adaptation')}</Text>
           </View>
         )}
-      </View>
-
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={styles.sectionTitle}>
-          {t('explore.source')}
-        </Text>
-        <SourceLink title={lesson.source.title} url={lesson.source.url} />
       </View>
 
       <View style={styles.related}>
@@ -230,6 +242,18 @@ const createStyles = (theme: Theme) =>
       fontSize: 17,
       lineHeight: 31,
       color: theme.colors.ink,
+    },
+    source: { gap: theme.spacing.xs },
+    sourceSummary: {
+      ...theme.font.body,
+      fontSize: 15,
+      lineHeight: 26,
+      color: theme.colors.ink,
+    },
+    connection: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colors.border,
+      paddingTop: theme.spacing.lg,
     },
     example: {
       borderTopWidth: StyleSheet.hairlineWidth,

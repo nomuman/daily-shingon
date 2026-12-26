@@ -7,7 +7,10 @@
     "SRC_KOYASAN_PAMPHLET": "https://www.koyasan.or.jp/wp-content/themes/koyasan-child/pdf/kokusaikyoku_english_panfu.pdf",
     "SRC_CHISAN_AJIKAN": "https://chisan.or.jp/en/learn%E3%83%BBexperience/ajikan-meditation/",
     "SRC_KOYASAN_EXPERIENCE_AJIKAN": "https://www.koyasan.or.jp/en/experience/",
-    "SRC_NINNAJI_GO_SHIN": "https://ninnaji.jp/news/sermonsep/"
+    "SRC_NINNAJI_GO_SHIN": "https://ninnaji.jp/news/sermonsep/",
+    "SRC_KOTOBANK_SANGE": "https://kotobank.jp/word/%E6%87%BA%E6%82%94-70615",
+    "SRC_KOTOBANK_HOTSUGAN": "https://kotobank.jp/word/%E7%99%BA%E9%A1%98-630506",
+    "SRC_KOTOBANK_EKO": "https://kotobank.jp/word/%E5%9B%9E%E5%90%91-36336"
   },
   "days": [
     {
@@ -189,7 +192,7 @@
       "id": "day008",
       "day": 8,
       "title": "Open your evening entry",
-      "learn": "The evening screen asks you to reflect on a regret, make a vow and dedicate the good you’ve done. Start with one scene from today.",
+      "learn": "Buddhist teachings include sange, acknowledging and repenting wrongdoing; hotsugan, raising a vow towards awakening and helping others; and ekō, directing merit towards others. This app draws on those terms to offer its own three questions for reflecting on a day.",
       "example": "At dinner, you kept checking the time while someone was talking.",
       "recommendedActionKey": "mind",
       "actionOptions": [
@@ -208,13 +211,13 @@
       ],
       "nightQuestion": "Which part of your day do you remember most clearly?",
       "tags": ["week2", "night"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_SANGE", "SRC_KOTOBANK_HOTSUGAN", "SRC_KOTOBANK_EKO"]
     },
     {
       "id": "day009",
       "day": 9,
       "title": "A sentence you’d like to change",
-      "learn": "For the evening reflection on regret, think of one sentence you said today. How would you put it if you had another chance?",
+      "learn": "In Buddhism, sange involves acknowledging wrongdoing and repenting it. The evening question in this app draws on that term to revisit an action that concerns you. Considering a sentence you would like to say differently is an everyday example created for the app.",
       "example": "“Why isn’t it done yet?” might have been “How much longer do you think it’ll take?”",
       "recommendedActionKey": "mind",
       "actionOptions": [
@@ -233,13 +236,13 @@
       ],
       "nightQuestion": "How would you phrase it now?",
       "tags": ["week2", "sange"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_SANGE"]
     },
     {
       "id": "day010",
       "day": 10,
       "title": "Make a vow for tomorrow",
-      "learn": "If your wish is to be more considerate, give it a time and place. What will you do when that moment comes?",
+      "learn": "In Buddhism, hotsugan involves raising a vow towards awakening or helping others. As an everyday connection created for this app, the evening question invites you to consider one way you would like to act tomorrow.",
       "example": "Before ending tomorrow’s first call, repeat the details you agreed on.",
       "recommendedActionKey": "body",
       "actionOptions": [
@@ -258,13 +261,13 @@
       ],
       "nightQuestion": "When might you remember tonight’s vow?",
       "tags": ["week2", "hatsugan"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_HOTSUGAN"]
     },
     {
       "id": "day011",
       "day": 11,
       "title": "Someone to remember",
-      "learn": "Recall one kind thing you did. In the dedication part of the evening entry, wish for that good to bring someone ease.",
+      "learn": "Ekō can mean directing the merit of one’s actions towards others so that all may move towards awakening. Drawing on this term, the app invites you to recall an action from today and someone you wish to keep in mind.",
       "example": "As you wipe a shared table, think of the next person who will sit there.",
       "recommendedActionKey": "speech",
       "actionOptions": [
@@ -283,7 +286,7 @@
       ],
       "nightQuestion": "Whom would you like to dedicate today’s action to?",
       "tags": ["week2", "eko"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_EKO"]
     },
     {
       "id": "day012",
@@ -664,7 +667,7 @@
       "id": "day027",
       "day": 27,
       "title": "Three moments of reflection",
-      "learn": "The evening entry has three parts. Recall something you regret, make a vow for tomorrow, then dedicate the good you have done to someone.",
+      "learn": "Drawing on the Buddhist terms sange, hotsugan and ekō, this app offers its own sequence: revisit today’s actions, consider tomorrow’s intention and turn your attention towards someone. This sequence does not reproduce a temple’s formal liturgy.",
       "example": "“I interrupted her today. Tomorrow I’ll hear her out. May she have a restful evening.”",
       "recommendedActionKey": "mind",
       "actionOptions": [
@@ -683,7 +686,7 @@
       ],
       "nightQuestion": "Who came to mind tonight?",
       "tags": ["week4", "night", "eko"],
-      "sources": ["SRC_NINNAJI_GO_SHIN"]
+      "sources": ["SRC_KOTOBANK_SANGE", "SRC_KOTOBANK_HOTSUGAN", "SRC_KOTOBANK_EKO"]
     },
     {
       "id": "day028",

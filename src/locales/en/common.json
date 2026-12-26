@@ -85,8 +85,11 @@
     "teaching": "Within the teaching",
     "connection": "Consider a connection with your life",
     "try": "Consider an everyday example",
-    "adaptation": "This everyday example is an interpretation created for this app.",
-    "source": "Source for this story",
+    "adaptation": "The connections to daily life and questions below are suggestions created for this app.",
+    "source": "Sources for the teaching explanation",
+    "sourceNote": "This explanation summarizes teachings published by Buddhist schools and temples.",
+    "sourceSection": "Section: {{section}}",
+    "sourceAccessed": "Checked: {{date}}",
     "related": "Read a little further",
     "allQuestions": "Explore another question",
     "missing": "This question could not be found.",
@@ -126,7 +129,10 @@
       "SRC_KOYASAN_PAMPHLET": "A guide to Koyasan (PDF)",
       "SRC_CHISAN_AJIKAN": "Ajikan meditation in the Chisan tradition",
       "SRC_KOYASAN_EXPERIENCE_AJIKAN": "Experiences at Koyasan",
-      "SRC_NINNAJI_GO_SHIN": "The five attitudes of daily life at Ninna-ji (Japanese)"
+      "SRC_NINNAJI_GO_SHIN": "The five attitudes of daily life at Ninna-ji (Japanese)",
+      "SRC_KOTOBANK_SANGE": "Kotobank: Sange (Buddhist repentance; Digital Daijisen, Japanese)",
+      "SRC_KOTOBANK_HOTSUGAN": "Kotobank: Hotsugan (Buddhist vow; Digital Daijisen, Japanese)",
+      "SRC_KOTOBANK_EKO": "Kotobank: Ekō (dedication of merit; Digital Daijisen, sense 2, Japanese)"
     },
     "sourceUnavailable": "Could not open this link.",
     "saveAgain": "Save changes"
@@ -148,7 +154,7 @@
     "summary": "Summary",
     "body": "In more detail",
     "tags": "Tags",
-    "microPractice": "Try this in daily life",
+    "microPractice": "Everyday examples (suggested by this app)",
     "questions": "Questions",
     "sources": "Sources"
   },
@@ -196,7 +202,7 @@
   },
   "night": {
     "title": "Evening entry",
-    "stepsTitle": "Reflection",
+    "stepsTitle": "Reflection (suggested by this app)",
     "legacyNote": "Entries from older versions only kept completion state. Re-save if you want detailed choices.",
     "fields": {
       "sangePrompt": "What would you change?",

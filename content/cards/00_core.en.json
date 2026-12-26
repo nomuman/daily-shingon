@@ -54,7 +54,11 @@
       },
       "reflection_questions": ["Did your words and expression convey the same feeling?"],
       "tags": ["three mysteries", "body speech and mind"],
-      "sources": ["S_MUSUBIDAISHI_SANMITSU"]
+      "sources": [
+        "S_MUSUBIDAISHI_SANMITSU",
+        "S_MUSUBIDAISHI_SOKUSHIN",
+        "S_KOYASAN_SHINGONSHU"
+      ]
     },
     {
       "id": "core.sanmitsu_kaji",
@@ -126,13 +130,13 @@
       "title": "About the Koyasan Shingon School",
       "publisher": "Koyasan Shingon School (official)",
       "url": "https://www.koyasan.or.jp/shingonshu/",
-      "accessed": "2025-12-27"
+      "accessed": "2026-12-26"
     },
     "S_MUSUBIDAISHI_SANMITSU": {
       "title": "Message from the Temple (\"Sanmitsu Kaji Appears Swiftly\")",
-      "publisher": "Koyasan, Kongobuji Temple (official)",
+      "publisher": "Koyasan Tokyo Betsuin, Koyasan Shingon Buddhism (official)",
       "url": "https://www.musubidaishi.jp/message/detail.php?seq=64&years=2021",
-      "accessed": "2025-12-27"
+      "accessed": "2026-12-26"
     },
     "S_SEP_KUKAI": {
       "title": "Kukai",
@@ -142,9 +146,9 @@
     },
     "S_MUSUBIDAISHI_SOKUSHIN": {
       "title": "Message from the Temple (Sokushin Jobutsu)",
-      "publisher": "Koyasan, Kongobuji Temple (official)",
+      "publisher": "Koyasan Tokyo Betsuin, Koyasan Shingon Buddhism (official)",
       "url": "https://www.musubidaishi.jp/message/detail.php?seq=37",
-      "accessed": "2025-12-27"
+      "accessed": "2026-12-26"
     }
   }
 }

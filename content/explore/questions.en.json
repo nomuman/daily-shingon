@@ -4,20 +4,25 @@
     "question": "What does Shingon Buddhism aim for?",
     "lead": "You can be curious without knowing whether you want to practise. Start here.",
     "paragraphs": [
-      "Shingon-shu Buzan-ha describes sokushin jōbutsu, awakening in this very body, as bringing our inherent Buddha-heart into the body, speech and mind of this present life.",
+      "Shingon-shu Buzan-ha explains sokushin jōbutsu, awakening in this very body, as awakening our inherent Buddha-heart here and now.",
       "Its aim connects looking inward with living well alongside others. What we value, how we speak and how we act are part of this way of life."
     ],
     "connection": "Alongside asking what you achieved today, you might ask how you spoke to another person. Does that way of looking at a day interest you? You can learn about the teaching before deciding whether to try anything.",
     "reflection": "Recall something someone did that pleased you. What stayed with you: their action, their words, or the care you sensed?",
-    "source": {
-      "title": "Shingon-shu Buzan-ha: The Teachings of Shingon Buddhism (Japanese)",
-      "url": "https://www.buzan.or.jp/shingonshu_buzan/oshie/"
-    },
     "related": {
       "packId": "core",
       "cardId": "core.sokushin_jobutsu",
       "label": "Awakening in this very body"
-    }
+    },
+    "sources": [
+      {
+        "title": "Shingon-shu Buzan-ha: The Teachings of Shingon Buddhism (Japanese)",
+        "url": "https://www.buzan.or.jp/shingonshu_buzan/oshie/",
+        "section": "The section headed 弘法大師 (Kōbō Daishi)",
+        "supports": "Awakening the inherent Buddha-heart and expressing the teaching through thought, speech and action.",
+        "accessed": "2026-12-26"
+      }
+    ]
   },
   {
     "id": "voice",
@@ -29,15 +34,27 @@
     ],
     "connection": "As an everyday analogy, consider thinking 'thank you', saying it, and turning towards the person you thank. Picture each to consider how body, speech and mind relate to one another.",
     "reflection": "The next time you thank someone, notice one thing about your posture, voice or thoughts. It is fine to notice something familiar, something different, or nothing in particular.",
-    "source": {
-      "title": "Koyasan Shingon Buddhism, Kongobuji: About Shingon Buddhism (Japanese)",
-      "url": "https://www.koyasan.or.jp/shingonshu/"
-    },
     "related": {
       "packId": "core",
       "cardId": "core.sanmitsu",
       "label": "Looking at the Three Mysteries"
-    }
+    },
+    "sources": [
+      {
+        "title": "Koyasan Shingon Buddhism, Kongobuji: About Shingon Buddhism (Japanese)",
+        "url": "https://www.koyasan.or.jp/shingonshu/",
+        "section": "The section headed 密教と真言宗 (Esoteric Buddhism and Shingon)",
+        "supports": "The teaching of the principal Buddha and practitioner responding through body, speech and mind and becoming one.",
+        "accessed": "2026-12-26"
+      },
+      {
+        "title": "Koyasan Tokyo Betsuin: Sokushin jōbutsu (Japanese)",
+        "url": "https://www.musubidaishi.jp/message/detail.php?seq=37",
+        "section": "The paragraph describing the Three Mysteries in 即身成仏",
+        "supports": "Bodily gestures, chanting mantras and mental attention as aspects of the Three Mysteries.",
+        "accessed": "2026-12-26"
+      }
+    ]
   },
   {
     "id": "mandala",
@@ -49,14 +66,19 @@
     ],
     "connection": "The next time you see a temple or Buddhist figure, you might wonder what a particular form represents. Learning can give you a new question about something you have already seen, even before you change a daily habit.",
     "reflection": "Choose one figure that interests you. Look at its expression or an object it holds, then read an explanation of the detail you want to understand.",
-    "source": {
-      "title": "Kongo-in, Shingon-shu Buzan-ha: About Shingon Buddhism (Japanese)",
-      "url": "https://www.kongohin.or.jp/shingonshu.html"
-    },
     "related": {
       "packId": "mandala",
       "cardId": "mandala.what_is_mandala",
       "label": "Where to look first"
-    }
+    },
+    "sources": [
+      {
+        "title": "Kongo-in, Shingon-shu Buzan-ha: About Shingon Buddhism (Japanese)",
+        "url": "https://www.kongohin.or.jp/shingonshu.html",
+        "section": "The mandala discussion under 真言宗について (About Shingon)",
+        "supports": "The relationship between different Buddhas and Dainichi, and the mandala worldview including people and other living beings.",
+        "accessed": "2026-12-26"
+      }
+    ]
   }
 ]

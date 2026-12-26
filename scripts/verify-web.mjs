@@ -79,6 +79,21 @@ async function savedReadingState(page) {
   });
 }
 
+async function visibleSources(page, text, lesson, locale) {
+  await page.getByRole('heading', { name: locale.explore.source, exact: true }).waitFor();
+  await text(locale.explore.sourceNote).waitFor();
+  for (const source of lesson.sources) {
+    const link = page
+      .getByRole('link')
+      .filter({ has: page.getByText(source.title, { exact: true }) });
+    await link.waitFor();
+    await link.getByText(new URL(source.url).hostname, { exact: true }).waitFor();
+    await text(locale.explore.sourceSection.replace('{{section}}', source.section)).waitFor();
+    await text(source.supports).waitFor();
+    await text(locale.explore.sourceAccessed.replace('{{date}}', source.accessed)).waitFor();
+  }
+}
+
 test('入門を読み、任意の日常例や関連カードを開いても行いや記録を保存しない', async (t) => {
   const { page, text, errors } = await open(t);
   const before = await savedReadingState(page);
@@ -89,14 +104,14 @@ test('入門を読み、任意の日常例や関連カードを開いても行�
     await page.getByRole('button', { name: lesson.question, exact: true }).press('Enter');
     await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
     await text(lesson.paragraphs[0]).waitFor();
-    await page.getByRole('link').filter({ hasText: lesson.source.title }).waitFor();
+    await visibleSources(page, text, lesson, ja);
     const example = page.getByRole('button', { name: ja.explore.try, exact: true });
     assert.equal(await example.getAttribute('aria-expanded'), 'false');
     assert.equal(await text(lesson.reflection).count(), 0);
+    await text(ja.explore.adaptation).waitFor();
     await example.press('Enter');
     assert.equal(await example.getAttribute('aria-expanded'), 'true');
     await text(lesson.reflection).waitFor();
-    await text(ja.explore.adaptation).waitFor();
     await example.press('Enter');
     assert.equal(await text(lesson.reflection).count(), 0);
     await page.getByRole('button', { name: lesson.related.label, exact: true }).click();
@@ -130,6 +145,11 @@ test('入門の直接リンクと不明な問いから戻れ、英語と暗い�
   for (const lesson of exploreEn) {
     await page.goto(origin + base + '/explore?topic=' + lesson.id);
     await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await visibleSources(page, text, lesson, en);
+    const example = page.getByRole('button', { name: en.explore.try, exact: true });
+    assert.equal(await example.getAttribute('aria-expanded'), 'false');
+    assert.equal(await text(lesson.reflection).count(), 0);
+    await text(en.explore.adaptation).waitFor();
     await text(lesson.connection).waitFor();
     assert.equal(await page.title(), en.explore.title + ' · ' + en.app.name);
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');

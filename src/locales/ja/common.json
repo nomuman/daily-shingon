@@ -85,8 +85,11 @@
     "teaching": "教えの中では",
     "connection": "自分とのつながりを考える",
     "try": "身近な場面で考えてみる",
-    "adaptation": "この日常例は、教えを考えるためのアプリ独自の提案です。",
-    "source": "この話の出典",
+    "adaptation": "ここからの日常へのつなげ方と問いかけは、アプリ独自の提案です。",
+    "source": "教えの説明の出典",
+    "sourceNote": "宗派・寺院の教義解説を要約しています。",
+    "sourceSection": "参照箇所: {{section}}",
+    "sourceAccessed": "確認日: {{date}}",
     "related": "もう少し知る",
     "allQuestions": "ほかの問いを読む",
     "missing": "この問いは見つかりませんでした。",
@@ -126,7 +129,10 @@
       "SRC_KOYASAN_PAMPHLET": "高野山の案内（英語PDF）",
       "SRC_CHISAN_AJIKAN": "智山派の阿字観（英語）",
       "SRC_KOYASAN_EXPERIENCE_AJIKAN": "高野山で体験できること（英語）",
-      "SRC_NINNAJI_GO_SHIN": "仁和寺「日常五心」"
+      "SRC_NINNAJI_GO_SHIN": "仁和寺「日常五心」",
+      "SRC_KOTOBANK_SANGE": "コトバンク「懺悔」—デジタル大辞泉／仏教語の意味",
+      "SRC_KOTOBANK_HOTSUGAN": "コトバンク「発願」—デジタル大辞泉／仏教語の意味",
+      "SRC_KOTOBANK_EKO": "コトバンク「回向」—デジタル大辞泉／第2義"
     },
     "sourceUnavailable": "リンクを開けませんでした。",
     "saveAgain": "変更を保存"
@@ -148,7 +154,7 @@
     "summary": "要約",
     "body": "解説",
     "tags": "タグ",
-    "microPractice": "日常で試せること",
+    "microPractice": "日常の例（アプリ独自の提案）",
     "questions": "問い",
     "sources": "出典"
   },
@@ -196,7 +202,7 @@
   },
   "night": {
     "title": "夜の記録",
-    "stepsTitle": "一日の振り返り",
+    "stepsTitle": "一日の振り返り（アプリ独自の提案）",
     "legacyNote": "以前の記録は完了状態だけ保存されています。必要なら選び直して保存してください。",
     "fields": {
       "sangePrompt": "やり直すなら？",

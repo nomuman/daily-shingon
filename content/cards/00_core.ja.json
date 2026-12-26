@@ -54,7 +54,11 @@
       },
       "reflection_questions": ["言葉と表情は同じ気持ちを伝えていましたか。"],
       "tags": ["三密", "身口意"],
-      "sources": ["S_MUSUBIDAISHI_SANMITSU"]
+      "sources": [
+        "S_MUSUBIDAISHI_SANMITSU",
+        "S_MUSUBIDAISHI_SOKUSHIN",
+        "S_KOYASAN_SHINGONSHU"
+      ]
     },
     {
       "id": "core.sanmitsu_kaji",
@@ -126,13 +130,13 @@
       "title": "高野山真言宗とは",
       "publisher": "高野山真言宗（公式）",
       "url": "https://www.koyasan.or.jp/shingonshu/",
-      "accessed": "2025-12-27"
+      "accessed": "2026-12-26"
     },
     "S_MUSUBIDAISHI_SANMITSU": {
       "title": "お寺からのメッセージ（「三密加持すれば速疾に顕る」）",
-      "publisher": "高野山真言宗総本山金剛峯寺 高野山（公式）",
+      "publisher": "高野山真言宗 総本山金剛峯寺 高野山東京別院（公式）",
       "url": "https://www.musubidaishi.jp/message/detail.php?seq=64&years=2021",
-      "accessed": "2025-12-27"
+      "accessed": "2026-12-26"
     },
     "S_SEP_KUKAI": {
       "title": "Kūkai",
@@ -142,9 +146,9 @@
     },
     "S_MUSUBIDAISHI_SOKUSHIN": {
       "title": "お寺からのメッセージ（「即身成仏」）",
-      "publisher": "高野山真言宗総本山金剛峯寺 高野山（公式）",
+      "publisher": "高野山真言宗 総本山金剛峯寺 高野山東京別院（公式）",
       "url": "https://www.musubidaishi.jp/message/detail.php?seq=37",
-      "accessed": "2025-12-27"
+      "accessed": "2026-12-26"
     }
   }
 }
