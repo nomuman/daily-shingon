@@ -17,6 +17,7 @@ export type ExploreLesson = {
   paragraphs: string[];
   connection: string;
   reflection: string;
+  observationLink?: { title: string; url: string };
   sources: ExploreSource[];
   related: { packId: string; cardId: string; label: string };
 };

@@ -15,7 +15,7 @@ import { useContentLang } from '../../../content/useContentLang';
 import { isDayKey, parseISODateLocal } from '../../../lib/date';
 import { getLearnLog, isLearnComplete, setLearnLog } from '../../../lib/learnLog';
 import EntrySaveBar from '../../../components/EntrySaveBar';
-import { getProgramDayInfo } from '../../../lib/programDay';
+import { getProgramDayInfo, type ProgramDayInfo } from '../../../lib/programDay';
 import type { TodayActionSelection } from '../../../lib/todayLog';
 import { getTodayActionSelection, setTodayActionSelection } from '../../../lib/todayLog';
 import { recommendedAction, savedAction as readAction } from '../../../lib/actionChoices';
@@ -38,7 +38,7 @@ export default function LearnScreen() {
   const contentLang = useContentLang();
 
   const [loading, setLoading] = useState(true);
-  const [dayInfo, setDayInfo] = useState<{ dayNumber: number; isComplete: boolean } | null>(null);
+  const [dayInfo, setDayInfo] = useState<ProgramDayInfo | null>(null);
   const [prior, setPrior] = useState<TodayActionSelection | null>(null);
   const [card, setCard] = useState<CurriculumDay | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +54,7 @@ export default function LearnScreen() {
       .then(([info, saved, learnLog]) => {
         if (!active) return;
         const dayCard = getDayCard(contentLang, info.dayNumber);
-        setDayInfo({ dayNumber: info.dayNumber, isComplete: info.isComplete });
+        setDayInfo(info);
         setCard(dayCard);
         setPrior(saved);
         setSelected(readAction(dayCard, saved) ?? recommendedAction(dayCard));
@@ -186,6 +186,7 @@ export default function LearnScreen() {
         label={learnDone ? t('learn.saveAgain') : t('learn.completeButton')}
         saving={saving}
         error={writeError}
+        hint={!dayInfo.isStarted ? t('common.firstSaveStarts') : undefined}
         onSave={() =>
           save(async () => {
             await setTodayActionSelection(

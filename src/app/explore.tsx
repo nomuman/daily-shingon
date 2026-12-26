@@ -94,6 +94,7 @@ function LessonReading({
   const { t } = useTranslation('common');
   const styles = useThemedStyles(createStyles);
   const [exampleOpen, setExampleOpen] = useState(false);
+  const [sourceDetailsOpen, setSourceDetailsOpen] = useState(false);
 
   return (
     <View style={styles.reading}>
@@ -123,15 +124,32 @@ function LessonReading({
         {lesson.sources.map((source) => (
           <View key={`${source.url}:${source.section}`} style={styles.source}>
             <SourceLink title={source.title} url={source.url} />
-            <Text style={styles.caption}>
-              {t('explore.sourceSection', { section: source.section })}
-            </Text>
-            <Text style={styles.sourceSummary}>{source.supports}</Text>
-            <Text style={styles.caption}>
-              {t('explore.sourceAccessed', { date: source.accessed })}
-            </Text>
+            {sourceDetailsOpen && (
+              <View style={styles.source}>
+                <Text style={styles.caption}>
+                  {t('explore.sourceSection', { section: source.section })}
+                </Text>
+                <Text style={styles.sourceSummary}>{source.supports}</Text>
+                <Text style={styles.caption}>
+                  {t('explore.sourceAccessed', { date: source.accessed })}
+                </Text>
+              </View>
+            )}
           </View>
         ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('explore.sourceDetails')}
+          accessibilityState={{ expanded: sourceDetailsOpen }}
+          aria-expanded={sourceDetailsOpen}
+          onPress={() => setSourceDetailsOpen((open) => !open)}
+          style={({ pressed }) => [styles.disclosure, pressed && styles.pressed]}
+        >
+          <Text style={styles.disclosureText}>{t('explore.sourceDetails')}</Text>
+          <Text accessible={false} aria-hidden style={styles.disclosureMark}>
+            {sourceDetailsOpen ? '−' : '+'}
+          </Text>
+        </Pressable>
       </View>
 
       <View style={[styles.section, styles.connection]}>
@@ -140,6 +158,9 @@ function LessonReading({
           {t('explore.connection')}
         </Text>
         <Text style={styles.body}>{lesson.connection}</Text>
+        {lesson.observationLink && (
+          <SourceLink title={lesson.observationLink.title} url={lesson.observationLink.url} />
+        )}
       </View>
 
       <View style={styles.example}>

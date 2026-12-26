@@ -8,6 +8,8 @@ const pages = [
   'privacy/en/index.html',
   'contact/index.html',
   'contact/en/index.html',
+  'assets/LINESeedJP-Bold.woff2',
+  'assets/LINESeedJP-Regular.woff2',
   'assets/favicon.png',
   'assets/kii-dawn.jpg',
   'assets/ogp.png',
@@ -21,4 +23,5 @@ for (const file of pages) {
   mkdirSync(dirname(destination), { recursive: true });
   copyFileSync(join('docs', file), destination);
 }
+copyFileSync('LINE-Seed-JP-OFL.txt', 'page-dist/assets/LINE-Seed-JP-OFL.txt');
 writeFileSync('page-dist/.nojekyll', '');

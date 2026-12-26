@@ -99,6 +99,7 @@ function ReflectionStep<T extends SanmitsuChoice | EkoChoice>({
 export default function NightScreen() {
   const { account, saving, writeError, save, remove } = useEntryWriter();
   const [hasEntry, setHasEntry] = useState(false);
+  const [programStarted, setProgramStarted] = useState(false);
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -141,6 +142,7 @@ export default function NightScreen() {
       .then(([info, saved, selection]) => {
         if (!active) return;
         setHasEntry(!!saved);
+        setProgramStarted(info.isStarted);
         setExpanded(!!(saved?.sange || saved?.hotsugan || saved?.ekou || isNightComplete(saved)));
         const card = getDayCard(contentLang, info.dayNumber);
         setDayTitle(savedAction(card, selection)?.text ?? '');
@@ -358,7 +360,9 @@ export default function NightScreen() {
           saving={saving}
           error={writeError}
           disabled={empty}
-          hint={empty ? t('night.emptyHint') : undefined}
+          hint={
+            empty ? t('night.emptyHint') : !programStarted ? t('common.firstSaveStarts') : undefined
+          }
           onSave={() =>
             save(async () => {
               const targetDate = getTargetDate();

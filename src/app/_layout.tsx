@@ -1,7 +1,8 @@
 import { configureNotificationHandler } from '../lib/notifications';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import WebPageTitle from '../components/WebPageTitle';
 import { useAppFonts } from '../ui/useAppFonts';
@@ -14,17 +15,27 @@ import { ThemeProvider, useTheme, useThemedStyles } from '../ui/theme';
 configureNotificationHandler();
 
 export default function RootLayout() {
-  const fonts = useAppFonts();
+  const [attempt, setAttempt] = useState(0);
   return (
     <SafeAreaProvider>
-      <ThemeProvider fonts={fonts ?? undefined}>
-        <RootLayoutContent fontsLoaded={Boolean(fonts)} />
-      </ThemeProvider>
+      <FontGate key={attempt} retry={() => setAttempt((value) => value + 1)} />
     </SafeAreaProvider>
   );
 }
 
-function RootLayoutContent({ fontsLoaded }: { fontsLoaded: boolean }) {
+function FontGate({ retry }: { retry: () => void }) {
+  const fonts = useAppFonts();
+  return (
+    <ThemeProvider fonts={fonts && fonts !== 'retry' ? fonts : undefined}>
+      <RootLayoutContent
+        fontsLoaded={fonts !== null && fonts !== 'retry'}
+        retry={fonts === 'retry' ? retry : undefined}
+      />
+    </ThemeProvider>
+  );
+}
+
+function RootLayoutContent({ fontsLoaded, retry }: { fontsLoaded: boolean; retry?: () => void }) {
   const [ready, setReady] = useState(false);
   const [account, setAccount] = useState<Account | null>(() => (supabase ? null : activeAccount()));
 
@@ -61,6 +72,30 @@ function RootLayoutContent({ fontsLoaded }: { fontsLoaded: boolean }) {
       mounted = false;
     };
   }, []);
+
+  if (retry) {
+    return (
+      <View style={styles.loadingOverlay}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="フォントの読み込みを再試行 / Retry loading fonts"
+          onPress={retry}
+          hitSlop={12}
+        >
+          <Svg width={48} height={48} viewBox="0 0 24 24">
+            <Path
+              d="M20 11a8 8 0 1 0-2 6 M20 5v6h-6"
+              stroke={theme.colors.accent}
+              fill="none"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        </Pressable>
+      </View>
+    );
+  }
 
   if (!account || !ready || !fontsLoaded) {
     return (

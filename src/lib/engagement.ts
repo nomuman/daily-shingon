@@ -1,5 +1,6 @@
-import { activeAccount, progressKey } from '../storage/account';
+import { activeAccount, progressKey, requireActive } from '../storage/account';
 import { diffDays, parseISODateLocal, toISODateLocal } from './date';
+import { ensureProgramStarted } from './programDay';
 import { getString, setString } from './storage';
 
 export const KEY_LAST_ACTIVE_DATE = 'curriculum30:lastActiveDateISO';
@@ -11,6 +12,8 @@ export type ReturnStatus = {
 };
 
 export async function markActive(date = new Date(), account = activeAccount()): Promise<void> {
+  await ensureProgramStarted(date, account);
+  requireActive(account);
   await setString(progressKey(KEY_LAST_ACTIVE_DATE, account), toISODateLocal(date));
 }
 

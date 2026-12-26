@@ -11,6 +11,10 @@ import { useContentLang } from '../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../ui/responsive';
 import { useThemedStyles, type Theme } from '../../../../ui/theme';
 
+export function generateStaticParams(): { termId: string }[] {
+  return getGlossary().entries.map(({ id }) => ({ termId: id }));
+}
+
 export default function GlossaryDetailScreen() {
   const { t } = useTranslation('common');
   const styles = useThemedStyles(createStyles);

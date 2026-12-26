@@ -32,7 +32,8 @@
     "night": "Night",
     "daytime": "Daytime",
     "confirmDelete": "Delete entry",
-    "saved": "Saved"
+    "saved": "Saved",
+    "firstSaveStarts": "Your first saved record starts the 30-day course on the date shown above."
   },
   "errors": {
     "defaultTitle": "Failed to load",
@@ -77,7 +78,8 @@
     "daySummary": "Morning {{morning}}, lesson {{lesson}}, evening {{night}}",
     "unsaved": "No entry",
     "todayAction": "Your choice",
-    "savedNote": "Note saved"
+    "savedNote": "Note saved",
+    "curriculumPreview": "30-day course · not started"
   },
   "explore": {
     "title": "Start with a question",
@@ -93,7 +95,8 @@
     "related": "Read a little further",
     "allQuestions": "Explore another question",
     "missing": "This question could not be found.",
-    "home": "Home"
+    "home": "Home",
+    "sourceDetails": "Source details"
   },
   "onboarding": {
     "kicker": "How to use",

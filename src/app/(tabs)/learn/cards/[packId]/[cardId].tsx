@@ -6,10 +6,16 @@ import BackButton from '../../../../../components/BackButton';
 import SourceLink from '../../../../../components/SourceLink';
 import Screen from '../../../../../components/Screen';
 import SurfaceCard from '../../../../../components/SurfaceCard';
-import { getCardById } from '../../../../../content/cards';
+import { getCardById, getCardPacks, getPackById } from '../../../../../content/cards';
 import { useContentLang } from '../../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../../ui/responsive';
 import { useThemedStyles, type Theme } from '../../../../../ui/theme';
+
+export function generateStaticParams(): { packId: string; cardId: string }[] {
+  return getCardPacks().flatMap(({ packId }) =>
+    (getPackById(packId)?.cards ?? []).map(({ id }) => ({ packId, cardId: id })),
+  );
+}
 
 export default function CardDetailScreen() {
   const { t } = useTranslation('common');
@@ -54,7 +60,9 @@ export default function CardDetailScreen() {
       >
         <BackButton />
         <View style={styles.header}>
-          <Text style={styles.title}>{card.title}</Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            {card.title}
+          </Text>
           <Text style={styles.meta}>
             {pack.meta.title} ・{' '}
             {t(card.type === 'learn' ? 'learnCards.typeLearn' : 'learnCards.typePractice')} ・{' '}

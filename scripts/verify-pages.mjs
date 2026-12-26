@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 test('Pages only contains the two languages, support, privacy and public assets', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'daily-pages-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  cpSync('LINE-Seed-JP-OFL.txt', join(cwd, 'LINE-Seed-JP-OFL.txt'));
   cpSync('docs', join(cwd, 'docs'), { recursive: true });
   writeFileSync(join(cwd, 'docs/assets/draft.txt'), 'Private draft');
   const run = () =>
@@ -27,6 +28,9 @@ test('Pages only contains the two languages, support, privacy and public assets'
     .sort();
   assert.deepEqual(files, [
     '.nojekyll',
+    'assets/LINE-Seed-JP-OFL.txt',
+    'assets/LINESeedJP-Bold.woff2',
+    'assets/LINESeedJP-Regular.woff2',
     'assets/favicon.png',
     'assets/kii-dawn.jpg',
     'assets/ogp.png',

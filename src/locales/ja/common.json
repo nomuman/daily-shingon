@@ -32,7 +32,8 @@
     "night": "夜",
     "daytime": "昼",
     "confirmDelete": "削除する",
-    "saved": "保存済み"
+    "saved": "保存済み",
+    "firstSaveStarts": "初めて記録を保存すると、表示中の日付を1日目として30日間の学びが始まります。"
   },
   "errors": {
     "defaultTitle": "読み込みに失敗しました",
@@ -77,7 +78,8 @@
     "daySummary": "朝 {{morning}}、学び {{lesson}}、夜 {{night}}",
     "unsaved": "記録なし",
     "todayAction": "選んだ行い",
-    "savedNote": "メモあり"
+    "savedNote": "メモあり",
+    "curriculumPreview": "30日間の学び（まだ開始していません）"
   },
   "explore": {
     "title": "気になる問いから",
@@ -93,7 +95,8 @@
     "related": "もう少し知る",
     "allQuestions": "ほかの問いを読む",
     "missing": "この問いは見つかりませんでした。",
-    "home": "ホームへ"
+    "home": "ホームへ",
+    "sourceDetails": "参照の詳細"
   },
   "onboarding": {
     "kicker": "使い方",
@@ -220,7 +223,7 @@
     },
     "steps": {
       "sange": {
-        "title": "懺悔（ざんげ）"
+        "title": "懺悔（さんげ）"
       },
       "hotsugan": {
         "title": "発願（ほつがん）"

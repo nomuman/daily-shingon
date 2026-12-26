@@ -31,7 +31,7 @@ import { type Theme, useTheme, useThemedStyles } from '../../ui/theme';
 async function readToday() {
   const now = new Date();
   const [info, selection, history, activity] = await Promise.all([
-    getProgramDayInfo(now, { startIfMissing: false }),
+    getProgramDayInfo(now),
     getTodayActionSelection(now),
     getLastNDaysStatus(7, now),
     getReturnStatus(now),
@@ -235,7 +235,9 @@ export default function HomeScreen() {
             {data && card ? (
               <>
                 <Text style={styles.dayCount}>
-                  {t('home.dayCount', { day: data.info.dayNumber })}
+                  {data.info.isStarted
+                    ? t('home.dayCount', { day: data.info.dayNumber })
+                    : t('home.curriculumPreview')}
                 </Text>
                 <Text accessibilityRole="header" style={styles.section}>
                   {card.title}

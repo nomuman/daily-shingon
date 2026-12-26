@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import {
-  type ViewStyle,
-  type ImageStyle,
-  type TextStyle,
-  Platform,
-  useColorScheme,
-} from 'react-native';
+import { type ViewStyle, type ImageStyle, type TextStyle, useColorScheme } from 'react-native';
 
 import {
   getThemePreference,
@@ -19,19 +13,34 @@ export type AppFonts = Record<
   Pick<TextStyle, 'fontFamily' | 'fontWeight'>
 >;
 
-const serif =
-  Platform.OS === 'web'
-    ? '"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif'
-    : undefined;
-const sans =
-  Platform.OS === 'web' ? 'system-ui,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif' : undefined;
-export const systemFont: AppFonts = {
-  display: { fontFamily: serif, fontWeight: '400' },
-  displayBold: { fontFamily: serif, fontWeight: '700' },
-  body: { fontFamily: sans, fontWeight: '400' },
-  bodyMedium: { fontFamily: sans, fontWeight: '500' },
-  bodyBold: { fontFamily: sans, fontWeight: '700' },
-};
+export const regularFace = 'LINESeedJP-Regular';
+export const boldFace = 'LINESeedJP-Bold';
+
+function lineSeedFonts(regular = regularFace, bold = boldFace): AppFonts {
+  return {
+    display: { fontFamily: regular },
+    displayBold: { fontFamily: bold },
+    body: { fontFamily: regular },
+    bodyMedium: { fontFamily: regular },
+    bodyBold: { fontFamily: bold },
+  };
+}
+
+const appFonts = lineSeedFonts();
+const regularOnly = lineSeedFonts(regularFace, regularFace);
+const boldOnly = lineSeedFonts(boldFace, boldFace);
+
+type LoadedFace = [boolean, Error | null];
+
+export function resolveAppFonts(
+  [regular, regularError]: LoadedFace,
+  [bold, boldError]: LoadedFace,
+): AppFonts | 'retry' | null {
+  if (regular) return bold ? appFonts : regularOnly;
+  if (bold) return boldOnly;
+  if (regularError && boldError) return 'retry';
+  return null;
+}
 
 const radius = { sm: 8, md: 12, lg: 16, xl: 20 };
 const spacing = { xs: 6, sm: 10, md: 16, lg: 20, xl: 28 };
@@ -62,7 +71,7 @@ export const themeLight = {
   },
   radius,
   spacing,
-  font: systemFont,
+  font: appFonts,
 };
 
 export const themeDark = {
@@ -91,7 +100,7 @@ export const themeDark = {
   },
   radius,
   spacing,
-  font: systemFont,
+  font: appFonts,
 };
 
 const buildCardShadow = (shadowColor: string) => ({
@@ -132,7 +141,7 @@ const resolveScheme = (
 
 export function ThemeProvider({
   children,
-  fonts = systemFont,
+  fonts = appFonts,
 }: {
   children: ReactNode;
   fonts?: AppFonts;
