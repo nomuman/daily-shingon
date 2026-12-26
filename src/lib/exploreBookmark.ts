@@ -16,13 +16,20 @@ export async function waitForBookmarkWrite(account: Account) {
   await pendingWrites.get(progressKey(KEY_EXPLORE_BOOKMARK, account))?.catch(() => undefined);
 }
 
+// The account object survives navigation but changes even when signing back into the same account.
+type FailedWrite = { kind: 'write'; previous: string | null; attempted: string | null };
+const failedWrites = new WeakMap<Account, FailedWrite>();
+
+export function clearBookmarkError(account: Account) {
+  failedWrites.delete(account);
+}
+
 type Snapshot = {
   account: Account;
   revision: number;
   id: string | null;
   saving: boolean;
-  error: 'read' | 'write' | null;
-  attempted?: string | null;
+  error: { kind: 'read' } | FailedWrite | null;
 };
 
 export function useExploreBookmark() {
@@ -31,23 +38,40 @@ export function useExploreBookmark() {
   const revision = useRef(0);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const state = snapshot?.account === account ? snapshot : null;
+  const failure = state?.error?.kind === 'write' ? state.error : undefined;
+  const current = useCallback(
+    (ticket: number) => ticket === revision.current && account === activeAccount(),
+    [account],
+  );
 
   const refresh = useCallback(async () => {
     const ticket = ++revision.current;
-    const current = () => ticket === revision.current && account === activeAccount();
     setSnapshot(null);
     await waitForBookmarkWrite(account);
-    if (!current()) return;
+    if (!current(ticket)) return;
     try {
       const raw = await getString(key);
+      if (!current(ticket)) return;
       const id = raw && lessonIds.has(raw) ? raw : null;
-      if (current()) setSnapshot({ account, revision: ticket, id, saving: false, error: null });
+      // A stale removal must never apply to a different bookmark.
+      let error = failedWrites.get(account) ?? null;
+      if (error && error.previous !== id) {
+        clearBookmarkError(account);
+        error = null;
+      }
+      setSnapshot({ account, revision: ticket, id, saving: false, error });
     } catch {
-      if (current()) {
-        setSnapshot({ account, revision: ticket, id: null, saving: false, error: 'read' });
+      if (current(ticket)) {
+        setSnapshot({
+          account,
+          revision: ticket,
+          id: null,
+          saving: false,
+          error: { kind: 'read' },
+        });
       }
     }
-  }, [account, key]);
+  }, [account, current, key]);
 
   useFocusEffect(
     useCallback(() => {
@@ -65,9 +89,10 @@ export function useExploreBookmark() {
   const save = async (id: string | null) => {
     if (
       !state ||
-      state.revision !== revision.current ||
-      account !== activeAccount() ||
-      state.error === 'read' ||
+      !current(state.revision) ||
+      state.error?.kind === 'read' ||
+      failure !== failedWrites.get(account) ||
+      (failure && id !== failure.attempted) ||
       pendingWrites.has(key) ||
       (id !== null && !lessonIds.has(id))
     ) {
@@ -75,18 +100,20 @@ export function useExploreBookmark() {
     }
 
     const ticket = ++revision.current;
-    const current = () => ticket === revision.current && account === activeAccount();
     setSnapshot({ ...state, saving: true, error: null });
     const write = id === null ? removeItem(key) : setString(key, id);
     pendingWrites.set(key, write);
     try {
       await write;
-      if (!current()) return false;
+      clearBookmarkError(account);
+      if (!current(ticket)) return false;
       setSnapshot({ account, revision: ticket, id, saving: false, error: null });
       return true;
     } catch {
-      if (current()) {
-        setSnapshot({ ...state, revision: ticket, saving: false, error: 'write', attempted: id });
+      const error: FailedWrite = { kind: 'write', previous: state.id, attempted: id };
+      failedWrites.set(account, error);
+      if (current(ticket)) {
+        setSnapshot({ ...state, revision: ticket, saving: false, error });
       }
       return false;
     } finally {
@@ -95,16 +122,26 @@ export function useExploreBookmark() {
   };
 
   const retry = () => {
-    if (state?.revision !== revision.current || account !== activeAccount()) return;
-    if (state.error === 'write' && state.attempted !== undefined) void save(state.attempted);
-    if (state.error === 'read') void refresh();
+    if (!state || !current(state.revision)) return;
+    if (failure) void save(failure.attempted);
+    if (state.error?.kind === 'read') void refresh();
+  };
+
+  const dismissError = () => {
+    if (!state || !current(state.revision) || !failure || failure !== failedWrites.get(account)) {
+      return;
+    }
+    clearBookmarkError(account);
+    setSnapshot({ ...state, revision: ++revision.current, error: null });
   };
 
   return {
     id: state?.id ?? null,
     loading: !state,
     saving: state?.saving ?? false,
-    error: state?.error ?? null,
+    error: state?.error?.kind ?? null,
+    attempted: failure?.attempted,
+    dismissError,
     retry,
     save,
   };

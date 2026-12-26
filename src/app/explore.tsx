@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import AppButton from '../components/AppButton';
 import { AppIcon } from '../components/AppIcon';
+import BookmarkError from '../components/BookmarkError';
 import Screen from '../components/Screen';
 import SourceLink from '../components/SourceLink';
 import { getExploreLessons, type ExploreLesson } from '../content/explore';
@@ -25,12 +26,14 @@ export default function ExploreScreen() {
   const lesson = typeof topic === 'string' ? lessons.find((item) => item.id === topic) : undefined;
   const hasTopic = topic !== undefined;
   const pageKey = `${lang}:${hasTopic ? (lesson?.id ?? 'missing') : 'questions'}`;
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const goHome = () => router.dismissTo('/(tabs)');
   const showQuestions = () => router.dismissTo('/explore');
 
   return (
     <Screen style={styles.paper}>
       <ScrollView
+        ref={page}
         key={pageKey}
         style={styles.screen}
         contentContainerStyle={[contentStyle, styles.page, width < 360 && styles.narrow]}
@@ -89,7 +92,12 @@ export default function ExploreScreen() {
             </View>
           </>
         ) : lesson ? (
-          <LessonReading lesson={lesson} lessons={lessons} onHome={goHome} />
+          <LessonReading
+            lesson={lesson}
+            lessons={lessons}
+            onHome={goHome}
+            onReread={() => page.current?.scrollTo({ y: 0 })}
+          />
         ) : (
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>
@@ -107,10 +115,12 @@ function LessonReading({
   lesson,
   lessons,
   onHome,
+  onReread,
 }: {
   lesson: ExploreLesson;
   lessons: ExploreLesson[];
   onHome: () => void;
+  onReread: () => void;
 }) {
   const router = useRouter();
   const { t } = useTranslation('common');
@@ -140,7 +150,9 @@ function LessonReading({
         )}
       </View>
 
-      {next && <NextQuestion next={next} lessons={lessons} />}
+      {next && (
+        <NextQuestion suggestion={next} lessons={lessons} reading={lesson} onReread={onReread} />
+      )}
       <AppButton label={t('explore.allQuestions')} variant="link" onPress={onHome} />
 
       <View style={styles.related}>
@@ -215,12 +227,25 @@ function LessonSources({ sources }: { sources: ExploreLesson['sources'] }) {
   );
 }
 
-function NextQuestion({ next, lessons }: { next: ExploreLesson; lessons: ExploreLesson[] }) {
+function NextQuestion({
+  suggestion,
+  lessons,
+  reading,
+  onReread,
+}: {
+  suggestion: ExploreLesson;
+  lessons: ExploreLesson[];
+  reading: ExploreLesson;
+  onReread: () => void;
+}) {
+  const [next, setNext] = useState(suggestion);
+  const [choosing, setChoosing] = useState(false);
   const router = useRouter();
   const { t } = useTranslation('common');
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { id, loading, saving, error, retry, save } = useExploreBookmark();
+  const bookmark = useExploreBookmark();
+  const { id, loading, saving, error, save } = bookmark;
   const current = lessons.find((item) => item.id === id);
   const marked = id === next.id;
   const label = marked
@@ -236,49 +261,86 @@ function NextQuestion({ next, lessons }: { next: ExploreLesson; lessons: Explore
 
   return (
     <View style={styles.next}>
-      <Text style={styles.caption}>{t('explore.next')}</Text>
-      <Text accessibilityRole="header" style={styles.nextTitle}>
-        {next.shortQuestion}
-      </Text>
-      <View style={styles.actions}>
-        <AppButton
-          label={t('explore.readNow')}
-          style={styles.readButton}
-          rightIcon={<AppIcon name="arrow-forward" size={22} color={theme.colors.surface} />}
-          onPress={() => router.replace({ pathname: '/explore', params: { topic: next.id } })}
-        />
-        {error ? (
-          <AppButton
-            label={t('common.retry')}
-            variant="link"
-            onPress={retry}
-            style={styles.rowButton}
-          />
-        ) : (
-          <AppButton
-            label={label}
-            variant="link"
-            style={styles.rowButton}
-            loading={loading || saving}
-            leftIcon={
-              <AppIcon
-                name={marked ? 'bookmark' : 'bookmark-outline'}
-                size={20}
-                color={marked ? theme.colors.bookmark : theme.colors.accentDark}
-              />
-            }
-            onPress={() => void save(marked ? null : next.id)}
-          />
-        )}
+      <View style={styles.navigation}>
+        <Text style={styles.caption}>{t('explore.next')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: choosing, disabled: saving }}
+          disabled={saving}
+          onPress={() => setChoosing(!choosing)}
+          style={({ pressed }) => [styles.disclosure, pressed && styles.pressed]}
+        >
+          <Text style={styles.choiceLabel}>
+            {choosing ? t('explore.closeChoices') : t('explore.chooseNext')}
+          </Text>
+          <View style={[styles.triangle, choosing && styles.expanded]} />
+        </Pressable>
       </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={[styles.caption, styles.error]}>
-          {error === 'read' ? t('explore.bookmarkReadError') : t('explore.bookmarkWriteError')}
-        </Text>
+      {choosing ? (
+        <View>
+          {lessons.map((item) => (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: item.id === next.id }}
+              onPress={() => {
+                setNext(item);
+                setChoosing(false);
+              }}
+              style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
+            >
+              <Text style={[styles.choiceTitle, item.id === next.id && styles.chosen]}>
+                {item.shortQuestion}
+              </Text>
+              {item.id === reading.id && <Text style={styles.caption}>{t('explore.here')}</Text>}
+            </Pressable>
+          ))}
+        </View>
       ) : (
-        <Text accessibilityLiveRegion="polite" style={styles.caption}>
-          {loading ? t('common.loading') : note}
-        </Text>
+        <>
+          <Text
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
+            style={styles.nextTitle}
+          >
+            {next.shortQuestion}
+          </Text>
+          <View style={styles.actions}>
+            <AppButton
+              label={next.id === reading.id ? t('explore.reread') : t('explore.readNow')}
+              style={styles.readButton}
+              rightIcon={<AppIcon name="arrow-forward" size={22} color={theme.colors.surface} />}
+              onPress={
+                next.id === reading.id
+                  ? onReread
+                  : () => router.replace({ pathname: '/explore', params: { topic: next.id } })
+              }
+            />
+            {!error && (
+              <AppButton
+                label={label}
+                variant="link"
+                style={styles.rowButton}
+                loading={loading || saving}
+                leftIcon={
+                  <AppIcon
+                    name={marked ? 'bookmark' : 'bookmark-outline'}
+                    size={20}
+                    color={marked ? theme.colors.bookmark : theme.colors.accentDark}
+                  />
+                }
+                onPress={() => void save(marked ? null : next.id)}
+              />
+            )}
+          </View>
+          {error ? (
+            <BookmarkError bookmark={bookmark} lessons={lessons} />
+          ) : (
+            <Text accessibilityLiveRegion="polite" style={styles.caption}>
+              {loading ? t('common.loading') : note}
+            </Text>
+          )}
+        </>
       )}
     </View>
   );
@@ -412,7 +474,7 @@ const createStyles = (theme: Theme) =>
       lineHeight: 22,
       color: theme.colors.inkMuted,
     },
-    next: { gap: theme.spacing.xs, paddingTop: theme.spacing.xs },
+    next: { gap: theme.spacing.xs },
     nextTitle: {
       ...theme.font.displayBold,
       fontSize: 19,
@@ -430,7 +492,29 @@ const createStyles = (theme: Theme) =>
     },
     rowButton: { maxWidth: '100%' },
     readButton: { maxWidth: '100%', minHeight: 50, paddingHorizontal: 18, borderRadius: 40 },
-    error: { color: theme.colors.danger },
+    choiceLabel: {
+      ...theme.font.bodyBold,
+      fontSize: 13,
+      lineHeight: 22,
+      flexShrink: 1,
+      color: theme.colors.accentDark,
+    },
+    choice: {
+      minHeight: 52,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colors.border,
+    },
+    choiceTitle: {
+      flex: 1,
+      ...theme.font.bodyMedium,
+      fontSize: 16,
+      lineHeight: 26,
+      color: theme.colors.ink,
+    },
+    chosen: { ...theme.font.bodyBold, color: theme.colors.accentDark },
     related: {
       borderTopWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.border,

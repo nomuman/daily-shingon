@@ -109,6 +109,7 @@
 - `src/lib/useEntryWriter.ts`: 記録の二重送信とアカウント切り替え時の誤更新を防ぐ
 - `src/lib/useBackOrHome.ts`: 前の画面に戻る。直接開いたときはホームへ移動
 - `src/lib/programDay.ts`: 学習日程ロジック
+- `src/components/BookmarkError.tsx`: しおりの読込・更新失敗と操作の再試行
 - `src/lib/exploreBookmark.ts`: 利用者ごとに端末だけに残す入門のしおり。開始日や実践記録は変更しない
 - `src/lib/reset.ts`: リセット処理
 - `src/lib/settings.ts`: 設定ロジック

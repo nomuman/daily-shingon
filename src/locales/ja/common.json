@@ -79,7 +79,7 @@
     "todayAction": "選んだ行い",
     "savedNote": "メモあり",
     "curriculumPreview": "30日間の学び（まだ開始していません）",
-    "bookmarkTitle": "しおりの問い",
+    "bookmarkTitle": "しおり",
     "bookmarked": "しおり付き",
     "bookmarkRemoved": "しおりを外しました。"
   },
@@ -101,11 +101,17 @@
     "addBookmark": "しおりを挟む",
     "moveBookmark": "しおりを移す",
     "removeBookmark": "しおりを外す",
-    "bookmarkNote": "次の問いをこの端末のホームに残せます。",
-    "bookmarkSaved": "この問いをホームに残しました。",
+    "bookmarkNote": "しおりは一つ。この端末のホームに残せます。",
+    "bookmarkSaved": "この問いにしおりを挟んでいます。",
     "bookmarkReadError": "しおりを読み込めませんでした。",
-    "bookmarkWriteError": "しおりを更新できませんでした。",
-    "bookmarkMoveNote": "「{{question}}」のしおりをこの問いに移せます。"
+    "bookmarkWriteError": "「{{question}}」にしおりを挟めませんでした。",
+    "bookmarkMoveNote": "「{{question}}」のしおりをこの問いに移せます。",
+    "chooseNext": "問いを選び直す",
+    "closeChoices": "選択肢を閉じる",
+    "reread": "もう一度読む",
+    "here": "この話",
+    "bookmarkRemoveError": "しおりを外せませんでした。",
+    "dismissError": "再試行せず閉じる"
   },
   "onboarding": {
     "kicker": "使い方",

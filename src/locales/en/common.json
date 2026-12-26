@@ -79,7 +79,7 @@
     "todayAction": "Your choice",
     "savedNote": "Note saved",
     "curriculumPreview": "30-day course · not started",
-    "bookmarkTitle": "Bookmarked question",
+    "bookmarkTitle": "Bookmark",
     "bookmarked": "Bookmarked",
     "bookmarkRemoved": "Bookmark removed."
   },
@@ -101,11 +101,17 @@
     "addBookmark": "Bookmark",
     "moveBookmark": "Move bookmark",
     "removeBookmark": "Remove bookmark",
-    "bookmarkNote": "Keep this question on Home on this device with a bookmark.",
+    "bookmarkNote": "Keep one question on Home on this device.",
     "bookmarkSaved": "This question is bookmarked on Home.",
     "bookmarkReadError": "Couldn’t load your bookmark.",
-    "bookmarkWriteError": "Couldn’t update your bookmark.",
-    "bookmarkMoveNote": "Move your bookmark here from “{{question}}”."
+    "bookmarkWriteError": "Couldn’t bookmark “{{question}}”.",
+    "bookmarkMoveNote": "Move your bookmark here from “{{question}}”.",
+    "chooseNext": "Choose another",
+    "closeChoices": "Close choices",
+    "reread": "Read again",
+    "here": "This page",
+    "bookmarkRemoveError": "Couldn’t remove the bookmark.",
+    "dismissError": "Dismiss without retrying"
   },
   "onboarding": {
     "kicker": "How to use",

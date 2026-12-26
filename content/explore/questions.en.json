@@ -10,8 +10,8 @@
       "Shingon-shu Buzan-ha describes sokushin jōbutsu, becoming a Buddha in this very body, as awakening the Buddha-heart already within us, here and now.",
       "The teaching reaches into everyday life through the way we think, speak and act."
     ],
-    "connection": "“Thank you,” eyes on your phone.\n“Thank you,” looking up.",
-    "reflection": "Same words. What changed?",
+    "connection": "“Thank you,” watching the sunrise.\n“Thank you,” turning to the person beside you.",
+    "reflection": "Same words. Do they come across the same way?",
     "related": {
       "packId": "core",
       "cardId": "core.sokushin_jobutsu",
@@ -30,7 +30,7 @@
   {
     "id": "voice",
     "shortQuestion": "Why use the voice and body?",
-    "bookmarkHint": "“Thank you.” What if\nyou look up?",
+    "bookmarkHint": "“Thank you.” What if\nyou turn to them?",
     "nextId": "mandala",
     "question": "Why use the voice and the body?",
     "lead": "Explore the relationship between understanding an idea and doing something with your body.",
@@ -38,8 +38,8 @@
       "In Shingon practice, the hands form a gesture, the voice chants a mantra, and the mind turns towards the Buddha.",
       "Koyasan Shingon Buddhism describes sanmitsu kaji as the practitioner’s body, speech and mind responding to those of the Buddha and becoming one."
     ],
-    "connection": "Think a word of thanks. Say it aloud. Turn towards the person as you say it.",
-    "reflection": "What feels different? When you look at a Buddha, what do you notice about the hands?",
+    "connection": "Imagine saying “thank you” on the phone. Once with a bow and once without.",
+    "reflection": "They can’t see you. Do you sound the same?",
     "related": {
       "packId": "core",
       "cardId": "core.sanmitsu",
@@ -74,7 +74,7 @@
       "The mandala also depicts people and animals, showing a world in which all are connected."
     ],
     "connection": "Choose one Buddha that catches your eye. Let your gaze move to the figure beside it.",
-    "reflection": "What do you see? If you were in the picture, where would you be?",
+    "reflection": "If you were in the picture, where would you be?",
     "related": {
       "packId": "mandala",
       "cardId": "mandala.what_is_mandala",

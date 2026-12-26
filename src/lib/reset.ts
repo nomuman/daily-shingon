@@ -2,7 +2,7 @@ import { activeAccount, progressKey, requireActive, type Account } from '../stor
 import { entryStore, entryStoreFor } from '../storage/entryStore';
 import { serializeSync } from '../sync/syncNow';
 import { KEY_LAST_ACTIVE_DATE } from './engagement';
-import { KEY_EXPLORE_BOOKMARK, waitForBookmarkWrite } from './exploreBookmark';
+import { clearBookmarkError, KEY_EXPLORE_BOOKMARK, waitForBookmarkWrite } from './exploreBookmark';
 import { KEY_START_DATE } from './programDay';
 import { getAllKeys, multiRemove } from './storage';
 import { supabase } from './supabase';
@@ -26,6 +26,7 @@ export async function clearLocalProgress(account: Account) {
   const store = account.userId ? entryStoreFor(account.userId) : entryStore;
   await store.clearAll();
   await multiRemove(target);
+  clearBookmarkError(account);
 }
 
 export function resetAllProgress(account = activeAccount()) {

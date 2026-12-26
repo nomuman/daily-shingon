@@ -15,6 +15,7 @@ import {
 
 import AppButton from '../../components/AppButton';
 import { AppIcon } from '../../components/AppIcon';
+import BookmarkError from '../../components/BookmarkError';
 import Dawn from '../../components/Dawn';
 import SyncNotice from '../../components/SyncNotice';
 import Screen from '../../components/Screen';
@@ -47,7 +48,7 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { width, height } = useWindowDimensions();
-  const diameter = Math.round(Math.min(210, width * 0.53, height * 0.25));
+  const diameter = Math.round(Math.min(210, width * 0.53, height * (height < 740 ? 0.19 : 0.25)));
   const lang = useContentLang();
   const lessons = getExploreLessons(lang);
   const bookmark = useExploreBookmark();
@@ -190,7 +191,7 @@ export default function HomeScreen() {
         </View>
 
         <SyncNotice openSettings={() => router.push('/settings')} />
-        <View style={styles.aboveDawn} />
+        <View style={[styles.aboveDawn, height < 740 && styles.smallGap]} />
         <Dawn diameter={diameter} />
         <View style={styles.hero}>
           {marked ? (
@@ -206,7 +207,10 @@ export default function HomeScreen() {
             >
               <View style={styles.marker}>
                 <AppIcon name="bookmark" size={17} color={theme.colors.bookmark} />
-                <Text style={styles.markerLabel}>{t('home.bookmarkTitle')}</Text>
+                <Text style={styles.markerLabel}>
+                  {t('home.bookmarkTitle')} · {marked.shortQuestion}
+                </Text>
+                <AppIcon name="arrow-forward" size={16} color={theme.colors.bookmark} />
               </View>
               <Text style={styles.heading}>{marked.bookmarkHint}</Text>
             </Pressable>
@@ -249,7 +253,7 @@ export default function HomeScreen() {
           })}
         </View>
         {action && today && next ? (
-          <View style={styles.practice}>
+          <View style={[styles.practice, height < 740 && styles.smallPractice]}>
             <View style={styles.actionCopy}>
               <Text style={styles.practiceLabel}>
                 {t(selected ? 'home.todayAction' : 'home.practiceEntry')}
@@ -270,16 +274,7 @@ export default function HomeScreen() {
         )}
         {!!summary && <Text style={styles.summary}>{summary}</Text>}
         {bookmark.error ? (
-          <View style={styles.loading}>
-            <Text accessibilityRole="alert" style={styles.summary}>
-              {t(
-                bookmark.error === 'read'
-                  ? 'explore.bookmarkReadError'
-                  : 'explore.bookmarkWriteError',
-              )}
-            </Text>
-            <AppButton label={t('common.retry')} variant="link" onPress={bookmark.retry} />
-          </View>
+          <BookmarkError bookmark={bookmark} lessons={lessons} />
         ) : marked ? (
           <AppButton
             label={t('explore.removeBookmark')}
@@ -479,6 +474,8 @@ const createStyles = (theme: Theme) =>
       borderColor: theme.colors.ink,
     },
     aboveDawn: { height: 28 },
+    smallGap: { height: 6 },
+    smallPractice: { marginTop: 12 },
     hero: { minHeight: 158, justifyContent: 'center', paddingVertical: 12 },
     savedTitle: { alignItems: 'center', gap: 6 },
     marker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },

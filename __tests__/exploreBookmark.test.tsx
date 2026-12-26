@@ -4,7 +4,11 @@ import { AppState } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
 import { KEY_EXPLORE_BOOKMARK as key, useExploreBookmark } from '../src/lib/exploreBookmark';
+import { resetAllProgress } from '../src/lib/reset';
 import { activateAccount, progressKey } from '../src/storage/account';
+
+jest.mock('../src/storage/entryStore', () => ({ entryStore: { clearAll: jest.fn() } }));
+jest.mock('../src/lib/supabase', () => ({ supabase: null }));
 
 const mockFocused = createContext(true);
 jest.mock('expo-router', () => {
@@ -30,11 +34,11 @@ function Probe() {
   return null;
 }
 
-async function render(focused = true) {
+async function render(focused = true, screen = 'reader') {
   await act(async () => {
     const ui = (
       <mockFocused.Provider value={focused}>
-        <Probe />
+        <Probe key={screen} />
       </mockFocused.Provider>
     );
     if (tree) tree.update(ui);
@@ -107,7 +111,9 @@ it('preserves the saved ID and retries the exact failed change, including remova
 
   jest.mocked(AsyncStorage.removeItem).mockRejectedValueOnce(new Error('busy'));
   await save(null, false);
-  expect(bookmark).toMatchObject({ id: 'mandala', error: 'write', saving: false });
+  await render(true, 'home');
+  expect(bookmark).toMatchObject({ id: 'mandala', error: 'write', attempted: null, saving: false });
+  await save('voice', false);
   await act(async () => bookmark.retry());
   expect(bookmark).toMatchObject({ id: null, error: null });
   expect(await AsyncStorage.getItem(key)).toBeNull();
@@ -200,4 +206,79 @@ it('waits for a pending write on refocus and prevents double taps', async () => 
   });
   expect(bookmark).toMatchObject({ id: 'voice', saving: false, loading: false, error: null });
   expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
+});
+
+it('offers the original change on another screen when a write fails after navigation', async () => {
+  await AsyncStorage.setItem(key, 'voice');
+  await render();
+  let fail!: (error: Error) => void;
+  jest
+    .mocked(AsyncStorage.setItem)
+    .mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+  let saved!: Promise<boolean>;
+  await act(async () => {
+    saved = bookmark.save('mandala');
+  });
+  await render(true, 'home');
+  expect(bookmark.loading).toBe(true);
+  await act(async () => {
+    fail(new Error('unavailable'));
+    await expect(saved).resolves.toBe(false);
+  });
+  expect(bookmark).toMatchObject({ id: 'voice', error: 'write', attempted: 'mandala' });
+  await save(null, false);
+  expect(await AsyncStorage.getItem(key)).toBe('voice');
+  await act(async () => bookmark.retry());
+  expect(await AsyncStorage.getItem(key)).toBe('mandala');
+  await render();
+  expect(bookmark).toMatchObject({ id: 'mandala', error: null, attempted: undefined });
+});
+
+it('dismisses the failed change without touching the stored bookmark or allowing a stale retry', async () => {
+  await AsyncStorage.setItem(key, 'voice');
+  await render();
+  jest.mocked(AsyncStorage.removeItem).mockRejectedValueOnce(new Error('busy'));
+  await save(null, false);
+  await render(true, 'home');
+  const stale = bookmark;
+  await act(async () => bookmark.dismissError());
+  expect(bookmark).toMatchObject({ id: 'voice', error: null, attempted: undefined });
+  await act(async () => stale.retry());
+  await render();
+  expect(bookmark).toMatchObject({ id: 'voice', error: null, attempted: undefined });
+  expect(AsyncStorage.removeItem).toHaveBeenCalledTimes(1);
+  await save('mandala');
+});
+
+it('does not restore a failed change after switching accounts, even when returning', async () => {
+  await render();
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('full'));
+  await save('voice', false);
+  activateAccount('alice');
+  await render();
+  expect(bookmark.error).toBeNull();
+  activateAccount(null);
+  await render();
+  expect(bookmark).toMatchObject({ id: null, error: null, attempted: undefined });
+});
+
+it('drops a failed first bookmark on reset, including stale retries', async () => {
+  await render();
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('full'));
+  await save('voice', false);
+  await resetAllProgress();
+  await act(async () => bookmark.retry());
+  await render(true, 'home');
+  expect(bookmark).toMatchObject({ id: null, error: null, attempted: undefined });
+  expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
+});
+
+it('never retries a removal against a different bookmark', async () => {
+  await AsyncStorage.setItem(key, 'voice');
+  await render();
+  jest.mocked(AsyncStorage.removeItem).mockRejectedValueOnce(new Error('busy'));
+  await save(null, false);
+  await AsyncStorage.setItem(key, 'purpose');
+  await render(true, 'home');
+  expect(bookmark).toMatchObject({ id: 'purpose', error: null, attempted: undefined });
 });

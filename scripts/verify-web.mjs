@@ -228,8 +228,34 @@ test('次の問いをしおりに残し、翌日も同じ位置から選び直�
   await text(ja.home.exploreQuestion).waitFor();
   await page.reload();
   await text(ja.home.nextAction.morning).waitFor();
-  assert.equal(await text(ja.home.bookmarkTitle).count(), 0);
+  assert.equal(await text(voice.bookmarkHint).count(), 0);
+  assert.equal(await text(mandala.bookmarkHint).count(), 0);
   assert.deepEqual(await savedReadingState(page), before);
+  assert.deepEqual(errors, []);
+});
+
+test('読み終えた話も別の話も選べる。選び直しだけではしおりを移さない', async (t) => {
+  const { page, text, errors } = await open(t);
+  const [purpose, voice, mandala] = exploreJa;
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  await button(purpose.shortQuestion).click();
+  await button(ja.explore.chooseNext).press('Enter');
+  await button(mandala.shortQuestion).press('Enter');
+  await button(ja.explore.addBookmark).click();
+  await text(ja.explore.bookmarkSaved).waitFor();
+  await button(ja.explore.chooseNext).click();
+  await text(ja.explore.here).click();
+  await text(ja.explore.bookmarkMoveNote.replace('{{question}}', mandala.shortQuestion)).waitFor();
+  await button(ja.explore.reread).click();
+  await button(ja.explore.home).click();
+  await text(mandala.bookmarkHint).waitFor();
+  await text(ja.home.bookmarkTitle + ' · ' + mandala.shortQuestion).click();
+  await page.getByRole('heading', { name: mandala.question, exact: true }).waitFor();
+  await button(ja.explore.chooseNext).click();
+  await button(voice.shortQuestion).click();
+  await button(ja.explore.readNow).click();
+  await page.getByRole('heading', { name: voice.question, exact: true }).waitFor();
+  await text(ja.explore.bookmarkSaved).waitFor();
   assert.deepEqual(errors, []);
 });
 
@@ -246,7 +272,9 @@ test('狭い画面で同じしおりを英語で開ける。記事内で解除�
   await text(exploreEn[1].bookmarkHint).waitFor();
   for (const lesson of exploreEn) await text(lesson.shortQuestion).waitFor();
   await text(exploreEn[0].shortQuestion).click();
-  await text(en.explore.removeBookmark).click();
+  await page.getByRole('heading', { name: exploreEn[0].question, exact: true }).waitFor();
+  await text(en.explore.bookmarkSaved).waitFor();
+  await page.getByRole('button', { name: en.explore.removeBookmark, exact: true }).click();
   await text(en.explore.addBookmark).waitFor();
   await page.reload();
   await text(en.explore.addBookmark).waitFor();
