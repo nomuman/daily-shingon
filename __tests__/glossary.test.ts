@@ -1,4 +1,4 @@
-import { getGlossary, getGlossaryEntry } from '../src/content/glossary';
+import { getGlossary, getGlossaryEntry, nextRelatedTerm } from '../src/content/glossary';
 
 describe('glossary content', () => {
   it('returns glossary metadata and entries', () => {
@@ -23,5 +23,26 @@ it('pairs meanings and names by stable id, not by row position', () => {
       const name = entry.term.split(/[(（]/)[0].trim();
       expect(entry.short.toLowerCase()).not.toContain(name.toLowerCase());
     }
+  }
+});
+
+it('follows a related clue without looping back or changing the trail', () => {
+  for (const lang of ['ja', 'en'] as const) {
+    const start = 'doctrine.sanmitsu';
+    const trail = [start];
+    const seen = new Set(trail);
+    while (true) {
+      const previous = trail[trail.length - 1];
+      const next = nextRelatedTerm(lang, trail);
+      if (!next) break;
+      expect(getGlossaryEntry(lang, previous)?.see_also).toContain(next.id);
+      expect(seen.has(next.id)).toBe(false);
+      seen.add(next.id);
+      trail.push(next.id);
+    }
+    expect(trail.length).toBeGreaterThan(1);
+    expect(nextRelatedTerm(lang, [start])?.id).toBe(trail[1]);
+    expect(nextRelatedTerm(lang, ['missing'])).toBeUndefined();
+    expect(nextRelatedTerm(lang, [])).toBeUndefined();
   }
 });
