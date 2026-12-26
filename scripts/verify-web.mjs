@@ -356,6 +356,15 @@ test('別言語で検索し、説明から一枚ずつ日英の名前を開け�
   await text(ja.glossary.reveal).click();
   await text('三密').waitFor();
   await text('Three Mysteries (Sanmitsu)').waitFor();
+  await text(ja.glossary.nextClue).click();
+  await text('仏と修行者の身・口・意が互いに応じ合うこと。').waitFor();
+  assert.equal(await text('三密加持').count(), 0);
+  await text(ja.glossary.reveal).click();
+  await text('三密加持').waitFor();
+  await text('Sanmitsu Kaji').waitFor();
+  await text(ja.glossary.backToTerm.replace('{{term}}', '三密')).click();
+  await text('三密').waitFor();
+  assert.equal(await field.inputValue(), 'Three Mysteries 三密');
   await field.fill('ｻﾝﾐﾂ');
   await text(ja.glossary.reveal).waitFor();
   assert.equal(await text('三密').count(), 0);

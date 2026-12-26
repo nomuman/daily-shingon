@@ -10,7 +10,7 @@ import SearchInput, { NoSearchResults, useSearchList } from '../../../../compone
 import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
 import type { GlossaryEntry } from '../../../../content/types';
-import { getGlossary, getGlossaryEntry } from '../../../../content/glossary';
+import { getGlossary, getGlossaryEntry, nextRelatedTerm } from '../../../../content/glossary';
 import { useContentLang } from '../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../ui/responsive';
 import { useThemedStyles, type Theme } from '../../../../ui/theme';
@@ -26,7 +26,7 @@ export default function GlossaryListScreen() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const otherLang = lang === 'ja' ? 'en' : 'ja';
   const [recall, setRecall] = useState(false);
-  const [revealed, setRevealed] = useState<string | null>(null);
+  const [round, setRound] = useState<{ ids: string[]; shown: boolean } | null>(null);
   const toggleLabel = t(recall ? 'glossary.browse' : 'glossary.recall');
   const list = useSearchList<GlossaryEntry>(q, activeCategory);
 
@@ -60,7 +60,7 @@ export default function GlossaryListScreen() {
       <SearchInput
         value={q}
         onChangeText={(value) => {
-          setRevealed(null);
+          setRound(null);
           setQ(value);
         }}
         placeholder={t('glossary.search')}
@@ -74,7 +74,7 @@ export default function GlossaryListScreen() {
         ListEmptyComponent={
           <NoSearchResults
             onReset={() => {
-              setRevealed(null);
+              setRound(null);
               setQ('');
               setActiveCategory(null);
             }}
@@ -93,7 +93,7 @@ export default function GlossaryListScreen() {
                 style={styles.toggle}
                 onPress={() => {
                   setRecall(!recall);
-                  setRevealed(null);
+                  setRound(null);
                 }}
               >
                 <Text style={styles.hint}>{toggleLabel}</Text>
@@ -104,48 +104,75 @@ export default function GlossaryListScreen() {
               tags={categories}
               activeTag={activeCategory}
               onSelect={(category) => {
-                setRevealed(null);
+                setRound(null);
                 setActiveCategory(category);
               }}
             />
           </>
         }
-        renderItem={({ item }) => {
-          const hidden = recall && revealed !== item.id;
+        renderItem={({ item: root }) => {
+          const active = round?.ids[0] === root.id ? round : null;
+          const ids = active?.ids ?? [root.id];
+          const item = getGlossaryEntry(lang, ids[ids.length - 1]) ?? root;
+          const hidden = recall && !active?.shown;
           const other = getGlossaryEntry(otherLang, item.id);
+          const next = active?.shown ? nextRelatedTerm(lang, ids) : undefined;
+          const previous = ids.length > 1 ? getGlossaryEntry(lang, ids[ids.length - 2]) : undefined;
           return (
-            <Pressable
-              accessibilityRole={hidden ? 'button' : 'link'}
-              onPress={() => {
-                if (hidden) setRevealed(item.id);
-                else router.push(`/learn/glossary/${item.id}`);
-              }}
-              style={({ pressed }) => [styles.rowPressable, pressed && styles.rowPressed]}
-            >
-              <SurfaceCard style={styles.row}>
-                {hidden ? (
-                  <>
-                    <Text style={styles.desc}>{item.short}</Text>
-                    <Text style={styles.hint}>{t('glossary.reveal')}</Text>
-                  </>
-                ) : (
-                  <>
-                    <Text style={styles.term}>{item.term}</Text>
-                    {other && (recall || !!q.trim()) && (
-                      <Text style={styles.desc}>{other.term}</Text>
-                    )}
-                    <Text style={styles.rowMeta}>
-                      {item.reading ? `${item.reading} ・ ` : ''}
-                      {item.category ?? ''}
-                    </Text>
-                    <Text style={styles.desc} numberOfLines={recall ? undefined : 2}>
-                      {item.short}
-                    </Text>
-                    {recall && <Text style={styles.hint}>{t('glossary.definition')}</Text>}
-                  </>
-                )}
-              </SurfaceCard>
-            </Pressable>
+            <View>
+              {previous && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.rowPressable, styles.toggle]}
+                  onPress={() => setRound({ ids: ids.slice(0, -1), shown: true })}
+                >
+                  <Text style={styles.hint}>
+                    {t('glossary.backToTerm', { term: previous.term })}
+                  </Text>
+                </Pressable>
+              )}
+              <Pressable
+                accessibilityRole={hidden ? 'button' : 'link'}
+                onPress={() => {
+                  if (hidden) setRound({ ids, shown: true });
+                  else router.push(`/learn/glossary/${item.id}`);
+                }}
+                style={({ pressed }) => [styles.rowPressable, pressed && styles.rowPressed]}
+              >
+                <SurfaceCard style={styles.row}>
+                  {hidden ? (
+                    <>
+                      <Text style={styles.desc}>{item.short}</Text>
+                      <Text style={styles.hint}>{t('glossary.reveal')}</Text>
+                    </>
+                  ) : (
+                    <>
+                      <Text style={styles.term}>{item.term}</Text>
+                      {other && (recall || !!q.trim()) && (
+                        <Text style={styles.desc}>{other.term}</Text>
+                      )}
+                      <Text style={styles.rowMeta}>
+                        {item.reading ? `${item.reading} ・ ` : ''}
+                        {item.category ?? ''}
+                      </Text>
+                      <Text style={styles.desc} numberOfLines={recall ? undefined : 2}>
+                        {item.short}
+                      </Text>
+                      {recall && <Text style={styles.hint}>{t('glossary.definition')}</Text>}
+                    </>
+                  )}
+                </SurfaceCard>
+              </Pressable>
+              {next && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.rowPressable, styles.toggle]}
+                  onPress={() => setRound({ ids: [...ids, next.id], shown: false })}
+                >
+                  <Text style={styles.hint}>{t('glossary.nextClue')}</Text>
+                </Pressable>
+              )}
+            </View>
           );
         }}
         contentContainerStyle={[styles.listContent, responsive.contentStyle]}
