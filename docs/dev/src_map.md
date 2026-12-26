@@ -46,7 +46,7 @@
 - `src/components/TagRow.tsx`: タグ表示
 - `src/components/InlineTerm.tsx`: インライン用語解説（タップで展開）
 - `src/ui/theme.tsx`: 色、余白、書体
-- `src/ui/useAppFonts.ts` / `src/ui/useAppFonts.web.ts`: アプリでは同梱の5書体、Webと読み込み失敗時は端末の書体を使う
+- `src/ui/useAppFonts.ts` / `src/ui/useAppFonts.web.ts`: アプリとWebで同梱のLINE Seed JPを読み込む。片方が使えない場合はもう一方の太さに揃える
 - `src/ui/responsive.tsx`: レスポンシブ補助
 - `src/assets/icons/icon-arrow-forward.svg`: アイコン
 - `src/assets/icons/icon-arrow-ne.svg`: アイコン
@@ -116,6 +116,7 @@
 - `src/lib/i18n/index.ts`: i18n 入口
 - `src/lib/i18n/detectLocale.ts`: ロケール検出
 - `src/lib/i18n/storage.ts`: i18n 設定保存
+- `src/types/fonts.d.ts`: Web用フォントの読み込み型
 - `src/types/curriculum.ts`: カリキュラム型
 - `src/types/formatjs-intl-pluralrules.d.ts`: 型定義補助
 - `src/types/svg.d.ts`: SVG 型定義

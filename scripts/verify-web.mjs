@@ -45,6 +45,45 @@ async function open(t) {
   return { page, text, errors };
 }
 
+test('本文と見出しは端末書体に頼らず、同梱したLINE Seed JPで描画する', async (t) => {
+  const { page, errors } = await open(t);
+  const families = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const labels = [...document.querySelectorAll('body *')].filter(
+      (el) =>
+        el.getClientRects().length &&
+        [...el.childNodes].some(
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+        ),
+    );
+    return [
+      ...new Set(labels.map((el) => getComputedStyle(el).fontFamily.replaceAll('"', ''))),
+    ].sort();
+  });
+  assert.deepEqual(families, ['LINESeedJP-Bold', 'LINESeedJP-Regular']);
+  for (const family of families) {
+    const loaded = await page.evaluate(async (name) => {
+      const faces = await document.fonts.load('16px "' + name + '"', '真言Aa');
+      return faces.some((face) => face.status === 'loaded');
+    }, family);
+    assert.ok(loaded, family);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('書体が届かない間は代替書体を表示せず、再試行で復帰する', async (t) => {
+  const { page, text, errors } = await open(t);
+  await page.route('**/*.woff2', (route) => route.abort());
+  await page.reload();
+  const retry = page.getByRole('button', { name: /Retry loading fonts/ });
+  await retry.waitFor();
+  assert.equal(await text(ja.home.nextAction.morning).count(), 0);
+  await page.unroute('**/*.woff2');
+  await retry.click();
+  await text(ja.home.nextAction.morning).waitFor();
+  assert.deepEqual(errors, []);
+});
+
 async function openMenu(page) {
   await page.getByRole('button', { name: ja.home.menu, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: ja.home.closeMenu }).waitFor();
