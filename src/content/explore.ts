@@ -13,6 +13,9 @@ export type ExploreSource = {
 export type ExploreLesson = {
   id: string;
   question: string;
+  shortQuestion: string;
+  bookmarkHint: string;
+  nextId: string;
   lead: string;
   paragraphs: string[];
   connection: string;

@@ -2,6 +2,7 @@ import { activeAccount, progressKey, requireActive, type Account } from '../stor
 import { entryStore, entryStoreFor } from '../storage/entryStore';
 import { serializeSync } from '../sync/syncNow';
 import { KEY_LAST_ACTIVE_DATE } from './engagement';
+import { clearBookmarkError, KEY_EXPLORE_BOOKMARK, waitForBookmarkWrite } from './exploreBookmark';
 import { KEY_START_DATE } from './programDay';
 import { getAllKeys, multiRemove } from './storage';
 import { supabase } from './supabase';
@@ -9,6 +10,7 @@ import { supabase } from './supabase';
 const dailyKeys = ['todayLog:action:', 'learnLog:', 'morningLog:', 'nightLog:'];
 
 export async function clearLocalProgress(account: Account) {
+  await waitForBookmarkWrite(account);
   const keys = await getAllKeys();
   const prefix = progressKey('', account);
   const target = keys.filter((key) => {
@@ -17,12 +19,14 @@ export async function clearLocalProgress(account: Account) {
     return (
       local === KEY_START_DATE ||
       local === KEY_LAST_ACTIVE_DATE ||
+      local === KEY_EXPLORE_BOOKMARK ||
       dailyKeys.some((part) => local.startsWith(part))
     );
   });
   const store = account.userId ? entryStoreFor(account.userId) : entryStore;
   await store.clearAll();
   await multiRemove(target);
+  clearBookmarkError(account);
 }
 
 export function resetAllProgress(account = activeAccount()) {
