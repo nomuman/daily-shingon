@@ -20,7 +20,7 @@ export default function InlineTerm({ termId, children, textStyle }: Props) {
   const styles = useThemedStyles(createStyles);
 
   if (!entry) {
-    return <Text style={textStyle}>{children}</Text>;
+    return <Text style={[theme.font.body, textStyle]}>{children}</Text>;
   }
 
   return (
@@ -32,8 +32,10 @@ export default function InlineTerm({ termId, children, textStyle }: Props) {
         onPress={() => setExpanded((v) => !v)}
         style={styles.row}
       >
-        <Text style={textStyle}>{children}</Text>
-        <Text style={[styles.icon, { color: theme.colors.inkMuted }]}>{expanded ? '▾' : '▸'}</Text>
+        <Text style={[theme.font.body, textStyle]}>{children}</Text>
+        <Text style={[styles.icon, { color: theme.colors.inkMuted }]}>
+          {expanded ? '－' : '＋'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.bubble}>
@@ -60,6 +62,7 @@ const createStyles = (theme: Theme) =>
       alignItems: 'center',
     },
     icon: {
+      ...theme.font.bodyBold,
       fontSize: 16,
       marginLeft: 6,
     },

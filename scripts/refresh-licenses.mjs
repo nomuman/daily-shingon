@@ -13,14 +13,7 @@ for (const [path, metadata] of Object.entries(packages)) {
   catalog.set(name + '@' + version, { name, version, license });
 }
 const items = [...catalog.keys()].sort().map((key) => catalog.get(key));
-const notices = ['zen-kaku-gothic-new', 'zen-old-mincho'].map((family) =>
-  readFileSync('node_modules/@expo-google-fonts/' + family + '/LICENSE_FONT', 'utf8')
-    .trim()
-    .split('\n'),
-);
-const terms = notices[0].slice(1).join('\n');
-assert.equal(terms, notices[1].slice(1).join('\n'));
-const fonts = [notices[0][0], notices[1][0], terms].join('\n');
+const fonts = readFileSync('LINE-Seed-JP-OFL.txt', 'utf8').trim();
 const code = await format(
   'export const FONT_LICENSE = ' +
     JSON.stringify(fonts) +
