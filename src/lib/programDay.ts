@@ -10,13 +10,16 @@ export type ProgramDayInfo = {
   isComplete: boolean; // day > 30
 };
 
-export async function getProgramDayInfo(today = new Date()): Promise<ProgramDayInfo> {
+export async function getProgramDayInfo(
+  today = new Date(),
+  { startIfMissing = true }: { startIfMissing?: boolean } = {},
+): Promise<ProgramDayInfo> {
   const key = progressKey(KEY_START_DATE);
   let startISO = await getString(key);
 
   if (!isDayKey(startISO)) {
     startISO = toISODateLocal(today);
-    await setString(key, startISO);
+    if (startIfMissing) await setString(key, startISO);
   }
 
   const start = parseISODateLocal(startISO);

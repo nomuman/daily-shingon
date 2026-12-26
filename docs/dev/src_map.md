@@ -9,6 +9,7 @@
 - `src/app/+html.tsx` と `src/components/WebPageTitle.tsx`: Web版の初期HTML、ページ名と表示言語
 - `src/app/+not-found.tsx`: 404
 - `src/app/onboarding.tsx`: 「使い方」で読める一日の流れと身・口・意の例
+- `src/app/explore.tsx`: 三つの疑問から読める入門。日常例は任意で開き、記録を書き込まない
 - `src/app/(tabs)/_layout.tsx`: ホームと各画面のスタック
 - `src/app/(tabs)/index.tsx`: ホーム
 - `src/app/(tabs)/morning.tsx`: 朝の記録
@@ -66,6 +67,7 @@
 ## 4. データ・コンテンツ層（教材 / 文言 / 型）
 
 - `src/content/cards.ts`: カード定義
+- `src/content/explore.ts`: `content/explore/` にある日英の入門の問い・出典・関連カード
 - `src/content/curriculum30.ts`: カリキュラム基盤
 - `src/content/curriculum30.normalize.ts`: 不足した日と範囲外の日数を補正
 - `src/content/curriculum30.en.ts`: 英語カリキュラム

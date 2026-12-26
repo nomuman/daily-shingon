@@ -52,6 +52,10 @@
     "backHome": "Back to Home"
   },
   "home": {
+    "exploreQuestion": "What might Shingon\nmean for me?",
+    "exploreLead": "Start with something you wonder about.",
+    "exploreCta": "Explore a question",
+    "practiceEntry": "When you want to try something",
     "menu": "Menu",
     "closeMenu": "Close",
     "statusComplete": "You can keep writing after day 30.",
@@ -74,6 +78,19 @@
     "unsaved": "No entry",
     "todayAction": "Your choice",
     "savedNote": "Note saved"
+  },
+  "explore": {
+    "title": "Start with a question",
+    "intro": "What matters in this teaching? Choose a question and take a look.",
+    "teaching": "Within the teaching",
+    "connection": "Consider a connection with your life",
+    "try": "Consider an everyday example",
+    "adaptation": "This everyday example is an interpretation created for this app.",
+    "source": "Source for this story",
+    "related": "Read a little further",
+    "allQuestions": "Explore another question",
+    "missing": "This question could not be found.",
+    "home": "Home"
   },
   "onboarding": {
     "kicker": "How to use",

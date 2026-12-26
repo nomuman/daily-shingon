@@ -23,6 +23,32 @@ describe('getProgramDayInfo', () => {
     await expect(AsyncStorage.getItem(KEY_START_DATE)).resolves.toBe('2025-01-01');
   });
 
+  it('leaves the curriculum unstarted while previewing and begins on the first practice day', async () => {
+    for (const day of [1, 12]) {
+      const preview = await getProgramDayInfo(new Date(2025, 0, day, 12), {
+        startIfMissing: false,
+      });
+
+      expect(preview.dayNumber).toBe(1);
+      expect(preview.isComplete).toBe(false);
+      await expect(AsyncStorage.getItem(KEY_START_DATE)).resolves.toBeNull();
+    }
+
+    const firstPractice = await getProgramDayInfo(new Date(2025, 0, 20, 12));
+    expect(firstPractice).toEqual({
+      startDateISO: '2025-01-20',
+      dayNumber: 1,
+      isComplete: false,
+    });
+
+    const followingDay = await getProgramDayInfo(new Date(2025, 0, 21, 12), {
+      startIfMissing: false,
+    });
+    expect(followingDay.dayNumber).toBe(2);
+    expect(followingDay.startDateISO).toBe('2025-01-20');
+    await expect(AsyncStorage.getItem(KEY_START_DATE)).resolves.toBe('2025-01-20');
+  });
+
   it('returns Day30 on the 30th day', async () => {
     await AsyncStorage.setItem(KEY_START_DATE, '2025-01-01');
     const today = new Date(2025, 0, 30, 12, 0, 0, 0);

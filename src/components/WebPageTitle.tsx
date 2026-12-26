@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const titles: Record<string, string> = {
+  explore: 'explore.title',
   onboarding: 'onboarding.kicker',
   morning: 'morning.title',
   night: 'night.title',

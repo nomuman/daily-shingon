@@ -1,0 +1,62 @@
+[
+  {
+    "id": "purpose",
+    "question": "What does Shingon Buddhism aim for?",
+    "lead": "You can be curious without knowing whether you want to practise. Start here.",
+    "paragraphs": [
+      "Shingon-shu Buzan-ha describes sokushin jōbutsu, awakening in this very body, as bringing our inherent Buddha-heart into the body, speech and mind of this present life.",
+      "Its aim connects looking inward with living well alongside others. What we value, how we speak and how we act are part of this way of life."
+    ],
+    "connection": "Alongside asking what you achieved today, you might ask how you spoke to another person. Does that way of looking at a day interest you? You can learn about the teaching before deciding whether to try anything.",
+    "reflection": "Recall something someone did that pleased you. What stayed with you: their action, their words, or the care you sensed?",
+    "source": {
+      "title": "Shingon-shu Buzan-ha: The Teachings of Shingon Buddhism (Japanese)",
+      "url": "https://www.buzan.or.jp/shingonshu_buzan/oshie/"
+    },
+    "related": {
+      "packId": "core",
+      "cardId": "core.sokushin_jobutsu",
+      "label": "Awakening in this very body"
+    }
+  },
+  {
+    "id": "voice",
+    "question": "Why use the voice and the body?",
+    "lead": "Explore the relationship between understanding an idea and doing something with your body.",
+    "paragraphs": [
+      "Shingon practice brings together bodily gestures, chanting mantras and attending to the principal Buddha. Koyasan Shingon Buddhism describes sanmitsu kaji as the practitioner's body, speech and mind responding to those of the Buddha and becoming one.",
+      "The voice is part of a practice involving faith, bodily action and attention. A temple's guidance is a next step if you want to learn the forms of practice."
+    ],
+    "connection": "As an everyday analogy, consider thinking 'thank you', saying it, and turning towards the person you thank. Picture each to consider how body, speech and mind relate to one another.",
+    "reflection": "The next time you thank someone, notice one thing about your posture, voice or thoughts. It is fine to notice something familiar, something different, or nothing in particular.",
+    "source": {
+      "title": "Koyasan Shingon Buddhism, Kongobuji: About Shingon Buddhism (Japanese)",
+      "url": "https://www.koyasan.or.jp/shingonshu/"
+    },
+    "related": {
+      "packId": "core",
+      "cardId": "core.sanmitsu",
+      "label": "Looking at the Three Mysteries"
+    }
+  },
+  {
+    "id": "mandala",
+    "question": "Why are there so many Buddhas in a mandala?",
+    "lead": "Before learning the names, look at the kind of world the image presents.",
+    "paragraphs": [
+      "Kongo-in, a Shingon-shu Buzan-ha temple, describes different Buddhas as forms expressing the qualities of the Buddha Dainichi Nyorai. Its explanation includes people and animals in the interconnected world of the mandala.",
+      "The unfamiliar figures express a view of the world. You can begin with one figure and its relationship to those around it."
+    ],
+    "connection": "The next time you see a temple or Buddhist figure, you might wonder what a particular form represents. Learning can give you a new question about something you have already seen, even before you change a daily habit.",
+    "reflection": "Choose one figure that interests you. Look at its expression or an object it holds, then read an explanation of the detail you want to understand.",
+    "source": {
+      "title": "Kongo-in, Shingon-shu Buzan-ha: About Shingon Buddhism (Japanese)",
+      "url": "https://www.kongohin.or.jp/shingonshu.html"
+    },
+    "related": {
+      "packId": "mandala",
+      "cardId": "mandala.what_is_mandala",
+      "label": "Where to look first"
+    }
+  }
+]

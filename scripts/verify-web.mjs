@@ -6,6 +6,8 @@ import { chromium } from 'playwright';
 
 const ja = JSON.parse(readFileSync('src/locales/ja/common.json', 'utf8'));
 const en = JSON.parse(readFileSync('src/locales/en/common.json', 'utf8'));
+const exploreJa = JSON.parse(readFileSync('content/explore/questions.ja.json', 'utf8'));
+const exploreEn = JSON.parse(readFileSync('content/explore/questions.en.json', 'utf8'));
 const root = resolve('page-dist/app');
 const origin = 'https://preview.invalid';
 const base = '/daily-shingon/app';
@@ -49,6 +51,95 @@ async function openMenu(page) {
   await page.getByRole('button', { name: ja.home.menu, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: ja.home.closeMenu }).waitFor();
 }
+
+async function savedReadingState(page) {
+  return page.evaluate(async () => {
+    const local = Object.entries(localStorage).sort(([left], [right]) => left.localeCompare(right));
+    const entries = {};
+    for (const { name } of await indexedDB.databases()) {
+      if (!name) continue;
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        for (const store of db.objectStoreNames) {
+          entries[name + '/' + store] = await new Promise((resolve, reject) => {
+            const request = db.transaction(store, 'readonly').objectStore(store).getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+        }
+      } finally {
+        db.close();
+      }
+    }
+    return { local, entries };
+  });
+}
+
+test('入門を読み、任意の日常例や関連カードを開いても行いや記録を保存しない', async (t) => {
+  const { page, text, errors } = await open(t);
+  const before = await savedReadingState(page);
+  await page.getByRole('button', { name: ja.home.exploreCta, exact: true }).press('Enter');
+  await page.getByRole('heading', { name: ja.explore.title, exact: true }).waitFor();
+
+  for (const lesson of exploreJa) {
+    await page.getByRole('button', { name: lesson.question, exact: true }).press('Enter');
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await text(lesson.paragraphs[0]).waitFor();
+    await page.getByRole('link').filter({ hasText: lesson.source.title }).waitFor();
+    const example = page.getByRole('button', { name: ja.explore.try, exact: true });
+    assert.equal(await example.getAttribute('aria-expanded'), 'false');
+    assert.equal(await text(lesson.reflection).count(), 0);
+    await example.press('Enter');
+    assert.equal(await example.getAttribute('aria-expanded'), 'true');
+    await text(lesson.reflection).waitFor();
+    await text(ja.explore.adaptation).waitFor();
+    await example.press('Enter');
+    assert.equal(await text(lesson.reflection).count(), 0);
+    await page.getByRole('button', { name: lesson.related.label, exact: true }).click();
+    await page.waitForURL((url) =>
+      url.pathname.endsWith(`/learn/cards/${lesson.related.packId}/${lesson.related.cardId}`),
+    );
+    assert.equal(await text(ja.notFound.title).count(), 0);
+    await page.getByRole('button', { name: ja.common.back, exact: true }).click();
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await page.getByRole('button', { name: ja.explore.allQuestions, exact: true }).first().click();
+    await page.getByRole('heading', { name: ja.explore.title, exact: true }).waitFor();
+  }
+
+  await page.getByRole('button', { name: ja.explore.home, exact: true }).click();
+  await text(ja.home.nextAction.morning).waitFor();
+  assert.deepEqual(await savedReadingState(page), before);
+  assert.deepEqual(errors, []);
+});
+
+test('入門の直接リンクと不明な問いから戻れ、英語と暗い配色でも読める', async (t) => {
+  const { page, text, errors } = await open(t);
+  await page.goto(origin + base + '/explore?topic=unknown');
+  await page.getByRole('heading', { name: ja.explore.missing }).waitFor();
+  await page.getByRole('button', { name: ja.explore.allQuestions }).first().click();
+  await page.getByRole('heading', { name: ja.explore.title }).waitFor();
+  await page.goto(origin + base + '/explore?topic=purpose&topic=voice');
+  await page.getByRole('heading', { name: ja.explore.missing }).waitFor();
+  await page.goto(origin + base + '/settings');
+  await page.getByRole('radio', { name: ja.settings.language.english }).click();
+  await page.getByRole('radio', { name: en.settings.theme.dark }).click();
+  for (const lesson of exploreEn) {
+    await page.goto(origin + base + '/explore?topic=' + lesson.id);
+    await page.getByRole('heading', { name: lesson.question, exact: true }).waitFor();
+    await text(lesson.connection).waitFor();
+    assert.equal(await page.title(), en.explore.title + ' · ' + en.app.name);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    );
+  }
+  assert.deepEqual(errors, []);
+});
 
 test('未選択の朝はおすすめの行いを表示し、目次は保存せずに閉じられる', async (t) => {
   const { page, text, errors } = await open(t);

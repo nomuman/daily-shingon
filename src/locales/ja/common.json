@@ -52,6 +52,10 @@
     "backHome": "ホームへ戻る"
   },
   "home": {
+    "exploreQuestion": "真言密教って、\n何がいいんだろう。",
+    "exploreLead": "知りたいことから、少しずつ。",
+    "exploreCta": "気になる問いから読む",
+    "practiceEntry": "日常で試したくなったら",
     "menu": "目次",
     "closeMenu": "閉じる",
     "statusComplete": "30日目の後も記録を続けられます。",
@@ -74,6 +78,19 @@
     "unsaved": "記録なし",
     "todayAction": "選んだ行い",
     "savedNote": "メモあり"
+  },
+  "explore": {
+    "title": "気になる問いから",
+    "intro": "何を大切にする教えなのか。ひとつの疑問から、のぞいてみる。",
+    "teaching": "教えの中では",
+    "connection": "自分とのつながりを考える",
+    "try": "身近な場面で考えてみる",
+    "adaptation": "この日常例は、教えを考えるためのアプリ独自の提案です。",
+    "source": "この話の出典",
+    "related": "もう少し知る",
+    "allQuestions": "ほかの問いを読む",
+    "missing": "この問いは見つかりませんでした。",
+    "home": "ホームへ"
   },
   "onboarding": {
     "kicker": "使い方",
