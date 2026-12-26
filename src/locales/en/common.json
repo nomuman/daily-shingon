@@ -136,7 +136,10 @@
     "sources": "Sources"
   },
   "glossary": {
-    "search": "Search the glossary",
+    "search": "Search in English or Japanese",
+    "recall": "Recall a term from its meaning",
+    "browse": "Show all names",
+    "reveal": "Reveal both names",
     "title": "Glossary",
     "count": "{{total}} entries",
     "termNotFound": "Term not found: {{termId}}",

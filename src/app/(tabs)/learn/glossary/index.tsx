@@ -10,7 +10,7 @@ import SearchInput, { NoSearchResults, useSearchList } from '../../../../compone
 import { learningSearch } from '../../../../lib/learningSearch';
 import TagRow from '../../../../components/TagRow';
 import type { GlossaryEntry } from '../../../../content/types';
-import { getGlossary } from '../../../../content/glossary';
+import { getGlossary, getGlossaryEntry } from '../../../../content/glossary';
 import { useContentLang } from '../../../../content/useContentLang';
 import { useResponsiveLayout } from '../../../../ui/responsive';
 import { useThemedStyles, type Theme } from '../../../../ui/theme';
@@ -24,6 +24,10 @@ export default function GlossaryListScreen() {
   const glossary = useMemo(() => getGlossary(lang), [lang]);
   const [q, setQ] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const otherLang = lang === 'ja' ? 'en' : 'ja';
+  const [recall, setRecall] = useState(false);
+  const [revealed, setRevealed] = useState<string | null>(null);
+  const toggleLabel = t(recall ? 'glossary.browse' : 'glossary.recall');
   const list = useSearchList<GlossaryEntry>(q, activeCategory);
 
   const categories = useMemo(() => {
@@ -34,12 +38,19 @@ export default function GlossaryListScreen() {
 
   const filtered = useMemo(() => {
     const matches = learningSearch(q);
-    return glossary.entries.filter(
-      (entry) =>
-        (!activeCategory || entry.category === activeCategory) &&
-        matches(entry.term, entry.reading ?? '', entry.short, entry.definition),
-    );
-  }, [glossary, q, activeCategory]);
+    return glossary.entries.filter((entry) => {
+      if (activeCategory && entry.category !== activeCategory) return false;
+      const other = getGlossaryEntry(otherLang, entry.id);
+      return matches(
+        entry.term,
+        entry.reading ?? '',
+        entry.short,
+        entry.definition,
+        other?.term ?? '',
+        other?.reading ?? '',
+      );
+    });
+  }, [glossary, q, activeCategory, otherLang]);
 
   return (
     <Screen edges={['top']}>
@@ -48,7 +59,10 @@ export default function GlossaryListScreen() {
       </View>
       <SearchInput
         value={q}
-        onChangeText={setQ}
+        onChangeText={(value) => {
+          setRevealed(null);
+          setQ(value);
+        }}
         placeholder={t('glossary.search')}
         containerStyle={responsive.contentStyle}
       />
@@ -60,6 +74,7 @@ export default function GlossaryListScreen() {
         ListEmptyComponent={
           <NoSearchResults
             onReset={() => {
+              setRevealed(null);
               setQ('');
               setActiveCategory(null);
             }}
@@ -72,33 +87,67 @@ export default function GlossaryListScreen() {
               <Text accessibilityRole="header" style={styles.title}>
                 {t('glossary.title')}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: recall }}
+                style={styles.toggle}
+                onPress={() => {
+                  setRecall(!recall);
+                  setRevealed(null);
+                }}
+              >
+                <Text style={styles.hint}>{toggleLabel}</Text>
+              </Pressable>
             </View>
             <TagRow
               count={t('glossary.count', { total: filtered.length })}
               tags={categories}
               activeTag={activeCategory}
-              onSelect={setActiveCategory}
+              onSelect={(category) => {
+                setRevealed(null);
+                setActiveCategory(category);
+              }}
             />
           </>
         }
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push(`/learn/glossary/${item.id}`)}
-            style={({ pressed }) => [styles.rowPressable, pressed && styles.rowPressed]}
-          >
-            <SurfaceCard style={styles.row}>
-              <Text style={styles.term}>{item.term}</Text>
-              <Text style={styles.rowMeta}>
-                {item.reading ? `${item.reading} ・ ` : ''}
-                {item.category ?? ''}
-              </Text>
-              <Text style={styles.desc} numberOfLines={2}>
-                {item.short}
-              </Text>
-            </SurfaceCard>
-          </Pressable>
-        )}
+        renderItem={({ item }) => {
+          const hidden = recall && revealed !== item.id;
+          const other = getGlossaryEntry(otherLang, item.id);
+          return (
+            <Pressable
+              accessibilityRole={hidden ? 'button' : 'link'}
+              onPress={() => {
+                if (hidden) setRevealed(item.id);
+                else router.push(`/learn/glossary/${item.id}`);
+              }}
+              style={({ pressed }) => [styles.rowPressable, pressed && styles.rowPressed]}
+            >
+              <SurfaceCard style={styles.row}>
+                {hidden ? (
+                  <>
+                    <Text style={styles.desc}>{item.short}</Text>
+                    <Text style={styles.hint}>{t('glossary.reveal')}</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.term}>{item.term}</Text>
+                    {other && (recall || !!q.trim()) && (
+                      <Text style={styles.desc}>{other.term}</Text>
+                    )}
+                    <Text style={styles.rowMeta}>
+                      {item.reading ? `${item.reading} ・ ` : ''}
+                      {item.category ?? ''}
+                    </Text>
+                    <Text style={styles.desc} numberOfLines={recall ? undefined : 2}>
+                      {item.short}
+                    </Text>
+                    {recall && <Text style={styles.hint}>{t('glossary.definition')}</Text>}
+                  </>
+                )}
+              </SurfaceCard>
+            </Pressable>
+          );
+        }}
         contentContainerStyle={[styles.listContent, responsive.contentStyle]}
       />
     </Screen>
@@ -118,6 +167,17 @@ const createStyles = (theme: Theme) =>
       paddingHorizontal: theme.spacing.lg,
       paddingBottom: theme.spacing.sm,
       gap: 6,
+    },
+    toggle: {
+      minHeight: 44,
+      justifyContent: 'center',
+      alignSelf: 'flex-start',
+    },
+    hint: {
+      ...theme.font.body,
+      color: theme.colors.ink,
+      fontSize: 14,
+      textDecorationLine: 'underline',
     },
     title: {
       fontSize: 22,
