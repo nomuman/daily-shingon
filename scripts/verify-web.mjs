@@ -341,3 +341,26 @@ test('用語を半角カナで探し、該当しない分類を選んだら検�
   await text(ja.glossary.definition).waitFor();
   assert.deepEqual(errors, []);
 });
+
+test('別言語で検索し、説明から一枚ずつ日英の名前を開ける', async (t) => {
+  const { page, text, errors } = await open(t);
+  await openMenu(page);
+  await text(ja.learn.moreGlossary).click();
+  const field = page.getByRole('textbox', { name: ja.glossary.search });
+  await field.fill('Three Mysteries 三密');
+  await text('三密').waitFor();
+  await text('Three Mysteries (Sanmitsu)').waitFor();
+  await text(ja.glossary.recall).click();
+  await text('三密').waitFor({ state: 'hidden' });
+  assert.equal(await text('Three Mysteries (Sanmitsu)').count(), 0);
+  await text(ja.glossary.reveal).click();
+  await text('三密').waitFor();
+  await text('Three Mysteries (Sanmitsu)').waitFor();
+  await field.fill('ｻﾝﾐﾂ');
+  await text(ja.glossary.reveal).waitFor();
+  assert.equal(await text('三密').count(), 0);
+  await text(ja.glossary.browse).click();
+  await text('三密').click();
+  await text(ja.glossary.definition).waitFor();
+  assert.deepEqual(errors, []);
+});

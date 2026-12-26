@@ -136,7 +136,10 @@
     "sources": "出典"
   },
   "glossary": {
-    "search": "用語を検索",
+    "search": "日本語・英語で探す",
+    "recall": "説明から用語を思い出す",
+    "browse": "用語の一覧に戻す",
+    "reveal": "日英の名前を見る",
     "title": "用語集",
     "count": "{{total}} 件",
     "termNotFound": "用語が見つからない: {{termId}}",
