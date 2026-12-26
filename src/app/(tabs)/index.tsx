@@ -19,6 +19,8 @@ import Dawn from '../../components/Dawn';
 import SyncNotice from '../../components/SyncNotice';
 import Screen from '../../components/Screen';
 import { getDayCard } from '../../content/curriculum30';
+import { getExploreLessons } from '../../content/explore';
+import { useExploreBookmark } from '../../lib/exploreBookmark';
 import { useContentLang } from '../../content/useContentLang';
 import { parseISODateLocal } from '../../lib/date';
 import { getReturnStatus } from '../../lib/engagement';
@@ -45,8 +47,13 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { width, height } = useWindowDimensions();
-  const diameter = Math.round(Math.min(240, width * 0.58, height * 0.34));
+  const diameter = Math.round(Math.min(210, width * 0.53, height * 0.25));
   const lang = useContentLang();
+  const lessons = getExploreLessons(lang);
+  const bookmark = useExploreBookmark();
+  const marked = lessons.find((lesson) => lesson.id === bookmark.id);
+  const [removed, setRemoved] = useState(false);
+  const read = (topic: string) => router.push({ pathname: '/explore', params: { topic } });
   const locale = lang === 'ja' ? 'ja-JP' : 'en-US';
   const [data, setData] = useState<Awaited<ReturnType<typeof readToday>> | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,6 +61,7 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      setRemoved(false);
       if (failed) return;
       let revision = 0;
       let timer: ReturnType<typeof setTimeout>;
@@ -90,8 +98,8 @@ export default function HomeScreen() {
   const history = data?.history ?? [];
   const today = history[0];
   const card = data ? getDayCard(lang, data.info.dayNumber) : null;
-  const action =
-    data && card ? (savedAction(card, data.selection) ?? recommendedAction(card)) : null;
+  const selected = data && card ? savedAction(card, data.selection) : null;
+  const action = selected ?? (card && recommendedAction(card));
   const next = today ? nextStep(today) : null;
   const hasRecent = history.some((day) => day.morningSaved || day.learnDone || day.nightSaved);
   const entries = [
@@ -184,38 +192,110 @@ export default function HomeScreen() {
         <SyncNotice openSettings={() => router.push('/settings')} />
         <View style={styles.aboveDawn} />
         <Dawn diameter={diameter} />
-        <View style={styles.belowDawn} />
-        <Text accessibilityRole="header" style={[styles.heading, lang === 'ja' && styles.japanese]}>
-          {t('home.exploreQuestion')}
-        </Text>
-        <Text style={styles.summary}>{t('home.exploreLead')}</Text>
-        <View style={styles.aboveAction} />
-        <AppButton
-          label={t('home.exploreCta')}
-          onPress={() => router.push('/explore')}
-          size="lg"
-          style={styles.primary}
-          rightIcon={<AppIcon name="arrow-forward" size={19} color={theme.colors.surface} />}
-        />
-        <View style={styles.practice}>
-          <Text style={styles.practiceLabel}>{t('home.practiceEntry')}</Text>
-          {action && today && next ? (
-            <>
-              <Text style={styles.practiceAction}>{action.text}</Text>
-              {!!summary && <Text style={styles.summary}>{summary}</Text>}
-              <AppButton
-                label={primaryLabel}
-                variant="link"
-                onPress={() =>
-                  next === 'history' ? openDay(today.dateISO) : router.push(`/${next}`)
-                }
-              />
-            </>
+        <View style={styles.hero}>
+          {marked ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={[
+                t('home.bookmarkTitle'),
+                marked.bookmarkHint,
+                marked.shortQuestion,
+              ].join(', ')}
+              onPress={() => read(marked.id)}
+              style={({ pressed }) => [styles.savedTitle, pressed && styles.pressed]}
+            >
+              <View style={styles.marker}>
+                <AppIcon name="bookmark" size={17} color={theme.colors.bookmark} />
+                <Text style={styles.markerLabel}>{t('home.bookmarkTitle')}</Text>
+              </View>
+              <Text style={styles.heading}>{marked.bookmarkHint}</Text>
+            </Pressable>
           ) : (
-            recordLoadState
+            <Text accessibilityRole="header" style={styles.heading}>
+              {t('home.exploreQuestion')}
+            </Text>
           )}
         </View>
-        <View style={styles.belowAction} />
+        <View style={styles.questions}>
+          {lessons.map((lesson) => {
+            const pinned = marked?.id === lesson.id;
+            return (
+              <Pressable
+                key={lesson.id}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  pinned ? lesson.shortQuestion + ', ' + t('home.bookmarked') : lesson.shortQuestion
+                }
+                accessibilityHint={lesson.lead}
+                onPress={() => read(lesson.id)}
+                style={({ pressed }) => [styles.question, pressed && styles.pressed]}
+              >
+                <Text
+                  style={[
+                    styles.questionText,
+                    width < 370 && styles.compact,
+                    pinned && styles.markedText,
+                  ]}
+                >
+                  {lesson.shortQuestion}
+                </Text>
+                <AppIcon
+                  name={pinned ? 'bookmark' : 'arrow-forward'}
+                  size={20}
+                  color={pinned ? theme.colors.bookmark : theme.colors.accentDark}
+                />
+              </Pressable>
+            );
+          })}
+        </View>
+        {action && today && next ? (
+          <View style={styles.practice}>
+            <View style={styles.actionCopy}>
+              <Text style={styles.practiceLabel}>
+                {t(selected ? 'home.todayAction' : 'home.practiceEntry')}
+              </Text>
+              <Text style={styles.practiceAction}>{action.text}</Text>
+            </View>
+            <AppButton
+              label={primaryLabel}
+              variant="link"
+              style={styles.recordLink}
+              onPress={() =>
+                next === 'history' ? openDay(today.dateISO) : router.push(`/${next}`)
+              }
+            />
+          </View>
+        ) : (
+          recordLoadState
+        )}
+        {!!summary && <Text style={styles.summary}>{summary}</Text>}
+        {bookmark.error ? (
+          <View style={styles.loading}>
+            <Text accessibilityRole="alert" style={styles.summary}>
+              {t(
+                bookmark.error === 'read'
+                  ? 'explore.bookmarkReadError'
+                  : 'explore.bookmarkWriteError',
+              )}
+            </Text>
+            <AppButton label={t('common.retry')} variant="link" onPress={bookmark.retry} />
+          </View>
+        ) : marked ? (
+          <AppButton
+            label={t('explore.removeBookmark')}
+            variant="link"
+            size="sm"
+            loading={bookmark.saving}
+            disabled={bookmark.loading}
+            textStyle={styles.removeText}
+            style={styles.remove}
+            onPress={async () => setRemoved(await bookmark.save(null))}
+          />
+        ) : removed ? (
+          <Text accessibilityLiveRegion="polite" style={styles.summary}>
+            {t('home.bookmarkRemoved')}
+          </Text>
+        ) : null}
       </ScrollView>
 
       <Modal visible={menuOpen} onRequestClose={closeMenu} animationType="fade">
@@ -371,7 +451,8 @@ const createStyles = (theme: Theme) =>
       width: '100%',
       maxWidth: 620,
       alignSelf: 'center',
-      paddingHorizontal: 26,
+      paddingHorizontal: 24,
+      paddingBottom: 24,
       paddingTop: 18,
     },
     loading: {
@@ -397,10 +478,17 @@ const createStyles = (theme: Theme) =>
       borderBottomWidth: 1.5,
       borderColor: theme.colors.ink,
     },
-    aboveDawn: { flexGrow: 1.2, minHeight: 24 },
-    belowDawn: { flexGrow: 1, minHeight: 20 },
-    aboveAction: { flexGrow: 1, minHeight: 24 },
-    belowAction: { flexGrow: 1, minHeight: 28 },
+    aboveDawn: { height: 28 },
+    hero: { minHeight: 158, justifyContent: 'center', paddingVertical: 12 },
+    savedTitle: { alignItems: 'center', gap: 6 },
+    marker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+    markerLabel: {
+      ...theme.font.bodyBold,
+      flexShrink: 1,
+      fontSize: 13,
+      lineHeight: 20,
+      color: theme.colors.bookmark,
+    },
     heading: {
       ...theme.font.displayBold,
       fontSize: 27,
@@ -408,7 +496,27 @@ const createStyles = (theme: Theme) =>
       color: theme.colors.ink,
       textAlign: 'center',
     },
-    japanese: { letterSpacing: 2 },
+    questions: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border },
+    question: {
+      minHeight: 66,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.colors.border,
+      paddingVertical: 10,
+    },
+    questionText: {
+      ...theme.font.bodyBold,
+      flex: 1,
+      color: theme.colors.ink,
+      fontSize: 17.5,
+      lineHeight: 27,
+    },
+    compact: { fontSize: 15.5, lineHeight: 24 },
+    markedText: { color: theme.colors.bookmark },
+    remove: { alignSelf: 'center', marginTop: 8 },
+    removeText: { color: theme.colors.inkMuted, textDecorationLine: 'underline' },
     summary: {
       ...theme.font.bodyMedium,
       fontSize: 15,
@@ -417,28 +525,26 @@ const createStyles = (theme: Theme) =>
       lineHeight: 23,
       marginTop: 10,
     },
-    primary: { alignSelf: 'center', minWidth: 192, minHeight: 54, borderRadius: 40 },
     practice: {
+      flexDirection: 'row',
       alignItems: 'center',
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.colors.border,
-      marginTop: 28,
-      paddingTop: 18,
-      gap: 4,
+      flexWrap: 'wrap',
+      gap: 10,
+      marginTop: 34,
     },
+    actionCopy: { flexGrow: 1, flexBasis: 148, gap: 4 },
+    recordLink: { maxWidth: '100%' },
     practiceLabel: {
       ...theme.font.body,
       color: theme.colors.inkMuted,
       fontSize: 13,
       lineHeight: 20,
-      textAlign: 'center',
     },
     practiceAction: {
       ...theme.font.bodyMedium,
       color: theme.colors.ink,
       fontSize: 16,
       lineHeight: 26,
-      textAlign: 'center',
     },
     menu: {
       width: '100%',

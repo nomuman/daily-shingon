@@ -4,6 +4,8 @@ import { useTheme } from '../ui/theme';
 
 import ArrowForward from '../assets/icons/icon-arrow-forward.svg';
 import ArrowNe from '../assets/icons/icon-arrow-ne.svg';
+import Bookmark from '../assets/icons/icon-bookmark.svg';
+import BookmarkOutline from '../assets/icons/icon-bookmark-outline.svg';
 import Check from '../assets/icons/icon-check.svg';
 import Home from '../assets/icons/icon-home.svg';
 import Learn from '../assets/icons/icon-learn.svg';
@@ -21,6 +23,8 @@ const ICONS = {
   settings: Settings,
   'arrow-forward': ArrowForward,
   'arrow-ne': ArrowNe,
+  bookmark: Bookmark,
+  'bookmark-outline': BookmarkOutline,
   check: Check,
   uncheck: Uncheck,
   memo: Memo,

@@ -55,6 +55,7 @@ export const themeLight = {
     ink: '#122444',
     inkMuted: '#465773',
 
+    bookmark: '#935328',
     accent: '#315FB3',
     accentDark: '#204E98',
     accentSoft: '#DEEAFF',
@@ -84,6 +85,7 @@ export const themeDark = {
     ink: '#F5F7FF',
     inkMuted: '#B6C1E6',
 
+    bookmark: '#F3B77E',
     accent: '#7AA7FF',
     accentDark: '#A9CAFF',
     accentSoft: '#162A63',

@@ -9,9 +9,9 @@
 - `src/app/+html.tsx` と `src/components/WebPageTitle.tsx`: Web版の初期HTML、ページ名と表示言語
 - `src/app/+not-found.tsx`: 404
 - `src/app/onboarding.tsx`: 「使い方」で読める一日の流れと身・口・意の例
-- `src/app/explore.tsx`: 三つの疑問から読める入門。日常例は任意で開き、記録を書き込まない
+- `src/app/explore.tsx`: 入門一覧と解説。出典、日常例、次の問い、しおり、関連カード
 - `src/app/(tabs)/_layout.tsx`: ホームと各画面のスタック
-- `src/app/(tabs)/index.tsx`: ホーム
+- `src/app/(tabs)/index.tsx`: ホーム。三つの問い、しおり、今日の行いと記録、目次
 - `src/app/(tabs)/morning.tsx`: 朝の記録
 - `src/app/(tabs)/night.tsx`: 夜の記録
 - `src/app/(tabs)/settings.tsx`: 設定
@@ -51,6 +51,7 @@
 - `src/ui/responsive.tsx`: レスポンシブ補助
 - `src/assets/icons/icon-arrow-forward.svg`: アイコン
 - `src/assets/icons/icon-arrow-ne.svg`: アイコン
+- `src/assets/icons/icon-bookmark.svg` と `src/assets/icons/icon-bookmark-outline.svg`: しおりの有無
 - `src/assets/icons/icon-check.svg`: アイコン
 - `src/assets/icons/icon-home.svg`: アイコン
 - `src/assets/icons/icon-learn.svg`: アイコン
@@ -108,6 +109,7 @@
 - `src/lib/useEntryWriter.ts`: 記録の二重送信とアカウント切り替え時の誤更新を防ぐ
 - `src/lib/useBackOrHome.ts`: 前の画面に戻る。直接開いたときはホームへ移動
 - `src/lib/programDay.ts`: 学習日程ロジック
+- `src/lib/exploreBookmark.ts`: 利用者ごとに端末だけに残す入門のしおり。開始日や実践記録は変更しない
 - `src/lib/reset.ts`: リセット処理
 - `src/lib/settings.ts`: 設定ロジック
 - `src/lib/storage.ts`: ストレージ共通

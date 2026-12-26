@@ -27,7 +27,9 @@ for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) 
 }
 
 mkdirSync(output, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+});
 try {
   const context = await browser.newContext({
     locale: 'ja-JP',
@@ -72,6 +74,20 @@ try {
     assert.deepEqual(errors, [], 'The preview must render without missing assets or page errors.');
     console.log(`Saved preview-screenshots/${screenshot.name}`);
   }
+  // Save from the actual reading screen, then reopen Home in the same browser.
+  const next = lessons.find((lesson) => lesson.id === purpose.nextId);
+  assert.ok(next);
+  await page.getByRole('button', { name: ja.explore.addBookmark, exact: true }).click();
+  await page.getByText(ja.explore.bookmarkSaved, { exact: true }).waitFor();
+  await page.goto(origin + base + '/');
+  await page.getByText(next.bookmarkHint, { exact: true }).waitFor();
+  await page.getByRole('button', { name: ja.home.nextAction.morning, exact: true }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() =>
+    Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0),
+  );
+  assert.deepEqual(errors, []);
+  await page.screenshot({ path: join(output, 'bookmark-ja-light.png') });
 } finally {
   await browser.close();
 }

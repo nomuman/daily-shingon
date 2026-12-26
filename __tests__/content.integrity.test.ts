@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { getExploreLessons } from '../src/content/explore';
 import type { CardPackJson, GlossaryJson } from '../src/content/types';
 import type { Curriculum30 } from '../src/types/curriculum';
 
@@ -50,6 +51,28 @@ function collectCardPackPairs(): Map<string, Partial<Record<Locale, string>>> {
 }
 
 describe('content integrity', () => {
+  it('keeps all three questions, bookmark targets and cited sources aligned in both languages', () => {
+    const targets = (lang: Locale) =>
+      getExploreLessons(lang).map((lesson) => {
+        expect(lesson.shortQuestion.trim()).not.toBe('');
+        expect(lesson.bookmarkHint.trim()).not.toBe('');
+        expect(lesson.sources.length).toBeGreaterThan(0);
+        for (const source of lesson.sources) {
+          expect(validateHttpUrl(source.url)).toBe(true);
+          expect(source.section.trim()).not.toBe('');
+          expect(source.supports.trim()).not.toBe('');
+        }
+        return [lesson.id, lesson.nextId, lesson.sources.map((s) => s.url)];
+      });
+    const ja = targets('ja');
+    expect(targets('en')).toEqual(ja);
+    expect(ja.map(([id, next]) => [id, next])).toEqual([
+      ['purpose', 'voice'],
+      ['voice', 'mandala'],
+      ['mandala', 'purpose'],
+    ]);
+  });
+
   it('validates card sources, bibliography linkage, and ja/en parity', () => {
     const issues: string[] = [];
     const packPairs = collectCardPackPairs();

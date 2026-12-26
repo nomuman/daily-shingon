@@ -1,14 +1,14 @@
 # Daily Shingon Privacy Policy
 
-Updated December 20, 2026
+Updated December 26, 2026
 
 ## Guest entries
 
-Morning and evening entries, notes and lesson progress are stored on this device or in this browser. Signing in does not upload guest entries. Older versions stored some records without an account identifier. These records may still appear in guest mode on a shared device. Your device or browser settings control backups and transfers to a new device.
+Morning and evening entries, notes, bookmarks and lesson progress are stored on this device or in this browser. Signing in does not upload guest entries. Older versions stored some records without an account identifier. These records may still appear in guest mode on a shared device. Your device or browser settings control backups and transfers to a new device.
 
 ## When you sign in
 
-Supabase handles your email and password for authentication. The app keeps a local session. Saving a morning or evening entry or using Sync now sends the account ID, date, selections, completion status, timestamps and any deletion marker to Supabase. Pending changes can be sent on the next sync. Lesson progress and preferences stay on the device.
+Supabase handles your email and password for authentication. The app keeps a local session. Saving a morning or evening entry or using Sync now sends the account ID, date, selections, completion status, timestamps and any deletion marker to Supabase. Pending changes can be sent on the next sync. Bookmarks, lesson progress and preferences stay on the device. Each account and guest mode have separate bookmarks. Resetting entries also clears the corresponding bookmark on this device.
 
 ## Evening notes
 
