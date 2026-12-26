@@ -1,7 +1,10 @@
 function normalize(value: string) {
   return value
-    .normalize('NFKC')
+    .normalize('NFKD')
     .toLowerCase()
+    // Fold Latin diacritics in romanizations, keeping kana voicing marks intact.
+    .replace(/([a-z])[\u0300-\u036f]+/g, '$1')
+    .normalize('NFC')
     .replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
 }
 
