@@ -18,7 +18,6 @@
 
 **Can you name it in two languages?** Search the glossary for 三密 or Three Mysteries in either language. Choose “Recall a term from its meaning” to cover the names, then tap one description to see both names together. Nothing is graded or saved.
 
-
 ## 手元で動かす
 
 Node.jsのバージョンを[.nvmrc](.nvmrc)に合わせます。ゲストで使う場合はSupabaseの設定を省けます。
